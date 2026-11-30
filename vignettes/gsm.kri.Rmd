@@ -1,0 +1,127 @@
+---
+title: "Get started with gsm.kri"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with gsm.kri}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  # gsm.core sample data is downloaded on first use; it is NULL if unavailable.
+  eval = !is.null(suppressWarnings(gsm.core::lSource))
+)
+```
+
+gsm.kri holds the standard **Key Risk Indicators** (KRIs) of the gsm
+ecosystem, and the charts and reports that present them. It contains:
+
+- **Metric workflows** in `inst/workflow/2_metrics/`: one YAML file per KRI,
+  at site (`kri*`), country (`cou*`) and participant (`pat*`) level.
+- **Report workflows** in `inst/workflow/4_modules/`: one per report.
+- **Charts and widgets** (`Visualize_*()`, `Widget_*()`) and **report
+  functions** (`Report_*()`) that read the reporting data model.
+
+This page runs one KRI on simulated data, charts it and points to the reports.
+
+```{r setup}
+library(gsm.kri)
+```
+
+## 1. Run a KRI
+
+A metric workflow reads mapped data (from gsm.mapping) and returns the
+analysis tables for one metric. `kri0001` is the adverse event rate per site:
+
+```{r metric}
+lMappings <- workr::MakeWorkflowList(
+  strNames = c("AE", "SUBJ"),
+  strPath = "workflow/1_mappings",
+  strPackage = "gsm.mapping",
+  bExact = TRUE
+)
+lRaw <- gsm.mapping::Ingest(gsm.core::lSource, gsm.mapping::CombineSpecs(lMappings))
+lMapped <- workr::RunWorkflows(lMappings, lRaw)
+
+lMetrics <- workr::MakeWorkflowList(
+  strNames = "kri0001",
+  strPath = "workflow/2_metrics",
+  strPackage = "gsm.kri",
+  bExact = TRUE
+)
+lAnalyzed <- workr::RunWorkflows(lMetrics, lMapped)
+
+head(lAnalyzed$Analysis_kri0001$Analysis_Summary)
+```
+
+`Analysis_Summary` has one row per site with its `Score` and `Flag`. The
+metric's `meta` section sets the thresholds, flags and risk score weights:
+
+```{r meta}
+str(lMetrics$kri0001$meta[c("Metric", "AnalysisType", "Threshold", "Flag")])
+```
+
+To run every KRI, drop `strNames` from `MakeWorkflowList()`. Then pass the
+results to the gsm.reporting workflows to build the reporting data model
+(`Reporting_Results`, `Reporting_Metrics`, `Reporting_Groups` and
+`Reporting_Bounds`). See [Get started with
+gsm.reporting](https://gilead-public.github.io/gsm.reporting/articles/gsm.reporting.html).
+
+## 2. Chart a KRI
+
+The charts and reports read the reporting data model. gsm.core ships sample
+reporting tables, so the rest of this page uses those.
+`Visualize_Metric()` returns every chart for one metric:
+
+```{r charts}
+lCharts <- Visualize_Metric(
+  dfResults = gsm.core::reportingResults,
+  dfMetrics = gsm.core::reportingMetrics,
+  dfGroups = gsm.core::reportingGroups,
+  dfBounds = gsm.core::reportingBounds,
+  strMetricID = "Analysis_kri0001"
+)
+names(lCharts)
+lCharts$scatterPlot
+```
+
+## 3. Build a report
+
+`MakeCharts()` builds the charts for every metric, and `Report_KRI()` renders
+them into an HTML report:
+
+```{r report, eval = FALSE}
+lCharts <- MakeCharts(
+  dfResults = gsm.core::reportingResults,
+  dfMetrics = gsm.core::reportingMetrics,
+  dfGroups = gsm.core::reportingGroups,
+  dfBounds = gsm.core::reportingBounds
+)
+
+Report_KRI(
+  lCharts = lCharts,
+  dfResults = gsm.core::reportingResults,
+  dfMetrics = gsm.core::reportingMetrics,
+  dfGroups = gsm.core::reportingGroups,
+  strOutputFile = "kri_report_site.html"
+)
+```
+
+The **Examples** menu shows each report rendered from simulated data.
+
+## Next steps
+
+- [Reports](https://gilead-public.github.io/gsm.kri/articles/Reports.html):
+  the KRI report and the other reports in gsm.kri, their inputs and how to run
+  them.
+- [IP Monitoring and Premature Deaths](https://gilead-public.github.io/gsm.kri/articles/IPMonitoring_PrematureDeaths.html):
+  how these two reports classify participants and build their charts and
+  listings.
+- [Widgets and visualizations](https://gilead-public.github.io/gsm.kri/articles/Visualizations.html):
+  interactive widgets, static plots and Shiny bindings.
+- [Step-by-step guide to add a new KRI](AddingKRIs.html) and
+  [Site Risk Score](SiteRiskScore.html).
