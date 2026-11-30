@@ -1,6 +1,17 @@
 # gsm.kri (development version)
 
-- Added site-level Screen Failure, Withdrawal and Lost to Follow-Up Rate workflows (`ctq0001`-`ctq0003`) driven by `Mapped_DISP`. They have no thresholds, flags or risk signals; CtQ Oversight Dashboard reporting rolls their site numerators and denominators up to study level, and the site KRI report and Site Risk Score exclude them (#326).
+- The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
+- Add the Repeat Measurements report for the repeat-measure KRIs (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country distribution, participant and measure listings, and a data table, with filters and adjustable participant flag rules. `Report_RepeatMeasurements()` renders it, and `workflow/4_modules/report_repeatmeasurements.yaml` is available as a workflow module (#340, #342, #343, #344, #345, #346, #347, #348).
+- Added an explicit `Flag` attribute to the country-level Normal Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric workflow pairs `Threshold` with `Flag`. Flagging output is unchanged (#369).
+- The Premature Deaths report adds a Fatal AE Listing: one row per fatal adverse event
+  for premature-death participants, with the MedDRA term, outcome and relatedness,
+  filtered with the patient listing by country and site (`pd_FatalAEListing()`,
+  `pd_FatalAEListingData()`). Fatal AEs are now identified by outcome (`aeout`),
+  grade 5 (`aetoxgr`) or death flag (`aesdth`), with relatedness from `aereldrv`.
+  Treatment Related shows Unknown when a fatal AE lacks relatedness (#304).
+- The Premature Deaths report is restyled: summary cards replace the overview table, including a new
+  Treatment-Related Deaths card that counts the patient listing's Treatment Related "Yes" rows; the
+  filter strip is always shown, and the page uses the full window width (#304).
 
 # gsm.kri v1.8.0
 
