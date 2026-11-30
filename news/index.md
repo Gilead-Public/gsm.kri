@@ -1,5 +1,58 @@
 # Changelog
 
+## gsm.kri v1.9.0
+
+This minor release adds the Repeat Measurements report and a Fatal AE
+Listing in the Premature Deaths report.
+
+- Add the Repeat Measurements report for the repeat-measure KRIs
+  (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
+  distribution, participant and measure listings, and a data table, with
+  filters and adjustable participant flag rules.
+  [`Report_RepeatMeasurements()`](https://gilead-public.github.io/gsm.kri/reference/Report_RepeatMeasurements.md)
+  renders it, and `workflow/4_modules/report_repeatmeasurements.yaml` is
+  available as a workflow module
+  ([\#340](https://github.com/Gilead-Public/gsm.kri/issues/340),
+  [\#342](https://github.com/Gilead-Public/gsm.kri/issues/342),
+  [\#343](https://github.com/Gilead-Public/gsm.kri/issues/343),
+  [\#344](https://github.com/Gilead-Public/gsm.kri/issues/344),
+  [\#345](https://github.com/Gilead-Public/gsm.kri/issues/345),
+  [\#346](https://github.com/Gilead-Public/gsm.kri/issues/346),
+  [\#347](https://github.com/Gilead-Public/gsm.kri/issues/347),
+  [\#348](https://github.com/Gilead-Public/gsm.kri/issues/348)).
+- [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/reference/Detect_ConsecutiveRepeats.md)
+  now shares its engine with the Repeat Measurements report. Output is
+  unchanged for the bundled workflows, but records with a missing
+  subject are dropped with a warning instead of erroring,
+  character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other
+  text dates error), and `strMeasureVal` must be a single non-missing
+  value ([\#340](https://github.com/Gilead-Public/gsm.kri/issues/340)).
+- Metric workflows call
+  [`gsm.core::Analyze_NormalApprox()`](https://gilead-public.github.io/gsm.core/reference/Analyze_NormalApprox.html)
+  and
+  [`gsm.core::Analyze_Identity()`](https://gilead-public.github.io/gsm.core/reference/Analyze_Identity.html)
+  with an explicit namespace
+  ([\#353](https://github.com/Gilead-Public/gsm.kri/issues/353)).
+- Added an explicit `Flag` attribute to the country-level Normal
+  Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric
+  workflow pairs `Threshold` with `Flag`. Flagging output is unchanged
+  ([\#369](https://github.com/Gilead-Public/gsm.kri/issues/369)).
+- The Premature Deaths report adds a Fatal AE Listing: one row per fatal
+  adverse event for premature-death participants, with the MedDRA term,
+  outcome and relatedness, filtered with the patient listing by country
+  and site
+  ([`pd_FatalAEListing()`](https://gilead-public.github.io/gsm.kri/reference/pd_FatalAEListing.md),
+  [`pd_FatalAEListingData()`](https://gilead-public.github.io/gsm.kri/reference/pd_FatalAEListingData.md)).
+  Fatal AEs are now identified by outcome (`aeout`), grade 5 (`aetoxgr`)
+  or death flag (`aesdth`), with relatedness from `aereldrv`. Treatment
+  Related shows Unknown when a fatal AE lacks relatedness
+  ([\#304](https://github.com/Gilead-Public/gsm.kri/issues/304)).
+- The Premature Deaths report is restyled: summary cards replace the
+  overview table, including a new Treatment-Related Deaths card that
+  counts the patient listing’s Treatment Related “Yes” rows; the filter
+  strip is always shown, and the page uses the full window width
+  ([\#304](https://github.com/Gilead-Public/gsm.kri/issues/304)).
+
 ## gsm.kri v1.8.0
 
 This minor release adds the IP Monitoring report and metrics (IP
