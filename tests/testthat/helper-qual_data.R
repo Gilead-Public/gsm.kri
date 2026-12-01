@@ -17,29 +17,31 @@ if (requireNamespace("gsm.reporting", quietly = TRUE)) {
 set.seed(123)
 
 ## Declare all the data
-qualification_source <- gsm.core::lSource
+# `lSource` comes from gsm.core via import(gsm.core). It is a read-only binding,
+# so it must not be reassigned here: load_all() sources helpers into the package
+# environment, where that binding lives.
 
 # Step 0 - Data Ingestion - standardize tables/columns names
 lData <- list(
-  Raw_SUBJ = qualification_source$Raw_SUBJ,
-  Raw_AE = qualification_source$Raw_AE,
-  Raw_PD = qualification_source$Raw_PD %>%
+  Raw_SUBJ = lSource$Raw_SUBJ,
+  Raw_AE = lSource$Raw_AE,
+  Raw_PD = lSource$Raw_PD %>%
     rename(subjid = subjectenrollmentnumber) %>%
     rename(dvdecod = crocategory) %>%
     rename(dvterm = description) %>%
     rename(dvdtm = deviationdate),
-  Raw_LB = qualification_source$Raw_LB,
-  Raw_STUDCOMP = qualification_source$Raw_STUDCOMP,
-  Raw_SDRGCOMP = qualification_source$Raw_SDRGCOMP %>%
+  Raw_LB = lSource$Raw_LB,
+  Raw_STUDCOMP = lSource$Raw_STUDCOMP,
+  Raw_SDRGCOMP = lSource$Raw_SDRGCOMP %>%
     mutate(phase = as.character(phase)),
-  Raw_DATACHG = qualification_source$Raw_DATACHG %>%
+  Raw_DATACHG = lSource$Raw_DATACHG %>%
     rename(subject_nsv = subjectname),
-  Raw_DATAENT = qualification_source$Raw_DATAENT %>%
+  Raw_DATAENT = lSource$Raw_DATAENT %>%
     rename(subject_nsv = subjectname),
-  Raw_QUERY = qualification_source$Raw_QUERY %>%
+  Raw_QUERY = lSource$Raw_QUERY %>%
     rename(subject_nsv = subjectname),
-  Raw_ENROLL = qualification_source$Raw_ENROLL,
-  Raw_SITE = qualification_source$Raw_SITE %>%
+  Raw_ENROLL = lSource$Raw_ENROLL,
+  Raw_SITE = lSource$Raw_SITE %>%
     rename(studyid = protocol) %>%
     rename(invid = pi_number) %>%
     rename(InvestigatorFirstName = pi_first_name) %>%
@@ -47,18 +49,18 @@ lData <- list(
     rename(City = city) %>%
     rename(State = state) %>%
     rename(Country = country),
-  Raw_STUDY = qualification_source$Raw_STUDY %>%
+  Raw_STUDY = lSource$Raw_STUDY %>%
     rename(studyid = protocol_number),
-  Raw_PK = qualification_source$Raw_PK %>%
+  Raw_PK = lSource$Raw_PK %>%
     rename(visit = foldername),
-  Raw_IE = qualification_source$Raw_IE,
-  Raw_VISIT = qualification_source$Raw_VISIT %>%
+  Raw_IE = lSource$Raw_IE,
+  Raw_VISIT = lSource$Raw_VISIT %>%
     rename(visit = foldername),
-  Raw_OverallResponse = qualification_source$Raw_OverallResponse %>%
+  Raw_OverallResponse = lSource$Raw_OverallResponse %>%
     rename(response_folder = foldername),
-  Raw_Death = qualification_source$Raw_Death,
-  Raw_Randomization = qualification_source$Raw_Randomization,
-  Raw_VS = qualification_source$Raw_VS %>%
+  Raw_Death = lSource$Raw_Death,
+  Raw_Randomization = lSource$Raw_Randomization,
+  Raw_VS = lSource$Raw_VS %>%
     rename(studyid = project) %>%
     rename(visit = foldername) %>%
     rename(bsa = bsaentry)
@@ -88,7 +90,7 @@ GetDefaultKRIPath <- function() {
 }
 
 ## Get Mapped data
-domains <- c(gsub("Raw_", "", names(qualification_source)), "COUNTRY", "EXCLUSION")
+domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

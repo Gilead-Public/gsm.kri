@@ -99,7 +99,6 @@ Report_KRI <- function(
   dfRiskScoreDetail = NULL,
   lData = NULL
 ) {
-  rlang::check_installed("rmarkdown", reason = "to run `Report_KRI()`")
   rlang::check_installed("knitr", reason = "to run `Report_KRI()`")
   if (!is.null(lData) && !is.list(lData)) {
     cli::cli_abort("{.arg lData} must be NULL or a workflow domain list.")
