@@ -10,6 +10,8 @@
 #'
 #' @details
 #'
+#' - Nothing is rendered when `Flag_Previous` is entirely missing, i.e. the
+#'   results carry delta columns but no previous snapshot.
 #' - Only rows where the flag value has changed (including NA transitions) are included.
 #' - Rows where the flag went from NA to green (0) are excluded.
 #' - Results are grouped and color-coded by the absolute value of the new flag (red, amber, green).
@@ -51,6 +53,13 @@ Report_FlagChange <- function(dfResults) {
     ))
     return(NULL)
   }
+  # Results without history (e.g. a single snapshot) can still carry the delta
+  # columns, all NA. Without a previous flag every current flag would read as a
+  # new change, so treat these like missing delta columns.
+  if (all(is.na(dfResults$Flag_Previous))) {
+    cat("No previous snapshot values in dfResults. Not rendering list of newly changed flags.")
+    return(NULL)
+  }
   # if GroupLabel/MetricLabel columns are missing use GroupID/MetricID
   if (!"GroupLabel" %in% colnames(dfResults)) {
     dfResults$GroupLabel <- dfResults$GroupID
@@ -72,6 +81,10 @@ Report_FlagChange <- function(dfResults) {
     dplyr::arrange(dplyr::desc(abs(.data$Flag_Previous))) %>%
     dplyr::arrange(dplyr::desc(abs(.data$Flag))) %>%
     mutate(absolute_flag = abs(.data$Flag))
+
+  # Raw HTML block: pandoc's markdown reader stalls parsing this large list
+  cat("\n```{=html}\n")
+  on.exit(cat("\n```\n"), add = TRUE)
 
   # Split by absolute_flag and generate separate lists
   cat(glue::glue("<h3>Flags Changes</h3>"))
@@ -114,10 +127,10 @@ Report_FlagChange <- function(dfResults) {
           "{row['SnapshotDate']} | {flag} | Score: {row['Score']} | Rate: {row['Numerator']} / {row['Denominator']} ({round(as.numeric(row['Metric']), 2)})"
         )
         delta <- glue::glue(
-          "\\(\\Delta\\) Score: {sprintf('%+.2f', as.numeric(row['Score_Change']))} | ",
-          "\\(\\Delta\\) Metric: {sprintf('%+.2f', as.numeric(row['Metric_Change']))} | ",
-          "\\(\\Delta\\) Numerator: {sprintf('%+d', as.integer(row['Numerator_Change']))} | ",
-          "\\(\\Delta\\) Denominator: {sprintf('%+d', as.integer(row['Denominator_Change']))}"
+          "&Delta; Score: {sprintf('%+.2f', as.numeric(row['Score_Change']))} | ",
+          "&Delta; Metric: {sprintf('%+.2f', as.numeric(row['Metric_Change']))} | ",
+          "&Delta; Numerator: {sprintf('%+d', as.integer(row['Numerator_Change']))} | ",
+          "&Delta; Denominator: {sprintf('%+d', as.integer(row['Denominator_Change']))}"
         )
         cat(glue::glue(
           "<li class='flag-change-item'>{group} | {metric} | {flagChange}<ul class='flag-change-details'>"

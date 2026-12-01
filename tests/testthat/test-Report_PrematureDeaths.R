@@ -50,28 +50,37 @@ lListings <- list(
   )
 )
 
-test_that("Report_PrematureDeaths renders to a file {#223}", {
+# Value of the overview card whose label matches the regex `strLabel`.
+pd_card_value <- function(html, strLabel) {
+  m <- regmatches(html, regexec(
+    paste0('class="pd-card-label">', strLabel, '</div>\\s*<div class="pd-card-value">([^<]*)</div>'),
+    html
+  ))[[1]]
+  if (length(m) == 2) trimws(m[[2]]) else NA_character_
+}
+
+test_that("Report_PrematureDeaths renders to a file (#223)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   expect_true(file.exists(out))
 })
 
-test_that("Report_PrematureDeaths validates nWindowDays {#223}", {
+test_that("Report_PrematureDeaths validates nWindowDays (#223)", {
   expect_error(
     Report_PrematureDeaths(lListings = lListings, nWindowDays = -1),
     "nWindowDays must be a positive number"
   )
 })
 
-test_that("Report_PrematureDeaths warns when nWindowDays disagrees with dfResults {#223}", {
+test_that("Report_PrematureDeaths warns when nWindowDays disagrees with dfResults (#223)", {
   # Test the window-consistency guard directly (warnings don't propagate
   # through rmarkdown::render boundaries; the helper is exported for this purpose).
   expect_warning(
@@ -80,7 +89,7 @@ test_that("Report_PrematureDeaths warns when nWindowDays disagrees with dfResult
   )
 })
 
-test_that("pd_CheckWindowConsistency is silent when the counts agree {#223}", {
+test_that("pd_CheckWindowConsistency is silent when the counts agree (#223)", {
   # The mismatch comparison now lives inside the helper, so an agreeing call
   # (nPremature == nFlagged) returns invisibly with no warning.
   expect_no_warning(
@@ -88,17 +97,17 @@ test_that("pd_CheckWindowConsistency is silent when the counts agree {#223}", {
   )
 })
 
-test_that("Report_PrematureDeaths renders the dynamic subtitle, not literal pseudo-front-matter {#223}", {
+test_that("Report_PrematureDeaths renders the dynamic subtitle, not literal pseudo-front-matter (#223)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # The results='asis' subtitle renders as real content (snapshot date shown)...
   expect_true(grepl("Snapshot Date: 2026-05-01", html, fixed = TRUE))
@@ -109,17 +118,17 @@ test_that("Report_PrematureDeaths renders the dynamic subtitle, not literal pseu
   expect_false(grepl("subtitle: [^{]", html))
 })
 
-test_that("Report_PrematureDeaths renders the studcomp discontinuation note {#246}", {
+test_that("Report_PrematureDeaths renders the studcomp discontinuation note (#246)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_true(grepl("Study discontinuation", html)) # CAT-3 note text
   expect_true(grepl("studcomp", html, ignore.case = TRUE))
@@ -128,14 +137,14 @@ test_that("Report_PrematureDeaths renders the studcomp discontinuation note {#24
 test_that("Report no longer emits the custom count/% toggle scaffolding (#264)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # The hand-rolled sticky toggle is gone; the bucket charts rely on gsm.viz's
   # native stack/dodge/fill control. None of its markers may survive.
@@ -144,17 +153,17 @@ test_that("Report no longer emits the custom count/% toggle scaffolding (#264)",
   expect_false(grepl("pdSetMode", html, fixed = TRUE))
 })
 
-test_that("Report_PrematureDeaths includes country filter JS and banner {#246}", {
+test_that("Report_PrematureDeaths includes country filter JS and banner (#246)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
   # Filter banner present
@@ -180,17 +189,17 @@ test_that("Report_PrematureDeaths includes country filter JS and banner {#246}",
   expect_true(grepl('id="pd-site-scatter"', html))
 })
 
-test_that("Report_PrematureDeaths wires the site-barchart listing filter {#221}", {
+test_that("Report_PrematureDeaths wires the site-barchart listing filter (#221)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
   # Site click is wired as a second, independent filter source via gsm.vizr's
@@ -206,17 +215,17 @@ test_that("Report_PrematureDeaths wires the site-barchart listing filter {#221}"
   expect_match(html, "window.pdResetSiteFilter", fixed = TRUE)
 })
 
-test_that("Report wires the numeric-y scatter point filter {#247}", {
+test_that("Report wires the numeric-y scatter point filter (#247)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(html, "function filterScatterChart", fixed = TRUE)
   expect_match(html, "pd-country-scatter", fixed = TRUE)
@@ -233,7 +242,7 @@ test_that("Report_PrematureDeaths still guards on plotly for the deferred scatte
   expect_true(grepl('check_installed\\("plotly"', body_src, perl = TRUE))
 })
 
-test_that("Report drops subjects without a randomization date from the cohort {#247}", {
+test_that("Report drops subjects without a randomization date from the cohort (#247)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   # S4 is enrolled but never randomized (rgmn_dt NA): it has no position on the
@@ -251,35 +260,30 @@ test_that("Report drops subjects without a randomization date from the cohort {#
       rgmn_dt = as.Date(NA)
     )
   )
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lL,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  # New wide overview table: the value row's first cell is Total enrolled. S4
-  # (NA rgmn_dt) is dropped upstream, so it must read 3, not 4.
-  expect_match(
-    html,
-    "(?s)<tbody>\\s*<tr>\\s*<td[^>]*>\\s*3\\s*</td>",
-    perl = TRUE
-  )
+  # S4 (NA rgmn_dt) is dropped upstream, so Total Enrolled must read 3, not 4.
+  expect_equal(pd_card_value(html, "Total Enrolled"), "3")
 })
 
-test_that("Overview renders the preamble and 4-column summary table {#250}", {
+test_that("Overview renders the preamble and summary cards (#250)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # Preamble, with the window interpolated from nWindowDays.
   expect_match(
@@ -288,38 +292,34 @@ test_that("Overview renders the preamble and 4-column summary table {#250}", {
     fixed = TRUE
   )
   expect_match(html, "within ≤90 days of randomization", fixed = TRUE)
-  # The four wide-table headers.
-  expect_match(html, "Total enrolled", fixed = TRUE)
-  expect_match(html, "Total sites with enrolled participants", fixed = TRUE)
-  expect_match(html, "Premature Death(s)", fixed = TRUE)
-  expect_match(html, "Participants Ineligible + Premature Death", fixed = TRUE)
+  expect_equal(pd_card_value(html, "Total Enrolled"), "3")
+  expect_equal(pd_card_value(html, "Premature Deaths"), "2")
+  expect_match(html, "Across 2 sites", fixed = TRUE)
+  expect_match(html, "Ineligible + Premature Death", fixed = TRUE)
   # The removed flag chips / bullets are gone.
   expect_false(grepl("Alive at Window", html))
   expect_false(grepl("Configured window", html))
 })
 
-test_that("Overview shows an em-dash for Ineligible when no eligibility data {#250}", {
+test_that("Overview shows an em-dash for Ineligible when no eligibility data (#250)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   # Default lListings carries no Mapped_EXCLUSION -> Ineligible cell is a dash.
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  # The Ineligible cell renders as a bare em-dash (—) when there's no eligibility
-  # data. Anchor to the <td> so an em-dash elsewhere can't satisfy this, and note
-  # that this (and the "≤90 days" preamble assertion above) depends on pandoc
-  # emitting literal UTF-8 — the default; a render that entity-encoded would need
-  # "&mdash;"/"&#8212;" instead. The manual render-gate is the real visual check.
-  expect_match(html, "<td[^>]*>\\s*—\\s*</td>", perl = TRUE)
+  # A dash rather than 0, which would falsely assert zero ineligible deaths.
+  expect_equal(pd_card_value(html, "Ineligible \\+ Premature Death"), "—")
+  expect_match(html, "Eligibility data not available", fixed = TRUE)
 })
 
-test_that("Overview shows ineligible count and percent when eligibility data present {#250}", {
+test_that("Overview shows ineligible count and percent when eligibility data present (#250)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   lL <- lListings
@@ -328,19 +328,20 @@ test_that("Overview shows ineligible count and percent when eligibility data pre
     subjid = c("S1", "S2"),
     Source = c("Ineligible, Both Criteria", "Neither")
   )
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lL,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_match(html, "1 (50.0%)", fixed = TRUE)
+  expect_equal(pd_card_value(html, "Ineligible \\+ Premature Death"), "1")
+  expect_match(html, "50.0% of premature deaths", fixed = TRUE)
 })
 
-test_that("Overview table right-aligns every column, including the string-value headers {#250}", {
+test_that("Overview death-window cards carry the bucket colours (#250)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   out <- Report_PrematureDeaths(
@@ -352,55 +353,41 @@ test_that("Overview table right-aligns every column, including the string-value 
     strOutputDir = tempdir()
   )
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  # align = "r" makes kable emit text-align:right on every column. The two
-  # string-value columns (Premature / Ineligible) previously defaulted to left;
-  # assert their headers are now right-aligned. Anchor to the text-align:right
-  # style immediately before the header text so a left-aligned cell can't pass.
-  expect_match(
-    html,
-    "text-align:right;\">\\s*Premature Death\\(s\\)",
-    perl = TRUE
-  )
-  expect_match(
-    html,
-    "text-align:right;\">\\s*Participants Ineligible \\+ Premature Death",
-    perl = TRUE
-  )
+  lv <- pd_CategoryLevels(90)
+  vColors <- pd_CategoryColors(90)
+  expect_match(html, paste0("border-top: 4px solid ", vColors[[lv[["death30"]]]]), fixed = TRUE)
+  expect_match(html, paste0("border-top: 4px solid ", vColors[[lv[["death3190"]]]]), fixed = TRUE)
 })
 
-test_that("Overview Premature Death(s) cell shows the <=30 / 31-90 breakdown sub-line {#252}", {
+test_that("Overview cards split premature deaths into <=30 and 31-90 day windows (#252)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  # The sub-line renders the <=30 / 31-90 day-range labels, but R CMD check
-  # renders via pandoc html4, which entity-encodes the "less-than-or-equal" math
-  # glyph inside the raw-HTML kable cell -- so a raw-byte match on the glyph is
-  # not portable across pandoc builds. Assert the styled sub-line span and the
-  # renamed header here; the exact nDeath30 / nDeath3190 counts and the
-  # `== nPremature` invariant are covered by test-pd_OverviewStats.R {#252}.
-  expect_match(html, "font-size:smaller", fixed = TRUE)
-  expect_match(html, "Participants Ineligible + Premature Death", fixed = TRUE)
+  # S1 died on day 20, S2 on day 50. The 31-90 label carries an en dash that
+  # pandoc may entity-encode, so only the 30-day card is read by label.
+  expect_equal(pd_card_value(html, "Death within 30 days"), "1")
+  expect_equal(pd_card_value(html, "Premature Deaths"), "2")
 })
 
-test_that("Report listing shows Treatment Related Yes for a fatal related AE death {#248}", {
+test_that("Report listing shows Treatment Related Yes for a fatal related AE death (#248)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # Assert the DT-serialized listing cell (quoted JSON "Yes"), NOT the prose
   # note under the table: both the new and the existing (Report_PrematureDeaths.Rmd:312)
@@ -409,17 +396,47 @@ test_that("Report listing shows Treatment Related Yes for a fatal related AE dea
   expect_true(grepl('"Yes"', html, fixed = TRUE)) # S1: deathcls AE + grade-5 RELATED AE
 })
 
-test_that("Report renders a country-reactive Reasons chart via gsm.vizr::bars() {#254} {#264} {#288}", {
+test_that("Report renders a Fatal AE Listing for premature-death participants (#304)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  lListingsFatal <- lListings
+  lListingsFatal$Mapped_AE <- tibble::tibble(
+    subjid = c("S1", "S3"),
+    mdrpt_nsv = c("Cardiac arrest", "Pulmonary embolism"),
+    aest_dt = as.Date(c("2026-02-13", "2026-04-20")),
+    aetoxgr = 5L,
+    aeout = "Fatal",
+    aereldrv = c("Yes", "No")
+  )
+  out <- quiet_render(Report_PrematureDeaths(
+    dfResults = dfResults,
+    dfMetrics = dfMetrics,
+    dfGroups = dfGroups,
+    lListings = lListingsFatal,
+    nWindowDays = 90,
+    strOutputDir = tempdir()
+  ))
+  html <- paste(readLines(out, warn = FALSE), collapse = "\n")
+  expect_match(html, "Fatal AE Listing", fixed = TRUE)
+  expect_match(html, "Cardiac arrest", fixed = TRUE)
+  # S3 is not a premature death, so its fatal AE is not listed.
+  expect_false(grepl("Pulmonary embolism", html, fixed = TRUE))
+  # The country/site filter drives every listing with an invid column, not just
+  # the last table on the page.
+  expect_match(html, 'columns("invid:name")', fixed = TRUE)
+})
+
+test_that("Report renders a country-reactive Reasons chart via gsm.vizr::bars() (#254) (#264) (#288)", {
+  testthat::skip_if_not_installed("plotly")
+  testthat::skip_if_not_installed("DT")
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # chartId is stamped on the element at runtime; statically it lives in the
   # reasons chart's serialized metadata.
@@ -429,28 +446,29 @@ test_that("Report renders a country-reactive Reasons chart via gsm.vizr::bars() 
   expect_match(html, "pdBucketFilterChanged", fixed = TRUE)
   expect_match(html, "helpers.updateData", fixed = TRUE)
   expect_false(grepl("function rebuildReasons", html, fixed = TRUE))
-  # Two-stage fallback: pdReasonRowsByCountry only has keys for countries with
-  # >=1 premature death, but the country bucket chart renders every enrolled
-  # country, so a zero-premature-death country click must fall back to
-  # __ALL__ instead of silently leaving the previous country's slice on screen.
+  # pdReasonRowsByCountry only has keys for countries with >=1 premature death,
+  # but the country bucket chart renders every enrolled country, so a
+  # zero-premature-death country is clickable and misses. That miss must empty
+  # the chart: __ALL__ describes the cleared state only, and serving it under a
+  # country filter would read as deaths in that country.
   expect_match(
     html,
-    'pdReasonRowsByCountry[country || "__ALL__"] || pdReasonRowsByCountry["__ALL__"]',
+    'country ? (pdReasonRowsByCountry[country] || []) : pdReasonRowsByCountry["__ALL__"]',
     fixed = TRUE
   )
 })
 
-test_that("Report renders the bucket/reason charts via gsm.vizr::bars() and inlines pdSiteRows/pdReasonRowsByCountry {#288}", {
+test_that("Report renders the bucket/reason charts via gsm.vizr::bars() and inlines pdSiteRows/pdReasonRowsByCountry (#288)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
   # Pair each htmlwidget's container div (its class names the widget, e.g.
@@ -498,7 +516,7 @@ test_that("Report renders the bucket/reason charts via gsm.vizr::bars() and inli
   expect_true(grepl("pdReasonRowsByCountry", html, fixed = TRUE))
 })
 
-test_that("Report sources rgmn_dt from Mapped_Randomization when Mapped_SUBJ lacks it {#248}", {
+test_that("Report sources rgmn_dt from Mapped_Randomization when Mapped_SUBJ lacks it (#248)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   # Production shape: Mapped_SUBJ has NO rgmn_dt; it must be sourced from
@@ -506,30 +524,26 @@ test_that("Report sources rgmn_dt from Mapped_Randomization when Mapped_SUBJ lac
   # Mapped_Randomization -> NA rgmn_dt -> dropped, so Total enrolled is 2 (S1, S2),
   # not 3. This is the ONLY path that exercises the production source-then-filter
   # branch: if it never ran, no subject would carry rgmn_dt, the NA-filter would
-  # be skipped, and the cell would read 3 -- so the test fails closed.
+  # be skipped, and the card would read 3 -- so the test fails closed.
   lL <- lListings
   lL$Mapped_SUBJ <- dplyr::select(lListings$Mapped_SUBJ, -"rgmn_dt")
   lL$Mapped_Randomization <- tibble::tibble(
     subjid = c("S1", "S2"),
     rgmn_dt = as.Date(c("2026-01-26", "2026-01-10"))
   )
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lL,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_match(
-    html,
-    "(?s)<tbody>\\s*<tr>\\s*<td[^>]*>\\s*2\\s*</td>",
-    perl = TRUE
-  )
+  expect_equal(pd_card_value(html, "Total Enrolled"), "2")
 })
 
-test_that("Report_PrematureDeaths renders the empty-state cleanly with zero premature deaths {#288}", {
+test_that("Report_PrematureDeaths renders the empty-state cleanly with zero premature deaths (#288)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   # Regression: the setup chunk built reason_rows_by_country / pd_site_rows
@@ -543,20 +557,20 @@ test_that("Report_PrematureDeaths renders the empty-state cleanly with zero prem
   dfResults0$Metric <- 0
   dfResults0$Score <- 0
   dfResults0$Flag <- 0
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults0,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lL,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   expect_true(file.exists(out))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(html, "No premature deaths in window", fixed = TRUE)
 })
 
-test_that("inlined JSON data cannot terminate the report's script block {#288}", {
+test_that("inlined JSON data cannot terminate the report's script block (#288)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
   # HTML ends a <script> element at the first "</script" regardless of JS
@@ -566,17 +580,34 @@ test_that("inlined JSON data cannot terminate the report's script block {#288}",
   lL <- lListings
   lL$Mapped_SUBJ$invid[1] <- paste0("INV", payload)
   lL$Mapped_Death$deathcls[1] <- paste0("Reason", payload)
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lL,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_false(grepl(payload, html, fixed = TRUE))
   # jsonlite renders "</" as "<\/" and script_safe_json escapes the "<", so the
   # payload survives only as \u003c\/script -- inert to the HTML parser.
   expect_true(grepl("\\u003c\\/script", html, fixed = TRUE))
+})
+
+test_that("Overview Treatment-Related Deaths card counts the listing's Treatment Related Yes rows (#304)", {
+  testthat::skip_if_not_installed("plotly")
+  testthat::skip_if_not_installed("DT")
+  out <- Report_PrematureDeaths(
+    dfResults = dfResults,
+    dfMetrics = dfMetrics,
+    dfGroups = dfGroups,
+    lListings = lListings,
+    nWindowDays = 90,
+    strOutputDir = tempdir()
+  )
+  html <- paste(readLines(out, warn = FALSE), collapse = "\n")
+  # S1: AE death with a fatal related AE -> Yes; S2: disease progression -> No.
+  expect_equal(pd_card_value(html, "Treatment-Related Deaths"), "1")
+  expect_match(html, "50.0% of listed premature deaths", fixed = TRUE)
 })

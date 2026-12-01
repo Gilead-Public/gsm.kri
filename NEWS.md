@@ -1,34 +1,116 @@
-# gsm.kri (development version)
+# gsm.kri v1.9.0
 
+This minor release adds the Repeat Measurements report and a Fatal AE Listing in the Premature Deaths report.
+
+- Add the Repeat Measurements report for the repeat-measure KRIs (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country distribution, participant and measure listings, and a data table, with filters and adjustable participant flag rules. `Report_RepeatMeasurements()` renders it, and `workflow/4_modules/report_repeatmeasurements.yaml` is available as a workflow module (#340, #342, #343, #344, #345, #346, #347, #348).
+- `Detect_ConsecutiveRepeats()` now shares its engine with the Repeat Measurements report. Output is unchanged for the bundled workflows, but records with a missing subject are dropped with a warning instead of erroring, character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other text dates error), and `strMeasureVal` must be a single non-missing value (#340).
+- Metric workflows call `gsm.core::Analyze_NormalApprox()` and `gsm.core::Analyze_Identity()` with an explicit namespace (#353).
+- Added an explicit `Flag` attribute to the country-level Normal Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric workflow pairs `Threshold` with `Flag`. Flagging output is unchanged (#369).
+- The Premature Deaths report adds a Fatal AE Listing: one row per fatal adverse event
+  for premature-death participants, with the MedDRA term, outcome and relatedness,
+  filtered with the patient listing by country and site (`pd_FatalAEListing()`,
+  `pd_FatalAEListingData()`). Fatal AEs are now identified by outcome (`aeout`),
+  grade 5 (`aetoxgr`) or death flag (`aesdth`), with relatedness from `aereldrv`.
+  Treatment Related shows Unknown when a fatal AE lacks relatedness (#304).
+- The Premature Deaths report is restyled: summary cards replace the overview table, including a new
+  Treatment-Related Deaths card that counts the patient listing's Treatment Related "Yes" rows; the
+  filter strip is always shown, and the page uses the full window width (#304).
+
+- Added `CalculateActionRiskScore()`, `MakeActionRiskScoreDetail()` and
+  `MakeActionSummary()` for action-aware Site Risk Scores and per-KRI review
+  detail (#280).
+- Added `Analyze_ActionRiskScore()` and the `srs0002` workflow to calculate
+  adjusted scores and detail from results and ActionLog inputs (#280).
+- Added configurable recency windows, action-state weighting and snapshot-date
+  scoring (#280).
+- Extended `Report_KRI()` with adjacent comparison scores, review detail and
+  action highlighting with a color legend (#280).
+- Added configurable risk-score MetricIDs to cross-study summaries and widgets
+  (#280).
+- Added the adjacent Adjusted Risk Score column, recent-action highlighting and
+  legend to `Widget_CrossStudyRiskScore()` and the cross-study example (#280).
+- Added XLSX downloads to `Widget_CrossStudyRiskScore()`: a site summary
+  of the collapsed view and a long site/study/KRI detail of the expanded rows,
+  both following the current filters and sort (#280).
+- Updated the site report example to use core's synthetic ActionLog (#280).
+- `Report_FlagChange()` and the KRI report skip flag-change output when delta
+  columns hold no previous snapshot, instead of listing every flag as changed
+  (#280).
+
+# gsm.kri v1.8.0
+
+This minor release adds the IP Monitoring report and metrics (IP non-starters and premature treatment discontinuation) and the repeat-measure vital-sign KRIs.
+
+- Refactored the Eligibility report workflow's module configuration and queries (#351).
+- Add the IP monitoring report for IP non-starters and premature treatment discontinuations. Dosed participants are shown by study drug completion, including potential premature treatment discontinuations, and the participant listing shows study completion (#320, #332).
+- Added the IP Non-Starters metric: `kri0019` (site) and `cou0019` (country) count
+  participants who are Confirmed non-starters or Potential non-starters outside the
+  window. One non-starter flags amber and two or more flag red (#258, #312).
+- Added the Premature Treatment Discontinuation Rate metric: `kri0007-2` (site) and
+  `cou0007-2` (country), that replaces `kri0007`/`cou0007` these stay
+  available but inactive and no longer generate risk signals (#301, #331).
+- The KRI report labels inactive metrics with an "Inactive" badge and lists them last
+  (#325).
+- New `Detect_ConsecutiveRepeats()` counts, per subject, rolling windows of
+  consecutive identical measurements, for use with `gsm.core::Input_Rate()`
+  (#307).
+- New repeat-measure vital-sign metrics `kri0020a`-`f` (site) and
+  `cou0020a`-`f` (country) for weight, heart rate, systolic/diastolic BP,
+  respiratory rate, and temperature (#306).
+
+# gsm.kri v1.7.0
+
+This minor release moves every gsm.viz-backed chart onto gsm.vizr: the vendored gsm.viz
+bundle and the legacy widget sources are gone, and the Premature Deaths and Eligibility
+bar charts render through gsm.vizr. The Premature Deaths randomization-to-death scatters
+stay on Plotly (#120).
+
+**Breaking Changes:**
+
+- `pd_BucketBar()` is removed (#264) — the Plotly bucket bar, left without a caller once
+  the Premature Deaths report moved to gsm.viz. Use `pd_BucketBarSpec()` with
+  `gsm.vizr::bars()`. Its aggregation is now the new exported `pd_BucketCounts()`, which
+  emits only the (group, category) pairs that occur (`.drop = TRUE`) rather than
+  `pd_BucketBar()`'s complete grid, so an empty category carries no zero-count row and
+  the dynamic category axis can thin.
+- gsm.kri now requires `gsm.qtl (>= 1.4.0)` for the gsm.vizr-backed eligibility charts,
+  and takes a new dependency on `gsm.vizr (>= 0.1.0)`.
+
+**Relocations to gsm.vizr:**
+
+- Added `kri0019` (site) and `cou0019` (country), which report the rate of IP
+  non-starters (subjects Confirmed or Potential-outside-window non-starters)
+  per the upstream `drv_ip_nonstarter_status` derivation (#258).
 - The legacy widget wrappers (`Widget_BarChart`, `Widget_ScatterPlot`, `Widget_TimeSeries`,
   `Widget_GroupOverview`), their Shiny bindings, `MakeChartConfig()`, and the shared
   widget-control JS/CSS moved to gsm.vizr (#291). gsm.kri re-exports every name, so
   existing callers are unaffected. The vendored `gsm.viz-2.4.1` bundle is retired;
   `Widget_CrossStudyRiskScore` now takes the bundle from
   `gsm.vizr::html_dependency_gsm_viz()`.
-- The Premature Deaths bucket and reason barcharts now render through
-  `gsm.vizr::bars()` instead of the package-local `Widget_PrematureDeathBucketBar()` /
-  `Widget_PrematureDeathReasonBar()` (#288). **Breaking (development only):** those two
-  widgets and their four Shiny bindings (`*Output()` / `render*()`) are removed with no
-  replacement in gsm.kri; call `gsm.vizr::bars()` directly with `pd_BucketBarSpec()` /
-  `pd_ReasonBarSpec()`. They were added after v1.6.1 and never shipped in a release, so
-  no released API is affected. The tooltip formatters move onto the spec builders as
-  `gsm.vizr::js_hook()`s, and the `na = "string"` serialization workaround for a missing
-  `OuterGroupID` is gone — gsm.vizr serializes with `na = "null"`, so client JS now reads
-  a real `null` instead of the literal string `"NA"`.
-- The Eligibility report's 7 bar charts (Site, Country, Source, and the four
-  Criteria/… tabs) now render through gsm.qtl's `gsm.vizr::bars()`-backed
-  `eligibility_groupBar()` / `eligibility_sourceBar()` / `criteria_groupBar()` instead of
-  plotly (#286). The separate "Site (by %)" tab is folded into the Site chart's
-  position toggle, matching the QTL report. `Report_Eligibility.Rmd` no longer loads
-  `ggplot2`/`plotly`.
-- Added `CalculateActionRiskScore()` and the `srs0002` workflow for an
-  action-status-weighted Site Risk Score. Open, closed, and awaiting-triage
-  findings are included by default; no-action findings are excluded; missing
-  nonzero action states fail unless an explicit fallback is configured. The
-  full raw SRS denominator is retained (#280).
-- Added configurable risk-score MetricIDs to the cross-study summary and widget
-  APIs while retaining `Analysis_srs0001` as the default (#280).
+- The Premature Deaths bucket and reason barcharts render through `gsm.vizr::bars()` via
+  the new `pd_BucketBarSpec()` / `pd_BucketRows()` / `pd_ReasonBarSpec()` /
+  `pd_ReasonRows()` (#264, #288). The pilot wrappers `Widget_PrematureDeathBucketBar()` /
+  `Widget_PrematureDeathReasonBar()` and their four Shiny bindings are removed; they were
+  added after v1.6.1 and never shipped in a release. The hand-rolled count/percent toggle
+  is replaced by gsm.viz's native position toggle, and a missing `OuterGroupID` now
+  serializes to a real `null` instead of the literal string `"NA"`.
+- The Eligibility report's 7 bar charts (Site, Country, Source, and the four Criteria/…
+  tabs) render through gsm.qtl's `eligibility_groupBar()` / `eligibility_sourceBar()` /
+  `criteria_groupBar()` instead of plotly (#286). The separate "Site (by %)" tab is folded
+  into the Site chart's position toggle, matching the QTL report. `Report_Eligibility.Rmd`
+  no longer loads `ggplot2`/`plotly`.
+
+**Other:**
+
+- New `update-gsm-viz-bundle` skill under `.github/skills/`, referenced from `AGENTS.md`
+  (#282). It documents how to re-vendor the gsm.viz assets in gsm.vizr from a release tag
+  or a pinned upstream commit, and how to re-run gsm.kri's `bundle-regression` browser
+  spec afterwards. Repository tooling; not part of the installed package.
+- Repository links updated from Gilead-BioStats to Gilead-Public (#284). Two sets of
+  `Gilead-BioStats` references are intentionally kept: the `clindata` link in `README.md`,
+  because that repository has not moved, and the `Gilead-BioStats/41` project board named
+  by `.github/CONTRIBUTING.md` and the issue templates, which is org-level and shared with
+  the other gsm packages.
 
 # gsm.kri v1.6.1
 

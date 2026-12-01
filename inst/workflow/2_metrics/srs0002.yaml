@@ -3,21 +3,22 @@ meta:
   Type: Analysis
   ID: srs0002
   GroupLevel: Site
-  Abbreviation: Action-weighted SRS
-  Metric: Action-weighted Site Risk Score
-  Numerator: Action-weighted KRI weights
+  Abbreviation: Adjusted SRS
+  Metric: Adjusted Site Risk Score
+  Numerator: Disposition-adjusted KRI weights
   Denominator: Maximum Weights
   Model: Identity
-  Score: Normalized Action-weighted Risk Score
+  Score: Adjusted Site Risk Score
   AnalysisType: identity
   Priority: 4
   GenerateRiskSignal: true
-  ActionFactors:
-    Open Action: 1
-    Closed Action: 1
-    Awaiting Triage: 1
-    No Action: 0
-  MissingActionState: error
+  ActionWindowDays: 90
+  ActionHistoryComplete: false
+  ActionPolicy: disposition
+  UseSnapshotDate: true
+  ScoreSnapshotNoAction: true
+  ActionAsOfDate: null
+  ActionExtractionDate: null
 spec:
   Analysis_Summary:
     _all:
@@ -48,16 +49,16 @@ steps:
     name: gsm.kri::MakeWeights
     params:
       dfMetrics: dfMetrics
-  - output: dfRiskScore
-    name: gsm.kri::CalculateActionRiskScore
+  - output: lAnalysis
+    name: gsm.kri::Analyze_ActionRiskScore
     params:
       dfResults: dfResults
       dfWeights: dfWeights
       dfActionLog: Reporting_ActionLog
-      lActionFactors: ActionFactors
-      strMissingState: MissingActionState
-  - output: lAnalysis
-    name: list
-    params:
-      ID: ID
-      Analysis_Summary: dfRiskScore
+      bUseSnapshotDate: UseSnapshotDate
+      bScoreSnapshotNoAction: ScoreSnapshotNoAction
+      strActionPolicy: ActionPolicy
+      intActionWindowDays: ActionWindowDays
+      dActionAsOfDate: ActionAsOfDate
+      dActionExtractionDate: ActionExtractionDate
+      bActionHistoryComplete: ActionHistoryComplete

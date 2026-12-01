@@ -8,13 +8,17 @@ test_that("srs0002 workflow consumes persisted KRI and ActionLog domains (#280)"
   expect_true(nzchar(workflow_path))
   workflow <- yaml::read_yaml(workflow_path)
 
-  expect_true(all(c("Analysis_Summary", "Reporting_ActionLog") %in%
-    names(workflow$spec)))
-  expect_equal(workflow$meta$MissingActionState, "error")
-  expect_equal(workflow$meta$ActionFactors$`Open Action`, 1)
-  expect_equal(workflow$meta$ActionFactors$`Closed Action`, 1)
-  expect_equal(workflow$meta$ActionFactors$`Awaiting Triage`, 1)
-  expect_equal(workflow$meta$ActionFactors$`No Action`, 0)
+  expect_setequal(names(workflow$spec), c("Analysis_Summary", "Reporting_ActionLog"))
+  expect_equal(workflow$meta$ActionWindowDays, 90)
+  expect_identical(workflow$meta$ActionHistoryComplete, FALSE)
+  expect_true("ActionAsOfDate" %in% names(workflow$meta))
+  expect_true("ActionExtractionDate" %in% names(workflow$meta))
+  expect_equal(workflow$meta$Metric, "Adjusted Site Risk Score")
+  expect_true(workflow$meta$UseSnapshotDate)
+  expect_true(workflow$meta$ScoreSnapshotNoAction)
+  expect_equal(workflow$meta$ActionPolicy, "disposition")
+  expect_equal(length(workflow$steps), 5L)
+  expect_equal(workflow$steps[[5]]$name, "gsm.kri::Analyze_ActionRiskScore")
 })
 
 test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {
@@ -40,9 +44,14 @@ test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {
     GroupID = results$GroupID,
     MetricID = results$MetricID,
     State = c("No Action", "Open Action"),
-    ExtractionDate = as.Date("2025-03-07"),
+    ExtractionDate = results$SnapshotDate,
     stringsAsFactors = FALSE
   )
+  action_log$ActionedDate <- as.Date(c("2025-02-28", NA))
+  action_log$ActionedDateSource <- c("Monitoring decision", NA_character_)
+  action_log$ActionedFlag <- c(1, NA_real_)
+  action_log$ActionScope <- c("SiteMetric", NA_character_)
+  workflow$meta$ActionHistoryComplete <- TRUE
   metrics <- data.frame(
     MetricID = results$MetricID,
     Flag = "1",
@@ -66,7 +75,7 @@ test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {
     )
   )
 
-  expect_identical(output$ID, "srs0002")
+  expect_named(output, c("Analysis_Summary", "Analysis_ActionRiskScoreDetail"))
   expect_named(output$Analysis_Summary, c(
     "GroupLevel", "GroupID", "MetricID", "Numerator", "Denominator",
     "Metric", "Score", "Flag"
@@ -74,4 +83,33 @@ test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {
   expect_equal(output$Analysis_Summary$MetricID, "Analysis_srs0002")
   expect_equal(output$Analysis_Summary$Numerator, 8)
   expect_equal(output$Analysis_Summary$Denominator, 12)
+  expect_equal(nrow(output$Analysis_ActionRiskScoreDetail), 2)
+  expect_equal(output$Analysis_ActionRiskScoreDetail$RecentlyAddressed, c(TRUE, FALSE))
+
+  workflow$meta$ActionExtractionDate <- "2025-03-07"
+  action_log$ExtractionDate <- as.Date("2025-03-07")
+  frozen <- workr::RunWorkflow(
+    workflow,
+    lData = list(Analysis_Summary = results, Reporting_ActionLog = action_log)
+  )
+  expect_equal(frozen$Analysis_Summary$Numerator, 8)
+  missing <- workr::RunWorkflow(
+    workflow,
+    lData = list(Analysis_Summary = results, Reporting_ActionLog = action_log[0, ])
+  )
+  expect_equal(missing$Analysis_Summary$Numerator, 12)
+
+  action_log$ActionedDate <- NULL
+  action_log$ActionedDateSource <- NULL
+  action_log$ActionedFlag <- NULL
+  action_log$ActionScope <- NULL
+  workflow$meta$ActionHistoryComplete <- FALSE
+  snapshot <- workr::RunWorkflow(workflow, lData = list(Analysis_Summary = results,
+    Reporting_ActionLog = action_log))
+  expect_equal(snapshot$Analysis_Summary$Numerator, 8)
+  expect_true(all(snapshot$Analysis_ActionRiskScoreDetail$ActionDateIsProxy))
+  workflow$meta$ScoreSnapshotNoAction <- FALSE
+  display_only <- workr::RunWorkflow(workflow, lData = list(Analysis_Summary = results,
+    Reporting_ActionLog = action_log))
+  expect_equal(display_only$Analysis_Summary$Numerator, 12)
 })
