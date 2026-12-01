@@ -5,11 +5,12 @@ template:
 navbar:
   structure:
     left:
-    - home
+    - intro
     - articles
     - reference
-    - news
     - examples
+    - ecosystem
+    - news
     right:
     - search
     - github
@@ -17,3 +18,91 @@ navbar:
     github:
       icon: fab fa-github
       href: https://github.com/gilead-public/gsm.kri
+    ecosystem:
+      text: Ecosystem
+      menu:
+      - text: gsm.core
+        href: https://gilead-public.github.io/gsm.core/
+      - text: gsm.mapping
+        href: https://gilead-public.github.io/gsm.mapping/
+      - text: gsm.kri
+        href: https://gilead-public.github.io/gsm.kri/
+      - text: gsm.qtl
+        href: https://gilead-public.github.io/gsm.qtl/
+      - text: gsm.reporting
+        href: https://gilead-public.github.io/gsm.reporting/
+      - text: gsm.vizr
+        href: https://gilead-public.github.io/gsm.vizr/
+      - text: gsm.datasim
+        href: https://gilead-public.github.io/gsm.datasim/
+
+articles:
+- title: Guides
+  navbar: Guides
+  contents:
+  - gsm.kri
+  - articles/Reports
+  - articles/IPMonitoring_PrematureDeaths
+  - articles/Visualizations
+- title: Metrics
+  navbar: Metrics
+  contents:
+  - AddingKRIs
+  - SiteRiskScore
+
+reference:
+- title: Reports
+  desc: Render HTML reports from the reporting data model.
+  contents:
+  - Report_KRI
+  - Report_Eligibility
+  - Report_IPMonitoring
+  - Report_PrematureDeaths
+  - Report_RepeatMeasurements
+  - RenderRmd
+- title: Report sections
+  desc: Building blocks used by the KRI report template.
+  contents:
+  - MakeCharts
+  - Report_MetricCharts
+  - Report_MetricTable
+  - MakeMetricTable
+  - Report_StudyInfo
+  - MakeStudyInfo
+  - Report_FlagChange
+  - Report_FlagOverTime
+  - Report_FormatFlag
+  - MakeParamLabels
+  - add_Groups_metadata
+- title: Widgets
+  desc: Interactive htmlwidgets and their Shiny bindings.
+  contents:
+  - Widget_FlagOverTime
+  - Widget_FlagOverTime-shiny
+  - Widget_CrossStudyRiskScore
+  - Widget_CrossStudyRiskScore-shiny
+- title: Visualizations
+  contents:
+  - Visualize_Metric
+  - Visualize_Scatter
+  - Visualize_Score
+  - Visualize_RiskScore
+- title: Site risk score
+  contents:
+  - MakeWeights
+  - CalculateRiskScore
+  - SummarizeCrossStudy
+- title: Analysis helpers
+  contents:
+  - Detect_ConsecutiveRepeats
+  - FilterAnalysis
+  - StackAnalysis
+  - FilterByFlags
+  - FilterByLatestSnapshotDate
+- title: Premature Deaths report
+  desc: Classification, charts and listings used by Report_PrematureDeaths().
+  contents:
+  - starts_with("pd_")
+- title: Re-exported functions
+  contents:
+  - reexports

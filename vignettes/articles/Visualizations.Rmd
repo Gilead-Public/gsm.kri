@@ -1,0 +1,154 @@
+---
+title: "Widgets and visualizations"
+description: "Interactive widgets, static plots and Shiny bindings for gsm metrics."
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  # gsm.core sample data is downloaded on first use; it is NULL if unavailable.
+  eval = !is.null(suppressWarnings(gsm.core::reportingResults))
+)
+```
+
+gsm.kri has three kinds of chart functions:
+
+- **Widgets** (`Widget_*()`): interactive htmlwidgets for reports and Shiny
+  apps. The single-metric widgets are re-exported from
+  [gsm.vizr](https://gilead-public.github.io/gsm.vizr/).
+- **`Visualize_Metric()` and `MakeCharts()`**: build every widget for one or
+  all metrics, as the KRI report does.
+- **Static plots** (`Visualize_Scatter()`, `Visualize_Score()`): ggplot2
+  plots for documents and slides.
+
+All of them read the reporting data model. This article uses the
+`gsm.core::reporting*` sample tables.
+
+```{r packages}
+library(gsm.kri)
+library(dplyr)
+
+dfResults <- gsm.core::reportingResults
+dfMetrics <- gsm.core::reportingMetrics
+dfGroups <- gsm.core::reportingGroups
+dfBounds <- gsm.core::reportingBounds
+```
+
+## All charts for a metric
+
+`Visualize_Metric()` returns a list of charts for one metric. The cross-sectional
+charts use the latest snapshot (or `strSnapshotDate`); the time series needs
+more than one snapshot.
+
+```{r visualize-metric}
+lCharts <- Visualize_Metric(
+  dfResults = dfResults,
+  dfMetrics = dfMetrics,
+  dfGroups = dfGroups,
+  dfBounds = dfBounds,
+  strMetricID = "Analysis_kri0001"
+)
+names(lCharts)
+```
+
+| Element | Widget | Shows |
+|---|---|---|
+| `scatterPlot` | `Widget_ScatterPlot()` | Metric value against denominator per group, with the bounds from `dfBounds`. |
+| `barChart` | `Widget_BarChart()` | Metric value per group, with thresholds. |
+| `timeSeries` | `Widget_TimeSeries()` | Score per group across snapshots. |
+| `metricTable` | `Report_MetricTable()` | Flagged groups with their values. |
+
+`MakeCharts()` runs `Visualize_Metric()` for every metric in `dfMetrics` and
+returns a list named by `MetricID`.
+
+```{r scatter}
+lCharts$scatterPlot
+```
+
+```{r time-series}
+lCharts$timeSeries
+```
+
+## Study-level widgets
+
+These summarise all metrics at once and appear at the top of the KRI report.
+
+`Widget_GroupOverview()` shows each group's flags across metrics:
+
+```{r overview}
+Widget_GroupOverview(
+  dfResults = FilterByLatestSnapshotDate(dfResults),
+  dfMetrics = dfMetrics,
+  dfGroups = dfGroups,
+  strGroupLevel = "Site"
+)
+```
+
+`Widget_FlagOverTime()` shows flags across snapshots. Use `FilterByFlags()` to
+keep only groups and metrics that were ever flagged, or are flagged now:
+
+```{r flag-over-time}
+Widget_FlagOverTime(
+  dfResults = FilterByFlags(dfResults, bCurrentlyFlagged = TRUE),
+  dfMetrics = dfMetrics,
+  bExcludeEver = TRUE
+)
+```
+
+`Widget_CrossStudyRiskScore()` and `Visualize_RiskScore()` compare site risk
+scores across several studies. See the [Site Risk Score](SiteRiskScore.html)
+article and the Cross-Study example.
+
+## Static plots
+
+`Visualize_Scatter()` and `Visualize_Score()` return ggplot2 objects, so you
+can add layers and themes. Filter to one metric first.
+
+```{r static, fig.width = 7, fig.height = 4.5, warning = FALSE}
+dfKri0001 <- dfResults |>
+  filter(MetricID == "Analysis_kri0001", SnapshotDate == max(SnapshotDate))
+dfBoundsKri0001 <- dfBounds |>
+  filter(MetricID == "Analysis_kri0001", SnapshotDate == max(SnapshotDate))
+
+Visualize_Scatter(dfResults = dfKri0001, dfBounds = dfBoundsKri0001)
+```
+
+```{r score, fig.width = 7, fig.height = 4.5}
+Visualize_Score(dfResults = dfKri0001, bFlagFilter = TRUE, strTitle = "Flagged sites")
+```
+
+## Shiny
+
+Each widget has an output and render function for Shiny, such as
+`Widget_ScatterPlotOutput()` and `renderWidget_ScatterPlot()`. They follow the
+usual htmlwidgets pattern:
+
+```{r shiny, eval = FALSE}
+library(shiny)
+
+ui <- fluidPage(Widget_ScatterPlotOutput("scatter"))
+
+server <- function(input, output, session) {
+  output$scatter <- renderWidget_ScatterPlot(
+    Widget_ScatterPlot(
+      dfResults = dfKri0001,
+      lMetric = as.list(filter(dfMetrics, MetricID == "Analysis_kri0001")),
+      dfGroups = dfGroups,
+      dfBounds = dfBoundsKri0001
+    )
+  )
+}
+
+shinyApp(ui, server)
+```
+
+`renderWidget_FlagOverTime()` takes the same arguments as
+`Widget_FlagOverTime()` rather than a widget expression.
+
+The domain reports (IP Monitoring, Premature Deaths) draw their charts with
+`gsm.vizr::bars()`. For the event contract and the Shiny proxy functions of
+those charts, see gsm.vizr's
+[Events and Shiny](https://gilead-public.github.io/gsm.vizr/articles/shiny.html)
+article.
