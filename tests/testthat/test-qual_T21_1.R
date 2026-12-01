@@ -45,16 +45,30 @@ testthat::test_that("Qual: Given appropriate raw participant-level data, AE Seve
 # re-derived from the mapped AE and subject data without using the workflow.
 testthat::test_that("Qual: kri0016/kri0017 site results match an independent derivation from mapped AE data (#317)", {
   TestAtLogLevel("WARN")
-  test <- map(kri_workflows, ~ robust_runworkflow(.x, mapped_data)) %>%
+
+  # Grade every graded AE at the site with the most graded AEs as 3, so both
+  # metrics flag that site whatever the test data holds.
+  lData <- mapped_data
+  dfSubjSite <- lData$Mapped_SUBJ %>% select(subjid, GroupID = invid)
+  ae_grade <- function(df) suppressWarnings(as.integer(as.character(df$aetoxgr)))
+  outlier_site <- lData$Mapped_AE %>%
+    filter(ae_grade(.) %in% 1:5) %>%
+    inner_join(dfSubjSite, by = "subjid") %>%
+    count(GroupID, sort = TRUE) %>%
+    pull(GroupID) %>%
+    head(1)
+  outlier_rows <- ae_grade(lData$Mapped_AE) %in% 1:5 &
+    lData$Mapped_AE$subjid %in%
+      dfSubjSite$subjid[dfSubjSite$GroupID == outlier_site]
+  lData$Mapped_AE$aetoxgr[outlier_rows] <- 3L
+
+  test <- map(kri_workflows, ~ robust_runworkflow(.x, lData)) %>%
     suppressWarnings()
 
-  dfGraded <- mapped_data$Mapped_AE %>%
-    mutate(Grade = suppressWarnings(as.integer(as.character(aetoxgr)))) %>%
+  dfGraded <- lData$Mapped_AE %>%
+    mutate(Grade = ae_grade(.)) %>%
     filter(Grade %in% 1:5) %>%
-    inner_join(
-      mapped_data$Mapped_SUBJ %>% select(subjid, GroupID = invid),
-      by = "subjid"
-    )
+    inner_join(dfSubjSite, by = "subjid")
 
   iwalk(test, function(kri, kri_name) {
     # From the specification, not the workflow meta, so a changed threshold fails.
