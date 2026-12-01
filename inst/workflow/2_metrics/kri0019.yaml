@@ -24,6 +24,8 @@ spec:
       type: character
     ipns_status_ord:
       type: integer
+    drv_ip_nonstarter_status:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -79,11 +81,27 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Distribution steps (gsm.roadmap#617) for the gsm.dash study-page cards.
+  # They run after the metric steps, so the metric and its step order are
+  # unchanged; Input_Rate_Dist totals reconcile with Analysis_Input.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_IPNS
+      dfNumerator: Temp_IPNS
+      dfDenominator: Mapped_IPNS
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strDenominatorCatCols: drv_ip_nonstarter_status
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

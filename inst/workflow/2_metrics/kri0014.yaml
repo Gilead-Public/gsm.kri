@@ -35,6 +35,8 @@ spec:
       type: character
     ie_violation:
       type: character
+    ietestcd_concat:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -90,11 +92,36 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Distribution steps (gsm.roadmap#617) for the gsm.dash study-page cards.
+  # They run after the metric steps, so the metric and its step order are
+  # unchanged; Input_Rate_Dist totals reconcile with Analysis_Input.
+  - output: Temp_ELIGIBILITY
+    name: workr::RunQuery
+    params:
+      df: Mapped_EXCLUSION
+      strQuery: "SELECT *, CASE WHEN Source = 'Neither' THEN 'Eligible' ELSE 'Ineligible' END AS eligibility_status FROM df"
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_EXCLUSION
+      dfNumerator: numerator_df
+      dfDenominator: Temp_ELIGIBILITY
+      strNumeratorCol: subjectid
+      strDenominatorCol: subjectid
+      strSubjectCol: subjectid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: ietestcd_concat
+      strDenominatorCatCols: eligibility_status
+      strCatDelim: ","
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

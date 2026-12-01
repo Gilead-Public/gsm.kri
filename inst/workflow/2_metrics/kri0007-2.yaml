@@ -26,6 +26,8 @@ spec:
       type: character
     drv_drg_completion:
       type: character
+    drv_premature_discontinuation_reason:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -85,11 +87,29 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Distribution steps (gsm.roadmap#617) for the gsm.dash study-page cards.
+  # They run after the metric steps, so the metric and its step order are
+  # unchanged; Input_Rate_Dist totals reconcile with Analysis_Input.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Temp_DOSED
+      dfNumerator: Temp_DISCONTINUED
+      dfDenominator: Temp_DOSED
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: drv_premature_discontinuation_reason
+      strDenominatorCatCols: drv_drg_completion
+      strCatDelim: ","
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

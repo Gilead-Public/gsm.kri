@@ -6,7 +6,13 @@ lData_pat0015 <- list(
   ),
   Mapped_Death = tibble::tibble(
     subjid = c("S001", "S002", "S004"),
-    death_dy = c(20, 50, 120)
+    death_dy = c(20, 50, 120),
+    deathcls = c("Adverse Event", "Progressive Disease", "Adverse Event")
+  ),
+  # kri0015's distribution steps join eligibility from Mapped_EXCLUSION.
+  Mapped_EXCLUSION = tibble::tibble(
+    subjid = c("S001", "S002", "S003", "S004"),
+    Source = c("Neither", "EDC I/E only", "Neither", "Neither")
   )
 )
 
