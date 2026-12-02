@@ -25,7 +25,7 @@ Imports:
     DT,
     ggplot2,
     glue,
-    gsm.core (>= 1.3.2),
+    gsm.core (>= 1.4.0),
     gsm.vizr (>= 0.1.0),
     gt,
     htmltools,
@@ -57,11 +57,11 @@ VignetteBuilder:
     knitr
 Remotes:
     gsm.core=Gilead-Public/gsm.core@actionlog-report-fixture,
-    gsm.mapping=Gilead-Public/gsm.mapping@actionlog-report-fixture,
-    gsm.qtl=Gilead-Public/gsm.qtl@issue-63-adjusted-risk-column,
-    gsm.reporting=Gilead-Public/gsm.reporting@actionlog-report-fixture,
+    gsm.mapping=Gilead-Public/gsm.mapping@main,
+    gsm.qtl=Gilead-Public/gsm.qtl@main,
+    gsm.reporting=Gilead-Public/gsm.reporting@main,
     gsm.vizr=Gilead-Public/gsm.vizr@issue-63-adjusted-risk-column,
-    qcthat=Gilead-Public/qcthat@main
+    qcthat=Gilead-Public/qcthat@dev
 Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
 Config/testthat/parallel: false
