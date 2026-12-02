@@ -98,3 +98,12 @@ test_that("action analysis retains weights when no actions are available (#280)"
   expect_equal(output$Analysis_Summary$Score, c(100, 100))
   expect_false(any(output$Analysis_ActionRiskScoreDetail$ActionDateIsProxy))
 })
+test_that("blank or NA action dates mean not supplied, as in workflow meta (#280)", {
+  fixture <- action_analysis_fixture()
+  expected <- do.call(Analyze_ActionRiskScore, fixture)
+  for (blank in list("", NA)) {
+    fixture$dActionExtractionDate <- blank
+    fixture$dActionAsOfDate <- blank
+    expect_equal(do.call(Analyze_ActionRiskScore, fixture), expected)
+  }
+})

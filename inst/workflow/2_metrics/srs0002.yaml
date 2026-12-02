@@ -17,8 +17,8 @@ meta:
   ActionPolicy: disposition
   UseSnapshotDate: true
   ScoreSnapshotNoAction: true
-  ActionAsOfDate: null
-  ActionExtractionDate: null
+  ActionAsOfDate: ""
+  ActionExtractionDate: ""
 spec:
   Analysis_Summary:
     _all:

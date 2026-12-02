@@ -13,12 +13,18 @@ test_that("srs0002 workflow consumes persisted KRI and ActionLog domains (#280)"
   expect_identical(workflow$meta$ActionHistoryComplete, FALSE)
   expect_true("ActionAsOfDate" %in% names(workflow$meta))
   expect_true("ActionExtractionDate" %in% names(workflow$meta))
+  # Unset dates are "" rather than null: MakeMetric() tabulates every meta value.
+  expect_identical(workflow$meta$ActionAsOfDate, "")
+  expect_identical(workflow$meta$ActionExtractionDate, "")
   expect_equal(workflow$meta$Metric, "Adjusted Site Risk Score")
   expect_true(workflow$meta$UseSnapshotDate)
   expect_true(workflow$meta$ScoreSnapshotNoAction)
   expect_equal(workflow$meta$ActionPolicy, "disposition")
   expect_equal(length(workflow$steps), 5L)
   expect_equal(workflow$steps[[5]]$name, "gsm.kri::Analyze_ActionRiskScore")
+  skip_if_not_installed("gsm.reporting")
+  dfMetrics <- gsm.reporting::MakeMetric(list(srs0002 = workflow))
+  expect_equal(dfMetrics$MetricID, "Analysis_srs0002")
 })
 
 test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {

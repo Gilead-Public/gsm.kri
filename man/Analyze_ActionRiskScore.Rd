@@ -81,3 +81,7 @@ A list containing `Analysis_Summary` and
 Computes contributions once and summarizes the same rows into the adjusted
 score. Source retrieval and persistence remain outside this function.
 }
+\details{
+A blank (`""`) or `NA` `dActionExtractionDate` or `dActionAsOfDate`
+  is treated as `NULL`, so workflow meta can leave them unset.
+}

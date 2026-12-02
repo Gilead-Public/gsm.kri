@@ -10,6 +10,8 @@
 #' @param bScoreSnapshotNoAction Apply snapshot-based No Action exclusions.
 #'   Defaults to bUseSnapshotDate. FALSE retains displayed proxy dates without
 #'   using them to exclude contributions.
+#' @details A blank (`""`) or `NA` `dActionExtractionDate` or `dActionAsOfDate`
+#'   is treated as `NULL`, so workflow meta can leave them unset.
 #' @return A list containing `Analysis_Summary` and
 #'   `Analysis_ActionRiskScoreDetail`, retaining the maximum-weight denominator.
 #' @export
@@ -25,6 +27,11 @@ Analyze_ActionRiskScore <- function(
   }
   if (!is.logical(bScoreSnapshotNoAction) || length(bScoreSnapshotNoAction) != 1L || is.na(bScoreSnapshotNoAction))
     stop("bScoreSnapshotNoAction must be TRUE or FALSE.", call. = FALSE)
+  # Workflow meta defaults these dates to "" (gsm.reporting::MakeMetric() can't
+  # tabulate null meta values); blank or NA means "not supplied".
+  is_blank <- function(x) length(x) == 1L && (is.na(x) || identical(x, ""))
+  if (is_blank(dActionExtractionDate)) dActionExtractionDate <- NULL
+  if (is_blank(dActionAsOfDate)) dActionAsOfDate <- NULL
   if (is.null(dActionExtractionDate) && is.data.frame(dfActionLog) && nrow(dfActionLog) > 0L &&
       inherits(dfActionLog$ExtractionDate, "Date")) dActionExtractionDate <- max(dfActionLog$ExtractionDate)
   detail <- MakeActionRiskScoreDetail(
