@@ -5,14 +5,6 @@
 This minor release adds the Repeat Measurements report and a Fatal AE
 Listing in the Premature Deaths report.
 
-- The Study Discontinuation Rate metric (`kri0006`) adds an
-  `Analysis_Distributions` output from
-  [`gsm.core::Input_Rate_Dist()`](https://gilead-public.github.io/gsm.core/reference/Input_Rate_Dist.html).
-  It breaks down both discontinued participants (numerator) and enrolled
-  participants (denominator) by the upstream `drv_study_disposition`
-  field on `Mapped_SUBJ`. The metric’s numerator, denominator, scores
-  and flags are unchanged
-  ([\#326](https://github.com/Gilead-Public/gsm.kri/issues/326)).
 - Add the Repeat Measurements report for the repeat-measure KRIs
   (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
   distribution, participant and measure listings, and a data table, with
