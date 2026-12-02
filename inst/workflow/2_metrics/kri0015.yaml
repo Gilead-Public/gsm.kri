@@ -28,6 +28,12 @@ spec:
       type: character
     invid:
       type: character
+    drv_premature_death_status:
+      type: character
+    drv_eligibility_status:
+      type: character
+    drv_treatment_related_death:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -86,11 +92,38 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Category distributions (gsm.roadmap#617), after the metric steps so those
+  # are unchanged. The numerator is the upstream premature death statuses 1-2
+  # ("Premature Death (1-30 days)", "Premature Death (31-90 days)"); all three
+  # columns come from gsm.mapping and are only selected. The status counts
+  # days from enrollment while Analysis_Input counts death_dy from Mapped_Death
+  # against WindowDays, so the two totals can differ by participant.
+  - output: Temp_DEATHS
+    name: workr::RunQuery
+    params:
+      df: Mapped_SUBJ
+      strQuery: "SELECT * FROM df WHERE drv_premature_death_status LIKE 'Premature Death%'"
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Temp_DEATHS
+      dfDenominator: Mapped_SUBJ
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols:
+        - drv_premature_death_status
+        - drv_eligibility_status
+        - drv_treatment_related_death
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

@@ -24,6 +24,17 @@ spec:
       type: character
     enrollyn:
       type: character
+    subjid:
+      type: character
+    sf_reason:
+      type: character
+  Mapped_SUBJ_ALL:
+    subjid:
+      type: character
+    invid:
+      type: character
+    drv_study_disposition:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -77,11 +88,30 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Category distributions (gsm.roadmap#617), after the metric steps so those
+  # are unchanged. Mapped_SUBJ_ALL is the unfiltered (screened) participant
+  # table from gsm.mapping, so non-enrolled participants keep their
+  # drv_study_disposition. It is keyed on subjid, which Mapped_ENROLL also
+  # carries, rather than the subjectid used by Analysis_Input.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_SUBJ_ALL
+      dfNumerator: Temp_SCREENED
+      dfDenominator: Mapped_SUBJ_ALL
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: sf_reason
+      strDenominatorCatCols: drv_study_disposition
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

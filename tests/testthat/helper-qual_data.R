@@ -40,7 +40,9 @@ lData <- list(
     rename(subject_nsv = subjectname),
   Raw_QUERY = lSource$Raw_QUERY %>%
     rename(subject_nsv = subjectname),
-  Raw_ENROLL = lSource$Raw_ENROLL,
+  # Mirrors the gsm.mapping ENROLL spec's `source_col: sfreas` rename.
+  Raw_ENROLL = lSource$Raw_ENROLL %>%
+    rename(any_of(c(sf_reason = "sfreas"))),
   Raw_SITE = lSource$Raw_SITE %>%
     rename(studyid = protocol) %>%
     rename(invid = pi_number) %>%
@@ -91,6 +93,18 @@ GetDefaultKRIPath <- function() {
 
 ## Get Mapped data
 domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
+# kri0012 reads the unfiltered Mapped_SUBJ_ALL, which has no Raw_ table of its
+# own; include it once the installed gsm.mapping ships it (gsm.mapping#197).
+if (
+  nzchar(system.file(
+    "workflow",
+    "1_mappings",
+    "SUBJ_ALL.yaml",
+    package = "gsm.mapping"
+  ))
+) {
+  domains <- c(domains, "SUBJ_ALL")
+}
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

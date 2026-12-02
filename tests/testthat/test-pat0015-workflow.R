@@ -2,7 +2,16 @@ lData_pat0015 <- list(
   Mapped_SUBJ = tibble::tibble(
     subjid = c("S001", "S002", "S003", "S004"),
     invid = c("INV-1", "INV-1", "INV-2", "INV-2"),
-    country = c("USA", "USA", "CAN", "CAN")
+    country = c("USA", "USA", "CAN", "CAN"),
+    # kri0015's distribution step selects these gsm.mapping columns.
+    drv_premature_death_status = c(
+      "Premature Death (1-30 days)",
+      "Premature Death (31-90 days)",
+      "Ongoing",
+      "Alive at 90 Days"
+    ),
+    drv_eligibility_status = "Eligible",
+    drv_treatment_related_death = NA_character_
   ),
   Mapped_Death = tibble::tibble(
     subjid = c("S001", "S002", "S004"),

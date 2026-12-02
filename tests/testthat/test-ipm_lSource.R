@@ -27,7 +27,7 @@ test_that("lSource statuses agree with kri0007-2 and kri0019 (#320, #332)", {
     "drv_drg_completion" %in%
       names(
         gsm.mapping::CombineSpecs(workr::MakeWorkflowList(
-          strNames = "SUBJ",
+          strNames = I("SUBJ"),
           strPath = file.path(
             system.file(package = "gsm.mapping"),
             "workflow",
