@@ -93,18 +93,6 @@ GetDefaultKRIPath <- function() {
 
 ## Get Mapped data
 domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
-# kri0012 reads the unfiltered Mapped_SUBJ_ALL, which has no Raw_ table of its
-# own; include it once the installed gsm.mapping ships it (gsm.mapping#197).
-if (
-  nzchar(system.file(
-    "workflow",
-    "1_mappings",
-    "SUBJ_ALL.yaml",
-    package = "gsm.mapping"
-  ))
-) {
-  domains <- c(domains, "SUBJ_ALL")
-}
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

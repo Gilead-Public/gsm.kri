@@ -1,6 +1,7 @@
-# Eight screened participants over three sites. Mapped_SUBJ_ALL is gsm.mapping's
-# unfiltered participant table (gsm.mapping#197); enrolled participants carry
-# their own study disposition rather than "Enrolled".
+# Eight screened participants over three sites. Mapped_ENROLL holds every
+# screened participant, with drv_study_disposition from gsm.mapping
+# (gsm.mapping#197); enrolled participants carry their own study disposition
+# rather than "Enrolled".
 kri0012_fixture <- function() {
   subjid <- paste0("S", 1:8)
   invid <- c("I1", "I1", "I1", "I1", "I2", "I2", "I2", "I3")
@@ -16,12 +17,6 @@ kri0012_fixture <- function() {
         NA, "Inclusion/Exclusion criteria not met", "Withdrew consent",
         "Inclusion/Exclusion criteria not met", NA, NA, NA, NA
       ),
-      stringsAsFactors = FALSE
-    ),
-    Mapped_SUBJ_ALL = data.frame(
-      subjid = subjid,
-      invid = invid,
-      enrollyn = enrollyn,
       drv_study_disposition = c(
         "Ongoing", "Screen Failure", "Screen Failure", "Screen Failure",
         "Death", "Ongoing", "In Screening", "Ongoing"
@@ -70,11 +65,11 @@ test_that("kri0012 breaks screen failures down by sf_reason (#363)", {
 
 test_that("kri0012 breaks screened participants down by drv_study_disposition (#363)", {
   dist <- run_kri0012()$Analysis_Distributions
-  subj_all <- kri0012_fixture()$Mapped_SUBJ_ALL
+  enroll <- kri0012_fixture()$Mapped_ENROLL
 
   den <- dist[dist$Source == "Denominator", ]
   expect_setequal(unique(den$Variable), "drv_study_disposition")
-  expect_dist_counts(dist, "Denominator", subj_all, "drv_study_disposition")
+  expect_dist_counts(dist, "Denominator", enroll, "drv_study_disposition")
 })
 
 test_that("kri0012 distribution totals reconcile with the KRI (#363)", {
