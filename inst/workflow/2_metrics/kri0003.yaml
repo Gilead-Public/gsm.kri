@@ -22,6 +22,8 @@ spec:
       type: character
     deemedimportant:
       type: character
+    dvdecod:
+      type: character
   Mapped_SUBJ:
     subjid:
       type: character
@@ -83,11 +85,28 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Category distributions (gsm.roadmap#617). Runs after the metric steps so
+  # the metric and its step order are unchanged. Deviations are counted, so
+  # Count reconciles with the numerator; Participants counts distinct subjects.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Temp_NONIMPORTANT
+      dfDenominator: Mapped_SUBJ
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Sum
+      strDenominatorCol: timeonstudy
+      strNumeratorCatCols: dvdecod
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

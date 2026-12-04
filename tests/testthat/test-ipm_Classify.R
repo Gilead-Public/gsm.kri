@@ -282,6 +282,23 @@ test_that("kit assignment falls back to Mapped_SUBJ (#320)", {
   expect_true(is.na(df$kit_assigned[df$subjid == "P21"]))
 })
 
+test_that("drv_drg_completion already on Mapped_IPNS is not joined twice (#361)", {
+  f <- ipm_Fixture()
+  subj <- f$Mapped_SUBJ[!duplicated(f$Mapped_SUBJ$subjid), ]
+  ipns <- dplyr::left_join(
+    f$Mapped_IPNS,
+    subj[c("subjid", "drv_drg_completion")],
+    by = "subjid"
+  )
+  df <- suppressWarnings(ipm_ClassifyParticipants(
+    ipns,
+    f$Mapped_SUBJ,
+    f$Mapped_STUDCOMP,
+    ipm_FixtureSnapshotDate
+  ))
+  expect_equal(df$status, classify_fixture()$status)
+})
+
 test_that("study_complete is Y or N from the completion records, else blank (#332)", {
   df <- classify_fixture()
   value <- stats::setNames(df$study_complete, df$subjid)

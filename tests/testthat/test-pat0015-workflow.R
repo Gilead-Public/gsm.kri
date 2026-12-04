@@ -6,7 +6,15 @@ lData_pat0015 <- list(
   ),
   Mapped_Death = tibble::tibble(
     subjid = c("S001", "S002", "S004"),
-    death_dy = c(20, 50, 120)
+    death_dy = c(20, 50, 120),
+    # kri0015's distribution step selects these gsm.mapping columns.
+    drv_premature_death_status = c(
+      "Premature Death (1-30 days)",
+      "Premature Death (31-90 days)",
+      "Alive at 90 Days"
+    ),
+    drv_eligibility_status = "Eligible",
+    drv_treatment_related_death = "No related fatal AE recorded"
   )
 )
 
