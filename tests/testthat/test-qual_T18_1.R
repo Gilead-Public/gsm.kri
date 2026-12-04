@@ -13,7 +13,7 @@ testthat::test_that("Qual: Given appropriate raw participant-level data, Deaths 
   skip_if_unmapped(
     mapped_data,
     list(
-      Mapped_SUBJ = c(
+      Mapped_Death = c(
         "drv_premature_death_status",
         "drv_eligibility_status",
         "drv_treatment_related_death"

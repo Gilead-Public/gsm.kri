@@ -23,16 +23,16 @@ spec:
       type: character
     death_dy:
       type: numeric
-  Mapped_SUBJ:
-    subjid:
-      type: character
-    invid:
-      type: character
     drv_premature_death_status:
       type: character
     drv_eligibility_status:
       type: character
     drv_treatment_related_death:
+      type: character
+  Mapped_SUBJ:
+    subjid:
+      type: character
+    invid:
       type: character
 steps:
   - output: vThreshold
@@ -93,21 +93,15 @@ steps:
     params:
       dfFlagged: Analysis_Flagged
   # Category distributions (gsm.roadmap#617), after the metric steps so those
-  # are unchanged. The numerator is the upstream premature death statuses 1-2
-  # ("Premature Death (1-30 days)", "Premature Death (31-90 days)"); all three
-  # columns come from gsm.mapping and are only selected. The status counts
-  # days from enrollment while Analysis_Input counts death_dy from Mapped_Death
-  # against WindowDays, so the two totals can differ by participant.
-  - output: Temp_DEATHS
-    name: workr::RunQuery
-    params:
-      df: Mapped_SUBJ
-      strQuery: "SELECT * FROM df WHERE drv_premature_death_status LIKE 'Premature Death%'"
+  # are unchanged. The numerator is the metric's own Temp_DeathWindow, so Total
+  # matches Analysis_Input; gsm.mapping carries the three categories on
+  # Mapped_Death. A death whose upstream status is not "Premature Death" shows
+  # where that status (days from enrollment) disagrees with death_dy.
   - output: Analysis_Distributions
     name: gsm.core::Input_Rate_Dist
     params:
       dfSubjects: Mapped_SUBJ
-      dfNumerator: Temp_DEATHS
+      dfNumerator: Temp_DeathWindow
       dfDenominator: Mapped_SUBJ
       strSubjectCol: subjid
       strGroupCol: invid

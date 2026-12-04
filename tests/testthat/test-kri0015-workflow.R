@@ -1,81 +1,100 @@
-# Six enrolled participants over three sites. S1, S2 and S4 died within 90
-# days of enrollment; their upstream statuses match death_dy.
+# Six enrolled participants over three sites. gsm.mapping carries each death's
+# upstream categories on Mapped_Death. S1, S2 and S4 have statuses that agree
+# with death_dy; S5 died on day 85 without an upstream status, and S3's day-120
+# death is outside the 90-day window.
 kri0015_fixture <- function() {
   list(
     Mapped_SUBJ = data.frame(
       subjid = paste0("S", 1:6),
       invid = c("I1", "I1", "I1", "I2", "I2", "I3"),
+      stringsAsFactors = FALSE
+    ),
+    Mapped_Death = data.frame(
+      subjid = c("S1", "S2", "S3", "S4", "S5"),
+      death_dy = c(20, 50, 120, 10, 85),
       drv_premature_death_status = c(
         "Premature Death (1-30 days)",
         "Premature Death (31-90 days)",
         "Ongoing",
         "Premature Death (1-30 days)",
-        "Non-Death Study Completion <= 90 Days",
-        "Ongoing"
+        NA
       ),
       drv_eligibility_status = c(
-        "Ineligible", "Eligible", "Eligible", "Eligible", "Ineligible",
-        "Eligible"
+        "Ineligible", "Eligible", "Eligible", "Eligible", "Ineligible"
       ),
-      drv_treatment_related_death = c("Y", NA, NA, "Y", NA, NA),
-      stringsAsFactors = FALSE
-    ),
-    Mapped_Death = data.frame(
-      subjid = c("S1", "S2", "S4"),
-      death_dy = c(20, 50, 10),
+      drv_treatment_related_death = c(
+        "Y", "No related fatal AE recorded", "No related fatal AE recorded",
+        "Y", "No related fatal AE recorded"
+      ),
       stringsAsFactors = FALSE
     )
   )
 }
 
-run_kri0015 <- function(lData = kri0015_fixture()) {
+run_kri0015 <- function(lData = kri0015_fixture(), nWindowDays = NULL) {
   TestAtLogLevel()
   wf <- workr::MakeWorkflowList(
     strNames = "kri0015",
     strPath = system.file("workflow", "2_metrics", package = "gsm.kri"),
     bExact = TRUE
-  )
-  workr::RunWorkflows(wf, lData)$Analysis_kri0015
+  )[["kri0015"]]
+  if (!is.null(nWindowDays)) {
+    wf$meta$WindowDays <- nWindowDays
+  }
+  workr::RunWorkflow(wf, lData)
 }
 
-test_that("kri0015 breaks premature deaths down by window, eligibility and relatedness (#362)", {
+kri0015_vars <- c(
+  "drv_premature_death_status",
+  "drv_eligibility_status",
+  "drv_treatment_related_death"
+)
+
+# Double programming: per-site counts of the deaths within the window.
+expected_kri0015_counts <- function(nWindowDays, lData = kri0015_fixture()) {
+  deaths <- lData$Mapped_Death[lData$Mapped_Death$death_dy <= nWindowDays, ]
+  deaths$invid <- lData$Mapped_SUBJ$invid[match(deaths$subjid, lData$Mapped_SUBJ$subjid)]
+  out <- lapply(kri0015_vars, function(var) {
+    category <- deaths[[var]]
+    category[is.na(category)] <- "Not recorded"
+    counts <- as.data.frame(
+      table(GroupID = deaths$invid, Category = category),
+      stringsAsFactors = FALSE
+    )
+    counts$Variable <- var
+    counts
+  })
+  do.call(rbind, out)
+}
+
+expect_kri0015_counts <- function(dist, nWindowDays) {
+  expected <- expected_kri0015_counts(nWindowDays)
+  actual <- merge(
+    expected,
+    dist[c("Variable", "GroupID", "Category", "Count")],
+    by = c("Variable", "GroupID", "Category"),
+    all.x = TRUE
+  )
+  expect_equal(actual$Count, as.numeric(actual$Freq))
+  # No counts outside the expected categories.
+  expect_equal(sum(dist$Count), sum(expected$Freq))
+}
+
+test_that("kri0015 breaks the KRI's deaths down by window, eligibility and relatedness (#362)", {
   dist <- run_kri0015()$Analysis_Distributions
 
   expect_setequal(unique(dist$Source), "Numerator")
-  expect_setequal(
-    unique(dist$Variable),
-    c(
-      "drv_premature_death_status",
-      "drv_eligibility_status",
-      "drv_treatment_related_death"
-    )
-  )
-
-  # Double programming: count statuses 1-2 per site straight from the fixture.
-  subj <- kri0015_fixture()$Mapped_SUBJ
-  deaths <- subj[grepl("^Premature Death", subj$drv_premature_death_status), ]
-  deaths$drv_treatment_related_death[is.na(
-    deaths$drv_treatment_related_death
-  )] <- "Not recorded"
-  for (var in unique(dist$Variable)) {
-    expected <- as.data.frame(
-      table(GroupID = deaths$invid, Category = deaths[[var]]),
-      stringsAsFactors = FALSE
-    )
-    actual <- dist[dist$Variable == var & dist$GroupID %in% deaths$invid, ]
-    actual <- actual[actual$Category %in% expected$Category, ]
-    actual <- actual[order(actual$GroupID, actual$Category), ]
-    expected <- expected[order(expected$GroupID, expected$Category), ]
-    expect_equal(actual$Count, as.numeric(expected$Freq), info = var)
-  }
+  expect_setequal(unique(dist$Variable), kri0015_vars)
+  expect_kri0015_counts(dist, 90)
   expect_true(all(dist$Count[dist$GroupID == "I3"] == 0))
 })
 
-test_that("kri0015 death status totals reconcile with the KRI numerator (#362)", {
+test_that("kri0015 distribution totals reconcile with the KRI numerator (#362)", {
   res <- run_kri0015()
   dist <- res$Analysis_Distributions
   summary <- res$Analysis_Summary
 
+  expect_equal(summary$Numerator[order(summary$GroupID)], c(2, 2, 0))
   expect_equal(
     dist$Total,
     summary$Numerator[match(dist$GroupID, summary$GroupID)]
@@ -94,19 +113,25 @@ test_that("kri0015 death status totals reconcile with the KRI numerator (#362)",
   )
 })
 
-test_that("kri0015 distributions keep statuses 1-2 even when WindowDays narrows the metric (#362)", {
-  TestAtLogLevel()
-  wf <- workr::MakeWorkflowList(
-    strNames = "kri0015",
-    strPath = system.file("workflow", "2_metrics", package = "gsm.kri"),
-    bExact = TRUE
-  )[["kri0015"]]
-  wf$meta$WindowDays <- 30
-  res <- workr::RunWorkflow(wf, kri0015_fixture())
+test_that("a death without a premature upstream status stays in the breakdown (#362)", {
+  dist <- run_kri0015()$Analysis_Distributions
+  status <- dist[dist$Variable == "drv_premature_death_status" & dist$GroupID == "I2", ]
 
-  # The metric drops S2's day-50 death; the upstream status still counts it.
+  # S5 (day 85) counts towards the KRI, so it is shown rather than dropped.
+  expect_equal(
+    status$Count[match(c("Premature Death (1-30 days)", "Not recorded"), status$Category)],
+    c(1, 1)
+  )
+  expect_equal(sum(status$Count), 2)
+})
+
+test_that("kri0015 distributions follow WindowDays with the metric (#362)", {
+  res <- run_kri0015(nWindowDays = 30)
+  dist <- res$Analysis_Distributions
+
+  # Only the day-10 and day-20 deaths are in the 30-day window.
   expect_equal(sum(res$Analysis_Summary$Numerator), 2)
-  status <- res$Analysis_Distributions
-  status <- status[status$Variable == "drv_premature_death_status", ]
-  expect_equal(sum(status$Count), 3)
+  status <- dist[dist$Variable == "drv_premature_death_status", ]
+  expect_equal(sum(status$Count), 2)
+  expect_kri0015_counts(dist, 30)
 })
