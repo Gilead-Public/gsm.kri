@@ -1,3 +1,7 @@
+# gsm.kri (in development)
+
+- The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
+
 # gsm.kri v1.9.0
 
 This minor release adds the Repeat Measurements report and a Fatal AE Listing in the Premature Deaths report.
