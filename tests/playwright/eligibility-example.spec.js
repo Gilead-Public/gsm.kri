@@ -41,6 +41,11 @@ for (const [mode, { file, other, label }] of Object.entries(PAGES)) {
       }
     });
 
+    test(`shows the Eligibility Overview title and Confirmed Ineligible (#397)`, async ({ page }) => {
+      await expect(page.locator('h1', { hasText: 'Eligibility Overview' })).toHaveCount(1);
+      expect(await page.locator('body').innerText()).toContain('Confirmed Ineligible');
+    });
+
     test(`${mode} PD records are one per PD (#371)`, async ({ page }) => {
       const pd = await page.evaluate(() => JSON.parse(document.getElementById('elig-data').textContent)
         .export.rows.map((r) => r['Protocol Deviation details']));
