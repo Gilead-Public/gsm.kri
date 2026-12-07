@@ -118,3 +118,10 @@ test_that("Report_Eligibility() renders a relabelled source (#390)", {
   out <- quiet_render(render_390(elig_Setup(dfSources = data.frame(flag = "flag_edc_query", label = "Open Query"))))
   expect_match(paste(readLines(out, warn = FALSE), collapse = "\n"), "Open Query", fixed = TRUE)
 })
+
+test_that("the report is titled Eligibility Overview (#397)", {
+  html <- render_eligibility(elig_listings(elig_Fixture()))
+  expect_match(html, "<title>Eligibility Overview</title>", fixed = TRUE)
+  expect_match(html, "<h1[^>]*>Eligibility Overview</h1>")
+  expect_false(grepl("Ineligible Participant Overview", html, fixed = TRUE))
+})

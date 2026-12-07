@@ -304,7 +304,17 @@
     eligSync();
   });
 
+  // The rate is study-level, so the flag colours its legend explains don't
+  // apply. The widget has no control that redraws it, so once is enough.
+  function hideRateLegend() {
+    var canvas = document.querySelector('.Widget_TimeSeries canvas');
+    if (!canvas || !canvas.chart) return;
+    canvas.chart.options.plugins.legend.display = false;
+    canvas.chart.update('none');
+  }
+
   function init() {
+    hideRateLegend();
     renderMap('country');
     renderMap('site');
     ['country', 'site'].forEach(function (level) {

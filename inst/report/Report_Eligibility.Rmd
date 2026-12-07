@@ -1,7 +1,7 @@
 ---
 # pagetitle sets only the browser tab; the visible title is the H1 below, which
 # also renders in the knit_child pkgdown embed.
-pagetitle: "Ineligible Participant Overview"
+pagetitle: "Eligibility Overview"
 output:
   html_document:
     mathjax: null
@@ -154,7 +154,7 @@ div.main-container { max-width: none; padding-left: 24px; padding-right: 24px; }
 ')
 ```
 
-# Ineligible Participant Overview
+# Eligibility Overview
 
 ```{r header, results='asis'}
 cat(sprintf(

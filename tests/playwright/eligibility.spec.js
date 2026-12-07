@@ -337,11 +337,24 @@ test.describe('Confirmed Ineligible', () => {
     test(`${mode} mode shows no bare Ineligible status (#397)`, async ({ page }) => {
       await open(page, url);
       const text = await page.locator('body').innerText();
-      expect(text.match(/(?<!Confirmed |Potentially )\bIneligible\b(?! Participant Overview)/g)).toBeNull();
+      expect(text.match(/(?<!Confirmed |Potentially )\bIneligible\b/g)).toBeNull();
       const [header, ...rows] = await downloadCsv(page);
       const statuses = new Set(rows.map((r) => r[header.indexOf('Eligibility Status')]));
       statuses.delete('Potentially Ineligible');
       expect([...statuses]).toEqual(['Confirmed Ineligible']);
     });
   }
+});
+
+test('the page is titled Eligibility Overview and the rate chart has no legend (#397)', async ({ page }) => {
+  const errors = await open(page, PILOT);
+  await expect(page).toHaveTitle('Eligibility Overview');
+  await expect(page.locator('h1').first()).toHaveText('Eligibility Overview');
+  const legend = await page.evaluate(() => ({
+    rate: document.querySelector('.Widget_TimeSeries canvas').chart.options.plugins.legend.display,
+    trend: document.getElementById('elig-trend-status').gsmChart.options.plugins.legend.display,
+  }));
+  expect(legend.rate).toBe(false);
+  expect(legend.trend).not.toBe(false);
+  expect(errors).toEqual([]);
 });
