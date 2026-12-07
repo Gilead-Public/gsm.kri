@@ -1,3 +1,10 @@
+# gsm.kri (in development)
+
+- The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
+- The Eligibility report has a new layout with linked study, country and site views, a criteria map and an expandable Ineligibility Listing with CSV export. Studies that deliver the optional pilot data also get a Potentially Ineligible status and a Status over Time chart (#371).
+- New `elig_Setup()` lets a study change the Eligibility report's source names and order, rate metric, criterion colours and investigator name fields (#390).
+- The Eligibility report is titled Eligibility Overview, names the ineligible status Confirmed Ineligible and the EDC eCRF source I/E eCRF, and no longer shows a legend on the Ineligibility Rate chart (#397).
+
 # gsm.kri v1.9.0
 
 This minor release adds the Repeat Measurements report and a Fatal AE Listing in the Premature Deaths report.
@@ -15,9 +22,6 @@ This minor release adds the Repeat Measurements report and a Fatal AE Listing in
 - The Premature Deaths report is restyled: summary cards replace the overview table, including a new
   Treatment-Related Deaths card that counts the patient listing's Treatment Related "Yes" rows; the
   filter strip is always shown, and the page uses the full window width (#304).
-- The Eligibility report has a new layout with linked study, country and site views, a criteria map and an expandable Ineligibility Listing with CSV export. Studies that deliver the optional pilot data also get a Potentially Ineligible status and a Status over Time chart (#371).
-- New `elig_Setup()` lets a study change the Eligibility report's source names and order, rate metric, criterion colours and investigator name fields (#390).
-- The Eligibility report is titled Eligibility Overview, names the ineligible status Confirmed Ineligible and the EDC eCRF source I/E eCRF, and no longer shows a legend on the Ineligibility Rate chart (#397).
 
 # gsm.kri v1.8.0
 
