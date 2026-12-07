@@ -206,7 +206,9 @@ gsm.kri::Widget_TimeSeries(
   dfGroups = dfGroups[dfGroups$GroupLevel %in% "Study", , drop = FALSE],
   strOutcome = "Metric",
   bAddGroupSelect = FALSE,
-  selectedGroupIDs = unique(dfRate$GroupID)
+  selectedGroupIDs = unique(dfRate$GroupID),
+  # One study: the boxplot collapses onto the study point and competes for its tooltip.
+  distributionDisplay = "none"
 )
 ```
 

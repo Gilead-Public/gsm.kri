@@ -125,3 +125,8 @@ test_that("the report is titled Eligibility Overview (#397)", {
   expect_match(html, "<h1[^>]*>Eligibility Overview</h1>")
   expect_false(grepl("Ineligible Participant Overview", html, fixed = TRUE))
 })
+
+test_that("the ineligibility rate time series has no distribution boxplot over the study rate (#397)", {
+  html <- render_eligibility(elig_listings(elig_Fixture()))
+  expect_match(html, '"distributionDisplay":"none"', fixed = TRUE)
+})
