@@ -52,20 +52,6 @@ Listing in the Premature Deaths report.
   counts the patient listing’s Treatment Related “Yes” rows; the filter
   strip is always shown, and the page uses the full window width
   ([\#304](https://github.com/Gilead-Public/gsm.kri/issues/304)).
-- The Eligibility report has a new layout with linked study, country and
-  site views, a criteria map and an expandable Ineligibility Listing
-  with CSV export. Studies that deliver the optional pilot data also get
-  a Potentially Ineligible status and a Status over Time chart
-  ([\#371](https://github.com/Gilead-Public/gsm.kri/issues/371)).
-- New
-  [`elig_Setup()`](https://gilead-public.github.io/gsm.kri/dev/reference/elig_Setup.md)
-  lets a study change the Eligibility report’s source names and order,
-  rate metric, criterion colours and investigator name fields
-  ([\#390](https://github.com/Gilead-Public/gsm.kri/issues/390)).
-- The Eligibility report is titled Eligibility Overview, names the
-  ineligible status Confirmed Ineligible and the EDC eCRF source I/E
-  eCRF, and no longer shows a legend on the Ineligibility Rate chart
-  ([\#397](https://github.com/Gilead-Public/gsm.kri/issues/397)).
 
 ## gsm.kri v1.8.0
 
