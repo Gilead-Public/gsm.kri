@@ -11,7 +11,7 @@ test_that("status rows count every enrolled participant by status and level (#37
   expect_equal(unique(site$OuterGroupID[site$GroupID == "0X003"]), "CA")
 })
 
-test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot mode (#371, #180)", {
+test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot mode (#371, #180, #397)", {
   expect_equal(
     names(elig_StatusBarSpec("site")$scales$fill$colors),
     c(ELIG_INELIGIBLE, ELIG_NO_RISK)
@@ -23,16 +23,16 @@ test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot 
     regmatches(
       html,
       gregexpr(
-        "(?<=>)(All|With any risk|With Ineligible)(?=</button>)",
+        "(?<=>)(All|With any risk|With Confirmed Ineligible)(?=</button>)",
         html,
         perl = TRUE
       )
     )[[1]]
   }
-  expect_equal(labels(elig_StatusFilter("site")), c("All", "With Ineligible"))
+  expect_equal(labels(elig_StatusFilter("site")), c("All", "With Confirmed Ineligible"))
   expect_equal(
     labels(elig_StatusFilter("country", bPilot = TRUE)),
-    c("All", "With any risk", "With Ineligible")
+    c("All", "With any risk", "With Confirmed Ineligible")
   )
 })
 

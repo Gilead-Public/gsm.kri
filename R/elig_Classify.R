@@ -2,7 +2,7 @@
 # criteria, derived once in R. Every chart, card and listing reads the frame of
 # elig_ClassifyParticipants(); the report's JavaScript only filters it.
 
-ELIG_INELIGIBLE <- "Ineligible"
+ELIG_INELIGIBLE <- "Confirmed Ineligible"
 ELIG_POTENTIAL <- "Potentially Ineligible"
 ELIG_NO_RISK <- "No Eligibility Risk"
 
@@ -67,7 +67,7 @@ elig_Mode <- function(dfExclusion, strMode = c("basic", "pilot")) {
 #'
 #' One row per enrolled participant of `Mapped_EXCLUSION` with exactly one
 #' status:
-#' - **Ineligible**: `Source != 'Neither'` (EDC eCRF and PD rules, applied upstream);
+#' - **Confirmed Ineligible**: `Source != 'Neither'` (EDC eCRF and PD rules, applied upstream);
 #' - **Potentially Ineligible** (pilot mode only): otherwise, the `edc_query`
 #'   or `edc_pd` flag is `"Y"` (EDC Query and EDC PD rules, applied in the study's mapping);
 #' - **No Eligibility Risk**: otherwise.

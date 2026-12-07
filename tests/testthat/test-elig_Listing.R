@@ -115,3 +115,17 @@ test_that("CSV details flatten line breaks inside record values (#371)", {
   expect_match(ex$`EDC Query details`[ex$`Participant ID` == "P03"], "QueryText: Line one line two", fixed = TRUE)
   expect_false(any(grepl("[\r\n]", unlist(ex))))
 })
+
+test_that("cards and rules derive their texts from the Confirmed Ineligible status (#397)", {
+  basic <- as.character(elig_OverviewCards(elig_ClassifyParticipants(elig_Fixture())))
+  expect_match(basic, "Confirmed Ineligible Participants", fixed = TRUE)
+  pilot <- as.character(elig_OverviewCards(elig_ClassifyParticipants(elig_Fixture(bPilot = TRUE), strMode = "pilot"), bPilot = TRUE))
+  expect_match(pilot, "of enrolled (Confirmed Ineligible + Potentially Ineligible)", fixed = TRUE)
+  rules <- elig_LogicTable(TRUE)
+  expect_setequal(unique(rules$`_data`$Status), c("Confirmed Ineligible", "Potentially Ineligible"))
+  expect_match(
+    as.character(gt::as_raw_html(rules)),
+    "both a Confirmed Ineligible and a Potentially Ineligible rule is Confirmed Ineligible",
+    fixed = TRUE
+  )
+})

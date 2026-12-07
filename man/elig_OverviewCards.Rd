@@ -17,8 +17,8 @@ elig_OverviewCards(dfElig, bPilot = FALSE)
 \description{
 `r lifecycle::badge("experimental")`
 
-Basic mode: Total Enrolled, Ineligible Participants and No Eligibility
-Risk. Pilot mode: Total Enrolled, Total risk, Ineligible Participants and
+Basic mode: Total Enrolled, Confirmed Ineligible Participants and No Eligibility
+Risk. Pilot mode: Total Enrolled, Total risk, Confirmed Ineligible Participants and
 Potentially Ineligible.
 }
 \keyword{internal}

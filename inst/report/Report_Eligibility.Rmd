@@ -92,7 +92,7 @@ status_note <- function(level) {
 }
 sources_note <- paste0(
   "\n> Participants in scope flagged by each source, by their overall status",
-  if (bPilot) " (Ineligible wins over Potentially Ineligible)" else "",
+  if (bPilot) sprintf(" (%s wins over %s)", names(vStatusColors)[1], names(vStatusColors)[2]) else "",
   ". A participant can count under several sources. Hover for % of enrolled.",
   paste(sprintf(" %s is not delivered for this study.", vNotDelivered), collapse = ""),
   "\n"

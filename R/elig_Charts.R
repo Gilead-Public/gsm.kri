@@ -37,7 +37,7 @@ elig_GroupCol <- function(strLevel) {
 #'
 #' One row per group and status with a non-zero count. Sites are in natural
 #' alphanumeric order; study and country groups lead with the highest
-#' Ineligible share, then any-risk share, then size.
+#' Confirmed Ineligible share, then any-risk share, then size.
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].
 #' @param strLevel `character` One of `"study"`, `"country"` or `"site"`.
@@ -179,7 +179,7 @@ elig_StatusFilter <- function(strLevel = c("country", "site"), bPilot = FALSE) {
   lOptions <- c(
     list(list(label = "All", statuses = character())),
     if (isTRUE(bPilot)) list(list(label = "With any risk", statuses = c(ELIG_INELIGIBLE, ELIG_POTENTIAL))),
-    list(list(label = "With Ineligible", statuses = ELIG_INELIGIBLE))
+    list(list(label = paste("With", ELIG_INELIGIBLE), statuses = ELIG_INELIGIBLE))
   )
   buttons <- lapply(seq_along(lOptions), function(i) {
     htmltools::tags$button(
@@ -268,7 +268,7 @@ elig_BreakdownRows <- function(dfElig, dfRecords, vOrder, vStatuses) {
 #'
 #' One bar per delivered source that flagged a participant in scope, counting
 #' the participants it flagged, stacked
-#' by their overall status (Ineligible wins). A participant counts under every
+#' by their overall status (Confirmed Ineligible wins). A participant counts under every
 #' source that flagged them.
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].

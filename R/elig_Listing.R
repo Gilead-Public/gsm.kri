@@ -7,8 +7,8 @@ elig_Pct <- function(n, d) ifelse(d > 0, sprintf("%.1f%%", 100 * n / d), "-")
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Basic mode: Total Enrolled, Ineligible Participants and No Eligibility
-#' Risk. Pilot mode: Total Enrolled, Total risk, Ineligible Participants and
+#' Basic mode: Total Enrolled, Confirmed Ineligible Participants and No Eligibility
+#' Risk. Pilot mode: Total Enrolled, Total risk, Confirmed Ineligible Participants and
 #' Potentially Ineligible.
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].
@@ -33,7 +33,7 @@ elig_OverviewCards <- function(dfElig, bPilot = FALSE) {
     )
   }
   inel <- card(
-    "Ineligible Participants", n_inel,
+    paste(ELIG_INELIGIBLE, "Participants"), n_inel,
     htmltools::tagList(
       paste0(elig_Pct(n_inel, n), " of enrolled"),
       htmltools::span(class = "elig-badge elig-kri-badge", title = "Key Risk Indicator (qtl0001)", "KRI")
@@ -43,7 +43,7 @@ elig_OverviewCards <- function(dfElig, bPilot = FALSE) {
   cards <- if (isTRUE(bPilot)) {
     list(
       card("Total Enrolled", n, "Denominator", "#5b7193"),
-      card("Total risk", n_inel + n_pot, paste0(elig_Pct(n_inel + n_pot, n), " of enrolled (Ineligible + Potentially Ineligible)"), "#1f2d3d"),
+      card("Total risk", n_inel + n_pot, sprintf("%s of enrolled (%s + %s)", elig_Pct(n_inel + n_pot, n), ELIG_INELIGIBLE, ELIG_POTENTIAL), "#1f2d3d"),
       inel,
       card(ELIG_POTENTIAL, n_pot, paste0(elig_Pct(n_pot, n), " of enrolled \u00b7 reporting only"), colors[[ELIG_POTENTIAL]])
     )
@@ -74,7 +74,7 @@ elig_SplitPD <- function(x) {
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Flagged participants only (Ineligible first). Flag columns are Y/N; EDC
+#' Flagged participants only (Confirmed Ineligible first). Flag columns are Y/N; EDC
 #' Query and EDC PD are `"N/A"` when the source is not delivered.
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].
@@ -320,7 +320,7 @@ elig_CsvButton <- function(strID, strFile) {
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Basic mode shows the two Ineligible rules; pilot mode adds the two
+#' Basic mode shows the two Confirmed Ineligible rules; pilot mode adds the two
 #' Potentially Ineligible rules. The pilot flags are derived by the study's
 #' own mapping, so the table describes what each flag means, not how a study
 #' derives it.
@@ -352,7 +352,7 @@ elig_LogicTable <- function(bPilot = FALSE, lSetup = elig_Setup()) {
   footnote <- paste(
     "Only enrolled participants are included, each with exactly one status.",
     if (isTRUE(bPilot)) {
-      "A participant meeting both an Ineligible and a Potentially Ineligible rule is Ineligible. Potentially Ineligible is reporting only: it does not enter the qtl0001 metric or raise risk signals."
+      sprintf("A participant meeting both a %s and a %s rule is %s. %s is reporting only: it does not enter the qtl0001 metric or raise risk signals.", ELIG_INELIGIBLE, ELIG_POTENTIAL, ELIG_INELIGIBLE, ELIG_POTENTIAL)
     } else {
       "A participant meeting no rule has No Eligibility Risk."
     },

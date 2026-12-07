@@ -56,7 +56,7 @@ status at study, country and site level, flag sources, EDC I/E criteria
 views, the Ineligibility listing and the eligibility rules.
 
 The study picks the mode with `strMode`:
-- **Basic** (default, every study): two statuses, Ineligible
+- **Basic** (default, every study): two statuses, Confirmed Ineligible
   (`Source != 'Neither'`) and No Eligibility Risk, computed as before.
 - **Pilot**: a third status, Potentially Ineligible, from the `edc_query`
   and `edc_pd` columns. With no data in either, the report
@@ -69,7 +69,7 @@ Each level is optional and unlocks more of the report.
    `pd_important` and `pd_nonimportant` (split the PD source),
    `edc_query` and `edc_pd` (pilot mode; `NA` throughout when the source
    is not delivered, and the listing shows "N/A"). A
-   participant is Ineligible when `Source != 'Neither'`, otherwise
+   participant is Confirmed Ineligible when `Source != 'Neither'`, otherwise
    Potentially Ineligible when `edc_query` or `edc_pd` is `"Y"`, otherwise
    No Eligibility Risk. `Source` itself never carries Potentially Ineligible.
    `iecat_concat`, the I/E category (`"IN"`/`"EX"`) of each code in
