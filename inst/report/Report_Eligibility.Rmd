@@ -97,7 +97,7 @@ sources_note <- paste0(
   paste(sprintf(" %s is not delivered for this study.", vNotDelivered), collapse = ""),
   "\n"
 )
-criteria_note <- "\n> EDC I/E eCRF criteria only. Participants flagged only by a PD, a query or an EDC PD have no criterion codes and do not appear here.\n"
+criteria_note <- "\n> I/E eCRF criteria only. Participants flagged only by a PD, a query or an EDC PD have no criterion codes and do not appear here.\n"
 ```
 
 ```{r page-css, results='asis'}
@@ -261,7 +261,7 @@ gsm.vizr::bars(
 cat(sources_note)
 ```
 
-### Criteria (EDC I/E only)
+### Criteria (I/E eCRF only)
 
 ```{r study-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -273,7 +273,7 @@ gsm.vizr::bars(
 ```
 
 ```{r study-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No EDC I/E criterion cases.\n")
+cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
 ```
 
 ## Country {.tabset .tabset-pills}
@@ -311,7 +311,7 @@ gsm.vizr::bars(
 cat(sources_note)
 ```
 
-### Criteria (EDC I/E only)
+### Criteria (I/E eCRF only)
 
 ```{r country-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -323,10 +323,10 @@ gsm.vizr::bars(
 ```
 
 ```{r country-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No EDC I/E criterion cases.\n")
+cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
 ```
 
-### Criteria Map (EDC I/E only)
+### Criteria Map (I/E eCRF only)
 
 ```{r country-map}
 htmltools::div(id = "map-wrap-country", htmltools::div(id = "elig-country-map"))
@@ -371,7 +371,7 @@ gsm.vizr::bars(
 cat(sources_note)
 ```
 
-### Criteria (EDC I/E only)
+### Criteria (I/E eCRF only)
 
 ```{r site-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -383,10 +383,10 @@ gsm.vizr::bars(
 ```
 
 ```{r site-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No EDC I/E criterion cases.\n")
+cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
 ```
 
-### Criteria Map (EDC I/E only)
+### Criteria Map (I/E eCRF only)
 
 ```{r site-map}
 htmltools::div(id = "map-wrap-site", htmltools::div(id = "elig-site-map"))

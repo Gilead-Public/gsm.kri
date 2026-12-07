@@ -45,7 +45,7 @@ const toggleLegend = (page, id, label) => page.evaluate(({ id, label }) => {
   c.legend.options.onClick.call(c.legend, { native: null }, item, c.legend);
 }, { id, label });
 const showButtons = (page, level) => page.locator(`#elig-${level}-status-filter button`).allTextContents();
-const DETAILS = ['Protocol Deviation details', 'EDC eCRF details', 'EDC Query details', 'EDC PD details'];
+const DETAILS = ['Protocol Deviation details', 'I/E eCRF details', 'EDC Query details', 'EDC PD details'];
 
 // Quote-aware, so details cells with line breaks stay one cell.
 function parseCsv(text) {
@@ -110,12 +110,12 @@ test.describe('basic mode', () => {
 
   test('has the Stratification-style tabs and one PD column (#371)', async ({ page }) => {
     await open(page, BASIC);
-    expect(await tabs(page, 'study')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)']);
-    expect(await tabs(page, 'country')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)', 'Criteria Map (EDC I/E only)']);
-    expect(await tabs(page, 'site')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)', 'Criteria Map (EDC I/E only)']);
-    expect(await categories(page, 'elig-study-sources')).toEqual(['Protocol Deviation', 'EDC eCRF']);
+    expect(await tabs(page, 'study')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)']);
+    expect(await tabs(page, 'country')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)', 'Criteria Map (I/E eCRF only)']);
+    expect(await tabs(page, 'site')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)', 'Criteria Map (I/E eCRF only)']);
+    expect(await categories(page, 'elig-study-sources')).toEqual(['Protocol Deviation', 'I/E eCRF']);
     const headers = await page.locator('#elig-listing .rt-th').allTextContents();
-    expect(headers).toEqual(expect.arrayContaining(['PD', 'EDC eCRF', 'Which I/E', 'Investigator Name']));
+    expect(headers).toEqual(expect.arrayContaining(['PD', 'I/E eCRF', 'Which I/E', 'Investigator Name']));
     expect(headers).not.toContain('Source');
   });
 
@@ -194,14 +194,14 @@ test.describe('basic mode', () => {
   test('listing rows expand and the CSV exports the on-screen rows (#371)', async ({ page }) => {
     await open(page, BASIC);
     await page.locator('#elig-listing .rt-expander-button').first().click();
-    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|EDC eCRF) \(\d+\)$/);
+    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|I\/E eCRF) \(\d+\)$/);
     const headers = await page.locator('#elig-listing .rt-th').allTextContents();
     expect(headers.filter((h) => /^PD (Date|Term)/.test(h))).toEqual([]);
 
     await clickBar(page, 'elig-country-status', { GroupID: 'UK', OuterGroupID: null });
     const shown = await listingRows(page);
     const [header, ...rows] = await downloadCsv(page);
-    expect(header).toEqual(['Country', 'Site', 'Investigator Name', 'Participant ID', 'Eligibility Status', 'PD', 'EDC eCRF', 'Which I/E', 'Protocol Deviation details']);
+    expect(header).toEqual(['Country', 'Site', 'Investigator Name', 'Participant ID', 'Eligibility Status', 'PD', 'I/E eCRF', 'Which I/E', 'Protocol Deviation details']);
     expect(rows.length).toBe(shown);
     expect(new Set(rows.map((r) => r[0]))).toEqual(new Set(['UK']));
   });
@@ -215,7 +215,7 @@ test.describe('pilot mode', () => {
     await expect(page.locator('body')).toContainText('(Confirmed Ineligible wins over Potentially Ineligible)');
     expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Confirmed Ineligible', 'Potentially Ineligible', 'No Eligibility Risk']);
     expect(await showButtons(page, 'country')).toEqual(['All', 'With any risk', 'With Confirmed Ineligible']);
-    expect(await categories(page, 'elig-study-sources')).toEqual(['Important PD', 'Non-important PD', 'EDC eCRF', 'EDC Query', 'EDC PD']);
+    expect(await categories(page, 'elig-study-sources')).toEqual(['Important PD', 'Non-important PD', 'I/E eCRF', 'EDC Query', 'EDC PD']);
     await expect(page.locator('#status-over-time canvas')).toHaveCount(1);
     await expect(page.locator('body')).not.toContainText('Study-wide', { ignoreCase: true });
     await expect(page.locator('#elig-deep-dive')).toHaveCount(0);
@@ -280,7 +280,7 @@ test.describe('pilot mode', () => {
   test('expanding a listing row shows the records behind the status (#371)', async ({ page }) => {
     await open(page, PILOT);
     await page.locator('#elig-listing .rt-expander-button').first().click();
-    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|EDC eCRF|EDC Query|EDC PD) \(\d+\)$/);
+    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|I\/E eCRF|EDC Query|EDC PD) \(\d+\)$/);
   });
 
   test('the CSV adds one details column per source (#371)', async ({ page }) => {

@@ -1,10 +1,10 @@
-test_that("the listing has flagged participants only, with basic or pilot columns (#371)", {
+test_that("the listing has flagged participants only, with basic or pilot columns (#371, #397)", {
   basic <- elig_ListingData(elig_ClassifyParticipants(elig_Fixture(), elig_FixtureGroups()))
   expect_equal(nrow(basic), 4)
   expect_false("Source" %in% names(basic))
   expect_equal(
     names(basic),
-    c("Country", "Site", "Investigator Name", "Participant ID", "Eligibility Status", "PD", "EDC eCRF", "Which I/E")
+    c("Country", "Site", "Investigator Name", "Participant ID", "Eligibility Status", "PD", "I/E eCRF", "Which I/E")
   )
   expect_false(any(grepl("Potentially", unlist(basic))))
 
@@ -39,10 +39,10 @@ test_that("participant records come from level 2 records, else from the PD dates
   expect_false(any(c("studyid", "record_id", "record_date") %in% names(pilot)))
 })
 
-test_that("the expanded row shows one table per source with only the fields used (#371)", {
+test_that("the expanded row shows one table per source with only the fields used (#371, #397)", {
   basic <- elig_ParticipantRecords(elig_ClassifyParticipants(elig_Fixture()))
   html <- as.character(elig_ParticipantDetail("P01", basic))
-  expect_match(html, "EDC eCRF (2)", fixed = TRUE)
+  expect_match(html, "I/E eCRF (2)", fixed = TRUE)
   expect_no_match(html, "Protocol Deviation")
 
   pilot <- elig_ParticipantRecords(
@@ -55,11 +55,11 @@ test_that("the expanded row shows one table per source with only the fields used
   expect_no_match(html, "Description")
 })
 
-test_that("the CSV export adds one single-line details column per source (#371)", {
+test_that("the CSV export adds one single-line details column per source (#371, #397)", {
   dfElig <- elig_ClassifyParticipants(elig_Fixture(bPilot = TRUE, bEdcPd = FALSE), strMode = "pilot")
   recs <- elig_ParticipantRecords(dfElig, elig_FixtureRecords())
   ex <- elig_ExportData(elig_ListingData(dfElig), recs)
-  expect_equal(tail(names(ex), 4), paste(c("Protocol Deviation", "EDC eCRF", "EDC Query", "EDC PD"), "details"))
+  expect_equal(tail(names(ex), 4), paste(c("Protocol Deviation", "I/E eCRF", "EDC Query", "EDC PD"), "details"))
   row <- function(id) ex[ex$`Participant ID` == id, ]
   expect_equal(row("P02")$`Protocol Deviation details`, "ID: PD-9; Date: 2026-01-02; Description: PD one")
   expect_equal(
@@ -98,12 +98,12 @@ test_that("a source with no level 2 records for a participant falls back to Mapp
   expect_equal(recs$ID[recs$subjid == "P02"], "PD-9")
 })
 
-test_that("the CSV keeps a details column for a source outside the known four (#371)", {
+test_that("the CSV keeps a details column for a source outside the known four (#371, #397)", {
   dfElig <- elig_ClassifyParticipants(elig_Fixture(bPilot = TRUE), strMode = "pilot")
   dfRecords <- elig_FixtureRecords()
   dfRecords$source[dfRecords$record_id == "Q1"] <- "Other Source"
   ex <- elig_ExportData(elig_ListingData(dfElig), elig_ParticipantRecords(dfElig, dfRecords))
-  expect_equal(tail(names(ex), 5), c(paste(c("Protocol Deviation", "EDC eCRF", "EDC Query", "EDC PD"), "details"), "Other Source details"))
+  expect_equal(tail(names(ex), 5), c(paste(c("Protocol Deviation", "I/E eCRF", "EDC Query", "EDC PD"), "details"), "Other Source details"))
   expect_match(ex$`Other Source details`[ex$`Participant ID` == "P03"], "^ID: Q1; ")
 })
 

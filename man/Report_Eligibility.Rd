@@ -52,7 +52,7 @@ File path of the saved report html is returned invisibly. Save to object to view
 `r lifecycle::badge("stable")`
 
 Generates the Eligibility report: enrolled participants by eligibility
-status at study, country and site level, flag sources, EDC I/E criteria
+status at study, country and site level, flag sources, I/E eCRF criteria
 views, the Ineligibility listing and the eligibility rules.
 
 The study picks the mode with `strMode`:

@@ -10,7 +10,7 @@ elig_CriteriaLong(dfElig)
 \item{dfElig}{`data.frame` from [elig_ClassifyParticipants()].}
 }
 \value{
-`tibble` with one row per participant and EDC I/E criterion code:
+`tibble` with one row per participant and I/E eCRF criterion code:
   `subjid`, `country`, `invid`, `status`, `criterion` and `type`. A
   participant whose `criteria_type` does not pair one to one with the codes
   is Not classified.

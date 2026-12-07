@@ -1,4 +1,4 @@
-test_that("elig_Setup() defaults are the report's current settings (#390)", {
+test_that("elig_Setup() defaults are the report's current settings (#390, #397)", {
   s <- elig_Setup()
   expect_named(
     s,
@@ -27,7 +27,7 @@ test_that("elig_Setup() defaults are the report's current settings (#390)", {
       "Protocol Deviation",
       "Important PD",
       "Non-important PD",
-      "EDC eCRF",
+      "I/E eCRF",
       "EDC Query",
       "EDC PD"
     )
@@ -38,7 +38,7 @@ test_that("elig_Setup() defaults are the report's current settings (#390)", {
       "PD",
       "Important PD",
       "Non-important PD",
-      "EDC eCRF",
+      "I/E eCRF",
       "EDC Query",
       "EDC PD"
     )
@@ -132,7 +132,7 @@ test_that("criterion colours override by name and keep stack order (#390)", {
   )
 })
 
-test_that("record sources take the label of their non-split flag (#390)", {
+test_that("record sources take the label of their non-split flag (#390, #397)", {
   s <- elig_Setup(
     dfSources = data.frame(
       flag = c("flag_pd", "flag_pd_important"),
@@ -141,11 +141,11 @@ test_that("record sources take the label of their non-split flag (#390)", {
   )
   expect_equal(
     elig_RecordLabel(c("Protocol Deviation", "EDC eCRF", "Other"), s),
-    c("Deviation", "EDC eCRF", "Other")
+    c("Deviation", "I/E eCRF", "Other")
   )
   expect_equal(
     elig_FlagLabel(c("flag_pd", "flag_ecrf"), s, "listing_label"),
-    c("PD", "EDC eCRF")
+    c("PD", "I/E eCRF")
   )
 })
 
@@ -235,7 +235,7 @@ test_that("record sources outside the table still show, after the table's (#390)
   )
 })
 
-test_that("a full source table reorders the listing columns (#390)", {
+test_that("a full source table reorders the listing columns (#390, #397)", {
   s <- elig_Setup(dfSources = elig_Setup()$dfSources[6:1, ])
   el <- elig_ClassifyParticipants(
     elig_Fixture(bPilot = TRUE, bPDSplit = FALSE),
@@ -246,9 +246,9 @@ test_that("a full source table reorders the listing columns (#390)", {
   expect_equal(
     intersect(
       names(elig_ListingData(el, s)),
-      c("PD", "EDC eCRF", "EDC Query", "EDC PD")
+      c("PD", "I/E eCRF", "EDC Query", "EDC PD")
     ),
-    c("EDC PD", "EDC Query", "EDC eCRF", "PD")
+    c("EDC PD", "EDC Query", "I/E eCRF", "PD")
   )
 })
 
@@ -303,4 +303,14 @@ test_that("CSV details columns can't overwrite listing columns or each other (#3
     elig_ExportData(data.frame(`Participant ID` = "1", check.names = FALSE), rec, lSetup = s),
     "details"
   )
+})
+
+test_that("the eCRF source shows as I/E eCRF and keeps its EDC eCRF record key (#397)", {
+  s <- elig_Setup()
+  row <- s$dfSources[s$dfSources$flag == "flag_ecrf", ]
+  expect_equal(c(row$label, row$listing_label, row$record_source), c("I/E eCRF", "I/E eCRF", "EDC eCRF"))
+  expect_equal(elig_RecordLabel("EDC eCRF", s), "I/E eCRF")
+  custom <- elig_Setup(dfSources = data.frame(flag = "flag_ecrf", label = "eCRF"))
+  row <- custom$dfSources[custom$dfSources$flag == "flag_ecrf", ]
+  expect_equal(c(row$label, row$listing_label), c("eCRF", "I/E eCRF"))
 })

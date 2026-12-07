@@ -126,8 +126,8 @@ elig_TruncatedCell <- function(value) {
 #' `r lifecycle::badge("experimental")`
 #'
 #' One row per record: the level 2 records when delivered. A participant's PD
-#' or EDC eCRF source without level 2 records falls back to `Mapped_EXCLUSION`:
-#' one Protocol Deviation row per PD date/term pair and one EDC eCRF row per
+#' or I/E eCRF source without level 2 records falls back to `Mapped_EXCLUSION`:
+#' one Protocol Deviation row per PD date/term pair and one I/E eCRF row per
 #' criterion code.
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].
