@@ -368,3 +368,9 @@ test('Status over Time has a bar for every status at every saved snapshot (#397)
   });
   expect(trend).toEqual([['Confirmed Ineligible', true], ['Potentially Ineligible', true], ['No Eligibility Risk', true]]);
 });
+
+test('overview card values line up when a label wraps (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  const tops = await page.locator('.elig-card-value').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
