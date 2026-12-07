@@ -358,3 +358,13 @@ test('the page is titled Eligibility Overview and the rate chart has no legend (
   expect(legend.trend).not.toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('Status over Time has a bar for every status at every saved snapshot (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  // A history row under an old status name would be dropped silently.
+  const trend = await page.evaluate(() => {
+    const c = document.getElementById('elig-trend-status').gsmChart;
+    return c.data.datasets.map((d) => [d.label, d.data.length === c.data.labels.length]);
+  });
+  expect(trend).toEqual([['Confirmed Ineligible', true], ['Potentially Ineligible', true], ['No Eligibility Risk', true]]);
+});

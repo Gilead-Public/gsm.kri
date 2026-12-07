@@ -44,6 +44,15 @@ for (const [mode, { file, other, label }] of Object.entries(PAGES)) {
     test(`shows the Eligibility Overview title and Confirmed Ineligible (#397)`, async ({ page }) => {
       await expect(page.locator('h1', { hasText: 'Eligibility Overview' })).toHaveCount(1);
       expect(await page.locator('body').innerText()).toContain('Confirmed Ineligible');
+      if (mode === 'pilot') {
+        // Every status has a bar at every snapshot; a history row under an old
+        // status name would be dropped silently.
+        const trend = await page.evaluate(() => {
+          const c = document.getElementById('elig-trend-status').gsmChart;
+          return c.data.datasets.map((d) => [d.label, d.data.length === c.data.labels.length]);
+        });
+        expect(trend).toEqual([['Confirmed Ineligible', true], ['Potentially Ineligible', true], ['No Eligibility Risk', true]]);
+      }
     });
 
     test(`${mode} PD records are one per PD (#371)`, async ({ page }) => {
