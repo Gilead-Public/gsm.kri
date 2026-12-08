@@ -339,7 +339,7 @@ elig_LogicTable <- function(bPilot = FALSE, lSetup = elig_Setup()) {
       ~Rule, ~Status, ~Source, ~Criteria,
       "1", ELIG_INELIGIBLE, lbl("flag_ecrf"), "The I/E eCRF has Inclusion = \"No\" or Exclusion = \"Yes\".",
       "2", ELIG_INELIGIBLE, lbl("flag_pd"), "At least one PD in one of the study's eligibility categories. Important and Non-important both count.",
-      "3", ELIG_POTENTIAL, lbl("flag_edc_query"), "At least one open eligibility-related EDC query (edc_query = \"Y\"), as defined by the study.",
+      "3", ELIG_POTENTIAL, lbl("flag_edc_query"), "At least one open eligibility-related EDC query (edc_query = \"Y\"), as defined by the study. It marks a potential deviation in Rave that is not yet confirmed.",
       "4", ELIG_POTENTIAL, lbl("flag_edc_pd"), "At least one active eligibility-related EDC protocol deviation (edc_pd = \"Y\"), as defined by the study."
     )
   } else {

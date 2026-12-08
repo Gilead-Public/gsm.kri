@@ -94,7 +94,8 @@ sources_note <- paste0(
   "\n> Participants in scope flagged by each source, by their overall status",
   if (bPilot) sprintf(" (%s wins over %s)", names(vStatusColors)[1], names(vStatusColors)[2]) else "",
   ". A participant can count under several sources. Hover for % of enrolled.",
-  paste(sprintf(" %s is not delivered for this study.", vNotDelivered), collapse = ""),
+  if (bPilot && bHasEdcQuery) sprintf(" %s flags (amber) mark a potential deviation in Rave that is not yet confirmed.", elig_FlagLabel("flag_edc_query", lSetup)) else "",
+  paste(sprintf(" %s flags are not applicable for this study.", vNotDelivered), collapse = ""),
   "\n"
 )
 criteria_note <- "\n> I/E eCRF criteria only. Participants flagged only by a PD, a query or an EDC PD have no criterion codes and do not appear here.\n"

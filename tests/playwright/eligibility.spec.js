@@ -374,3 +374,13 @@ test('overview card values line up when a label wraps (#397)', async ({ page }) 
   const tops = await page.locator('.elig-card-value').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
+
+test('EDC Query flags explain the Rave deviation; a source the study lacks is not applicable (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  await expect(page.locator('body')).toContainText('EDC Query flags (amber) mark a potential deviation in Rave that is not yet confirmed.');
+  await expect(page.locator('td', { hasText: 'open eligibility-related EDC query' })).toContainText('It marks a potential deviation in Rave');
+  await open(page, PILOT_NOQUERY);
+  await expect(page.locator('body')).toContainText('EDC Query flags are not applicable for this study.');
+  await expect(page.locator('body')).not.toContainText('not delivered');
+  await expect(page.locator('body')).not.toContainText('flags (amber)');
+});

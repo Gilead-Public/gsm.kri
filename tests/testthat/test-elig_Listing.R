@@ -129,3 +129,11 @@ test_that("cards and rules derive their texts from the Confirmed Ineligible stat
     fixed = TRUE
   )
 })
+
+test_that("the EDC Query rule explains it is a potential deviation in Rave (#397)", {
+  expect_match(
+    elig_LogicTable(TRUE)$`_data`$Criteria[3],
+    "potential deviation in Rave that is not yet confirmed",
+    fixed = TRUE
+  )
+})
