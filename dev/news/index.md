@@ -1,6 +1,9 @@
 # Changelog
 
-## gsm.kri (development version)
+## gsm.kri v1.9.0
+
+This minor release adds the Repeat Measurements report and a Fatal AE
+Listing in the Premature Deaths report.
 
 - Add the Repeat Measurements report for the repeat-measure KRIs
   (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
@@ -17,6 +20,19 @@
   [\#346](https://github.com/Gilead-Public/gsm.kri/issues/346),
   [\#347](https://github.com/Gilead-Public/gsm.kri/issues/347),
   [\#348](https://github.com/Gilead-Public/gsm.kri/issues/348)).
+- [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/dev/reference/Detect_ConsecutiveRepeats.md)
+  now shares its engine with the Repeat Measurements report. Output is
+  unchanged for the bundled workflows, but records with a missing
+  subject are dropped with a warning instead of erroring,
+  character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other
+  text dates error), and `strMeasureVal` must be a single non-missing
+  value ([\#340](https://github.com/Gilead-Public/gsm.kri/issues/340)).
+- Metric workflows call
+  [`gsm.core::Analyze_NormalApprox()`](https://gilead-public.github.io/gsm.core/reference/Analyze_NormalApprox.html)
+  and
+  [`gsm.core::Analyze_Identity()`](https://gilead-public.github.io/gsm.core/reference/Analyze_Identity.html)
+  with an explicit namespace
+  ([\#353](https://github.com/Gilead-Public/gsm.kri/issues/353)).
 - Added an explicit `Flag` attribute to the country-level Normal
   Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric
   workflow pairs `Threshold` with `Flag`. Flagging output is unchanged
