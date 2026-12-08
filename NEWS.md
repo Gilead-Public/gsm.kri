@@ -1,5 +1,6 @@
 # gsm.kri (in development)
 
+- The Adverse Event Rate (`kri0001`, `cou0001`) and Serious Adverse Event Rate (`kri0002`, `cou0002`) denominators are selectable per study through a new `DenominatorCol` meta field (Gilead-BioStats/gsm.roadmap#481). The AE Rate allows `timeonstudy`, `drv_time_on_study` and `drv_time_on_treatment`; the SAE Rate also allows `drv_sae_exposure_period`. To change it, a study edits its copy of the workflow: `DenominatorCol`, the matching `Denominator` label ("Days on Study", "Days on Treatment" or "Days in SAE Exposure Period") and the `Mapped_SUBJ` spec. The new `CheckDenominatorCol()` step fails with an informative error if they disagree or the column is missing. The default stays `timeonstudy`, so results are unchanged (#395).
 - The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
 
 # gsm.kri v1.9.0
