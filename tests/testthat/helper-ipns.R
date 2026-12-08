@@ -47,7 +47,8 @@ kri_workflow <- function(id) {
 # Task 9's qualification test maps lSource through SUBJ + IPNS before comparing.
 ipns_mapping_workflows <- function() {
   workr::MakeWorkflowList(
-    strNames = I(c("SUBJ", "IPNS")),
+    # SUBJ reads Mapped_IE and Mapped_PD for drv_eligibility_status.
+    strNames = I(c("IE", "PD", "SUBJ", "IPNS")),
     strPath = file.path(
       system.file(package = "gsm.mapping"),
       "workflow",

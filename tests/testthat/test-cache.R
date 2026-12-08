@@ -86,9 +86,9 @@ test_that("cached mapped data is generated correctly (#182)", {
     )
   )
 
-  # Create minimal mapping workflows
+  # Create minimal mapping workflows; SUBJ reads Mapped_IE and Mapped_PD.
   test_mappings_wf <- workr::MakeWorkflowList(
-    strNames = I(c("SUBJ", "AE")),
+    strNames = I(c("IE", "PD", "SUBJ", "AE")),
     strPath = "workflow/1_mappings",
     strPackage = "gsm.mapping"
   )

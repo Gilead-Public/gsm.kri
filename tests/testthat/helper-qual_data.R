@@ -92,7 +92,12 @@ GetDefaultKRIPath <- function() {
 }
 
 ## Get Mapped data
-domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
+# lSource carries Raw_Consents, but gsm.mapping's Consents mapping calls
+# gsm.endpoints, which gsm.kri does not depend on.
+domains <- setdiff(
+  c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION"),
+  "Consents"
+)
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

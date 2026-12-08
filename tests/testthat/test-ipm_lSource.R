@@ -2,7 +2,7 @@
 # agree with the IPNS and PTD metrics computed from the same mapped data.
 ipm_lsource_mapped <- function() {
   wf <- workr::MakeWorkflowList(
-    strNames = c("SUBJ", "STUDCOMP", "IPNS"),
+    strNames = c("IE", "PD", "SUBJ", "STUDCOMP", "IPNS"),
     strPath = file.path(
       system.file(package = "gsm.mapping"),
       "workflow",
