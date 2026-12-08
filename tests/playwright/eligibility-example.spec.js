@@ -47,5 +47,19 @@ for (const [mode, { file, other, label }] of Object.entries(PAGES)) {
       expect(pd.filter((d) => d.includes(';;;'))).toEqual([]);
       expect(pd.some((d) => d.includes(' | ID: PD-') || d.includes(' | Date: '))).toBe(true);
     });
+
+    if (mode === 'pilot') {
+      // The pilot studies count only queries opened more than 3 days before the snapshot.
+      test('EDC Query records are dated more than 3 days before the snapshot (#371)', async ({ page }) => {
+        const { snapshot, dates } = await page.evaluate(() => ({
+          snapshot: document.body.innerText.match(/Snapshot date: (\d{4}-\d{2}-\d{2})/)[1],
+          dates: JSON.parse(document.getElementById('elig-data').textContent).export.rows
+            .flatMap((r) => [...(r['EDC Query details'] || '').matchAll(/Date: (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1])),
+        }));
+        const cutoff = new Date(Date.parse(snapshot) - 3 * 864e5).toISOString().slice(0, 10);
+        expect(dates.length).toBeGreaterThan(0);
+        expect(dates.filter((d) => d >= cutoff)).toEqual([]);
+      });
+    }
   });
 }
