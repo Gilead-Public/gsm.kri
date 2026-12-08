@@ -40,7 +40,9 @@ lData <- list(
     rename(subject_nsv = subjectname),
   Raw_QUERY = lSource$Raw_QUERY %>%
     rename(subject_nsv = subjectname),
-  Raw_ENROLL = lSource$Raw_ENROLL,
+  # Mirrors the gsm.mapping ENROLL spec's `source_col: sfreas` rename.
+  Raw_ENROLL = lSource$Raw_ENROLL %>%
+    rename(any_of(c(sf_reason = "sfreas"))),
   Raw_SITE = lSource$Raw_SITE %>%
     rename(studyid = protocol) %>%
     rename(invid = pi_number) %>%
@@ -90,7 +92,12 @@ GetDefaultKRIPath <- function() {
 }
 
 ## Get Mapped data
-domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
+# lSource carries Raw_Consents, but gsm.mapping's Consents mapping calls
+# gsm.endpoints, which gsm.kri does not depend on.
+domains <- setdiff(
+  c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION"),
+  "Consents"
+)
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

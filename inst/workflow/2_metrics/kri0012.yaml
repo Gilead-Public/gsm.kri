@@ -24,6 +24,10 @@ spec:
       type: character
     enrollyn:
       type: character
+    sf_reason:
+      type: character
+    drv_study_disposition:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -77,11 +81,30 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Category distributions (gsm.roadmap#617), after the metric steps so those
+  # are unchanged. Mapped_ENROLL holds every screened participant, enrolled or
+  # not, with drv_study_disposition from gsm.mapping (gsm.mapping#197), so the
+  # distributions count the same participants by the same subjectid as
+  # Analysis_Input.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_ENROLL
+      dfNumerator: Temp_SCREENED
+      dfDenominator: Mapped_ENROLL
+      strSubjectCol: subjectid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: sf_reason
+      strDenominatorCatCols: drv_study_disposition
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

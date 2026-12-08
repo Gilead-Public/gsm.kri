@@ -17,6 +17,16 @@ ipns_fixture <- function() {
       "Dosed"
     ),
     ipns_status_ord = c(0L, 1L, 2L, 3L, 3L, 0L, 0L),
+    # gsm.mapping derives this on Mapped_IPNS (gsm.mapping#196).
+    ip_treatment_status = c(
+      "Treatment ongoing",
+      "Potential IP non-starter - within window",
+      "Potential IP non-starter - outside window",
+      "Confirmed IP non-starter",
+      "Confirmed IP non-starter",
+      "Premature treatment discontinuation",
+      "Treatment complete per protocol"
+    ),
     stringsAsFactors = FALSE
   )
 }
@@ -37,7 +47,8 @@ kri_workflow <- function(id) {
 # Task 9's qualification test maps lSource through SUBJ + IPNS before comparing.
 ipns_mapping_workflows <- function() {
   workr::MakeWorkflowList(
-    strNames = c("SUBJ", "IPNS"),
+    # SUBJ reads Mapped_IE and Mapped_PD for drv_eligibility_status.
+    strNames = I(c("IE", "PD", "SUBJ", "IPNS")),
     strPath = file.path(
       system.file(package = "gsm.mapping"),
       "workflow",
