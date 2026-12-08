@@ -71,7 +71,8 @@ dfRecords <- bind_rows(
     filter(edc_query == "Y") %>%
     transmute(
       studyid, subjid, source = "EDC Query", record_id = paste0("Q", row_number()),
-      record_date = "2025-05-20", Folder = "ENROLL", Form = "Inclusion/Exclusion Criteria",
+      # The pilot studies count only queries opened more than 3 days before the snapshot.
+      record_date = format(as.Date(max(dfResults$SnapshotDate)) - 7), Folder = "ENROLL", Form = "Inclusion/Exclusion Criteria",
       QueryText = "Please confirm the participant meets inclusion criterion 4; source shows a value outside the protocol range.",
       MarkingGroupName = "Site Query", Status = "Open"
     ),
