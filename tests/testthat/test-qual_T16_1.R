@@ -6,6 +6,14 @@ testthat::test_that("Qual: Given summarized analytics data, all appropriate aspe
     "drv_drg_completion" %in% names(gsm.core::lSource$Raw_SUBJ),
     "lSource predates drv_drg_completion"
   )
+  # kri0012 reads sf_reason and drv_study_disposition on Mapped_ENROLL, which
+  # gsm.mapping is adding.
+  skip_if_unmapped(
+    mapped_data,
+    list(
+      Mapped_ENROLL = c("subjectid", "invid", "sf_reason", "drv_study_disposition")
+    )
+  )
   kri_workflows <- workr::MakeWorkflowList(
     strNames = c(paste0("kri000", 1:9), paste0("kri00", 10:12), "srs0001"),
     strPath = GetDefaultKRIPath()
