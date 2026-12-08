@@ -66,6 +66,8 @@
   [`rep_Vitals()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_RepeatMeasurements.md)
   [`rep_FlagThresholds()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_RepeatMeasurements.md)
   : Report_RepeatMeasurements function
+- [`Report_SRSWeighting()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_SRSWeighting.md)
+  : Summarize Site Risk Score Weighting
 - [`Report_StudyInfo()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_StudyInfo.md)
   : Report Study Information
 - [`StackAnalysis()`](https://gilead-public.github.io/gsm.kri/dev/reference/StackAnalysis.md)

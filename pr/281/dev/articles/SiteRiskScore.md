@@ -18,26 +18,33 @@ Flags can also be associated with a *weight*, which reflects their
 contribution to site risk. For example, a site with a low adverse event
 rate could present more risk than a site with a low query rate. While
 both KRIs could have the same `flag` value (e.g. -2, representing low
-rates compared to other sites) a higher *weight* could be assigned to
-the AE KRI flag than the query rate KRI flag. Default flag weights for
-the 12 standard `gsm` are shown below.
+rates compared to other sites), a higher *weight* could be assigned to
+the AE KRI flag than the query rate KRI flag. The current default
+weights are generated from metric metadata below.
 
-| KRI                           | Low_Red | Low_Amber | High_Amber | High_Red |
-|:------------------------------|--------:|----------:|-----------:|---------:|
-| Adverse Event                 |      32 |        16 |          1 |        2 |
-| Serious Adverse Event         |       8 |         0 |          4 |        8 |
-| Protocol Deviations           |       8 |         4 |          8 |       16 |
-| Important Protocol Deviations |       0 |         0 |         16 |       32 |
-| Labs                          |       0 |         0 |          1 |        2 |
-| Query Rate                    |       0 |         0 |          1 |        2 |
-| Delayed Query Rate            |       0 |         0 |          1 |        2 |
-| Delayed Data Entry Rate       |       0 |         0 |          1 |        2 |
-| Data Change Rate              |       0 |         0 |          1 |        2 |
-| Screen Failure                |       0 |         0 |          8 |       16 |
-| Treatment Discontinuation     |       0 |         0 |         16 |       32 |
-| Study Discontinuation         |       0 |         0 |         16 |       32 |
+    #> Installed gsm.qtl and gsm.reporting are newer than the snapshot at
+    #> /home/runner/work/_temp/testdata.
+    #> ℹ Using the snapshot anyway.
 
-Flag Weights for Key Risk Indicators {.table}
+#### Site Risk Score Overview
+
+Each metric assigns points according to the site's flag. The points for
+all metrics are added together, then divided by the total possible
+points and multiplied by 100 to produce the normalized SRS.
+
+Each metric's maximum contribution is the highest number of points that
+the metric can add to the SRS, based on its largest configured weight.
+The contribution percentage shows how much of the total possible SRS can
+come from that metric.
+
+Choose a flag for each metric to see its point contribution and
+calculate an example SRS.
+
+Show example SRS calculator
+
+[TABLE]
+
+Metric weights used in the Site Risk Score {.table .srs-weighting-table}
 
 The `gsm.core::flag()` function is used to calculate site-level flag
 values and associated weights. Three key parameters are used in the

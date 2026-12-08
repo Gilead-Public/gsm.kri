@@ -46,9 +46,6 @@
     <li><a class="dropdown-item" href="../examples/Example_CountryReport.html">Country KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_Eligibility.html">Eligibility Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CrossStudySRS.html">Cross-Study KRI Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_IPMonitoring.html">IP Monitoring Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_PrematureDeaths.html">Premature Deaths Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_RepeatMeasurements.html">Repeat Measurements Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventKRI.html">Cookbook - Adverse Event KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventWorkflow.html">Cookbook - Adverse Event Workflow Examples</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_ReportingWorkflow.html">Cookbook - Reporting Workflow Examples</a></li>
@@ -69,8 +66,7 @@
 
 
 
-
-<div class="row">
+<script src="SiteRiskScore_files/srs-weighting-1.0.0/srsWeighting.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Calculating Site Risk Scores</h1>
@@ -102,113 +98,335 @@ analysis workflow</a>. Flags can also be associated with a
 example, a site with a low adverse event rate could present more risk
 than a site with a low query rate. While both KRIs could have the same
 <code>flag</code> value (e.g. -2, representing low rates compared to
-other sites) a higher <em>weight</em> could be assigned to the AE KRI
-flag than the query rate KRI flag. Default flag weights for the 12
-standard <code>gsm</code> are shown below.</p>
-<table class="table">
-<caption>Flag Weights for Key Risk Indicators</caption>
-<colgroup>
-<col width="44%">
-<col width="11%">
-<col width="14%">
-<col width="16%">
-<col width="13%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">KRI</th>
-<th align="right">Low_Red</th>
-<th align="right">Low_Amber</th>
-<th align="right">High_Amber</th>
-<th align="right">High_Red</th>
-</tr></thead>
+other sites), a higher <em>weight</em> could be assigned to the AE KRI
+flag than the query rate KRI flag. The current default weights are
+generated from metric metadata below.</p>
+<pre><code><span><span class="co">#&gt; Installed <span style="color: #0000BB;">gsm.qtl</span> and <span style="color: #0000BB;">gsm.reporting</span> are newer than the snapshot at</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">/home/runner/work/_temp/testdata</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Using the snapshot anyway.</span></span></code></pre>
+<style>.srs-weighting-summary{--srs-example-bg:#e8eef5;color:#333}.srs-weighting-summary p{max-width:80rem} .srs-weighting-table-wrap{overflow-x:auto;margin:1rem 0} .srs-weighting-table{border-collapse:collapse;width:100%;font-size:0.95em} .srs-weighting-table caption{text-align:left;font-weight:bold;margin-bottom:.5rem} .srs-weighting-table th,.srs-weighting-table td{border:1px solid #d8d8d8;padding:.55rem .7rem;text-align:center} .srs-weighting-table thead th{background:#3c587f;color:white;vertical-align:bottom} .srs-weighting-table tbody th{text-align:left;background:#f5f5f5} .srs-weighting-table tbody tr:nth-child(even) td{background:#fafafa} .srs-weighting-maximum,.srs-weighting-share{font-weight:bold} .srs-weighting-not-configured{color:#666;font-style:italic} .srs-weighting-total-row th{background:var(--srs-example-bg)!important;color:#243b5a!important;font-size:1.1em;text-align:left!important} .srs-weighting-example-subhead,.srs-weighting-table thead th.srs-weighting-example-cell{background:var(--srs-example-bg)!important;color:#243b5a!important} .srs-weighting-table tbody tr td.srs-weighting-example-cell{background:var(--srs-example-bg)} .srs-weighting-total-score{font-size:1.25em} .srs-weighting-calculator-toggle{background:#3c587f;border:0;border-radius:3px;color:white;cursor:pointer;font-weight:bold;margin:.25rem 0 1rem;padding:.55rem .9rem} .srs-weighting-calculator-toggle:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 4px #005fcc} .srs-weighting-flag-select{min-width:10rem;padding:.35rem} .srs-weighting-metric-score{font-weight:bold;white-space:nowrap}</style>
+<section class="srs-weighting-summary" data-total-possible="218"><h4>Site Risk Score Overview</h4>
+<p>Each metric assigns points according to the site's flag. The points for all metrics are added together, then divided by the total possible points and multiplied by 100 to produce the normalized SRS.</p>
+<p>Each metric's maximum contribution is the highest number of points that the metric can add to the SRS, based on its largest configured weight. The contribution percentage shows how much of the total possible SRS can come from that metric.</p>
+<p>Choose a flag for each metric to see its point contribution and calculate an example SRS.</p>
+<button class="srs-weighting-calculator-toggle" type="button" aria-expanded="false">Show example SRS calculator</button>
+<div class="srs-weighting-table-wrap">
+<table class="table srs-weighting-table">
+<caption>Metric weights used in the Site Risk Score</caption>
+<thead>
+<tr class="srs-weighting-total-row srs-weighting-calculator-content" hidden="">
+<th colspan="10">
+Example SRS: 
+<output class="srs-weighting-total-score" aria-live="polite">0.0</output>
+ = 
+<span class="srs-weighting-selected-points">0</span>
+ selected points / 
+218
+ total possible points x 100
+</th>
+</tr>
+<tr class="srs-weighting-calculator-content" hidden="">
+<th class="srs-weighting-reference-subhead" colspan="8" aria-hidden="true"></th>
+<th class="srs-weighting-example-subhead srs-weighting-calculator-content" colspan="2" hidden="" scope="colgroup">Example SRS</th>
+</tr>
+<tr>
+<th scope="col">Metric</th>
+<th scope="col">Low red (-2)</th>
+<th scope="col">Low amber (-1)</th>
+<th scope="col">Not flagged (0)</th>
+<th scope="col">High amber (+1)</th>
+<th scope="col">High red (+2)</th>
+<th scope="col">Maximum contribution</th>
+<th scope="col">Share of total possible SRS</th>
+<th class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="" scope="col">Selected flag</th>
+<th class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="" scope="col">Metric score</th>
+</tr>
+</thead>
 <tbody>
-<tr class="odd">
-<td align="left">Adverse Event</td>
-<td align="right">32</td>
-<td align="right">16</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Adverse Event Rate</th>
+<td>32</td>
+<td>16</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">32 points</td>
+<td class="srs-weighting-share">14.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Adverse Event Rate"><option value="-2" data-weight="32">Low red (-2)</option>
+<option value="-1" data-weight="16">Low amber (-1)</option>
+<option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Serious Adverse Event</td>
-<td align="right">8</td>
-<td align="right">0</td>
-<td align="right">4</td>
-<td align="right">8</td>
+<tr>
+<th scope="row">Serious Adverse Event Rate</th>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>8</td>
+<td class="srs-weighting-maximum">8 points</td>
+<td class="srs-weighting-share">3.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Serious Adverse Event Rate"><option value="-2" data-weight="8">Low red (-2)</option>
+<option value="-1" data-weight="0">Low amber (-1)</option>
+<option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="4">High amber (+1)</option>
+<option value="2" data-weight="8">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="odd">
-<td align="left">Protocol Deviations</td>
-<td align="right">8</td>
-<td align="right">4</td>
-<td align="right">8</td>
-<td align="right">16</td>
+<tr>
+<th scope="row">Non-Important Protocol Deviation Rate</th>
+<td>8</td>
+<td>4</td>
+<td>0</td>
+<td>8</td>
+<td>16</td>
+<td class="srs-weighting-maximum">16 points</td>
+<td class="srs-weighting-share">7.3%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Non-Important Protocol Deviation Rate"><option value="-2" data-weight="8">Low red (-2)</option>
+<option value="-1" data-weight="4">Low amber (-1)</option>
+<option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="8">High amber (+1)</option>
+<option value="2" data-weight="16">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Important Protocol Deviations</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">16</td>
-<td align="right">32</td>
+<tr>
+<th scope="row">Important Protocol Deviation Rate</th>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>16</td>
+<td>32</td>
+<td class="srs-weighting-maximum">32 points</td>
+<td class="srs-weighting-share">14.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Important Protocol Deviation Rate"><option value="-2" data-weight="0">Low red (-2)</option>
+<option value="-1" data-weight="0">Low amber (-1)</option>
+<option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="16">High amber (+1)</option>
+<option value="2" data-weight="32">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="odd">
-<td align="left">Labs</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Grade 3+ Lab Abnormality Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">2 points</td>
+<td class="srs-weighting-share">0.9%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Grade 3+ Lab Abnormality Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Query Rate</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Study Discontinuation Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>16</td>
+<td>32</td>
+<td class="srs-weighting-maximum">32 points</td>
+<td class="srs-weighting-share">14.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Study Discontinuation Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="16">High amber (+1)</option>
+<option value="2" data-weight="32">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="odd">
-<td align="left">Delayed Query Rate</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Premature Treatment Discontinuation Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>16</td>
+<td>32</td>
+<td class="srs-weighting-maximum">32 points</td>
+<td class="srs-weighting-share">14.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Premature Treatment Discontinuation Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="16">High amber (+1)</option>
+<option value="2" data-weight="32">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Delayed Data Entry Rate</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Query Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">2 points</td>
+<td class="srs-weighting-share">0.9%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Query Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="odd">
-<td align="left">Data Change Rate</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">1</td>
-<td align="right">2</td>
+<tr>
+<th scope="row">Delayed Query Resolution Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">2 points</td>
+<td class="srs-weighting-share">0.9%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Delayed Query Resolution Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Screen Failure</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">8</td>
-<td align="right">16</td>
+<tr>
+<th scope="row">Delayed Data Entry Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">2 points</td>
+<td class="srs-weighting-share">0.9%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Delayed Data Entry Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="odd">
-<td align="left">Treatment Discontinuation</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">16</td>
-<td align="right">32</td>
+<tr>
+<th scope="row">Data Change Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td class="srs-weighting-maximum">2 points</td>
+<td class="srs-weighting-share">0.9%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Data Change Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="1">High amber (+1)</option>
+<option value="2" data-weight="2">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
-<tr class="even">
-<td align="left">Study Discontinuation</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">16</td>
-<td align="right">32</td>
+<tr>
+<th scope="row">Screen Failure Rate</th>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>16</td>
+<td class="srs-weighting-maximum">16 points</td>
+<td class="srs-weighting-share">7.3%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Screen Failure Rate"><option value="-2" data-weight="0">Low red (-2)</option>
+<option value="-1" data-weight="0">Low amber (-1)</option>
+<option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="8">High amber (+1)</option>
+<option value="2" data-weight="16">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
+</tr>
+<tr>
+<th scope="row">Ineligibility</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>8</td>
+<td>16</td>
+<td class="srs-weighting-maximum">16 points</td>
+<td class="srs-weighting-share">7.3%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Ineligibility"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="8">High amber (+1)</option>
+<option value="2" data-weight="16">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
+</tr>
+<tr>
+<th scope="row">Premature Death Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>8</td>
+<td>16</td>
+<td class="srs-weighting-maximum">16 points</td>
+<td class="srs-weighting-share">7.3%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for Premature Death Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="8">High amber (+1)</option>
+<option value="2" data-weight="16">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
+</tr>
+<tr>
+<th scope="row">IP Non-Starter Rate</th>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td class="srs-weighting-not-configured">Not configured</td>
+<td>0</td>
+<td>4</td>
+<td>8</td>
+<td class="srs-weighting-maximum">8 points</td>
+<td class="srs-weighting-share">3.7%</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<select class="srs-weighting-flag-select" aria-label="Select flag for IP Non-Starter Rate"><option value="0" data-weight="0" selected>Not flagged (0)</option>
+<option value="1" data-weight="4">High amber (+1)</option>
+<option value="2" data-weight="8">High red (+2)</option></select>
+</td>
+<td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden="">
+<output class="srs-weighting-metric-score" aria-live="polite">0 points</output>
+</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>gsm.core::flag()</code> function is used to calculate
+</div>
+</section><p>The <code>gsm.core::flag()</code> function is used to calculate
 site-level flag values and associated weights. Three key parameters are
 used in the site-risk score process:</p>
 <ul>
@@ -367,7 +585,7 @@ maximum possible score to create a <strong>normalized risk
 score</strong> between 0 and 100. This normalized site risk score is
 what is reported in the KRI report, and if desired, any sites above a
 certain threshold can be flagged for further review.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">normalized_score</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">site_example</span><span class="op">$</span><span class="va">Contribution</span><span class="op">)</span><span class="op">/</span><span class="fl">178</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
 <span><span class="va">normalized_score</span></span>
 <span><span class="co">#&gt; [1] 25.2809</span></span></code></pre></div>
@@ -381,7 +599,7 @@ automatically.</p>
 <div class="section level4">
 <h4 id="basic-usage">Basic Usage<a class="anchor" aria-label="anchor" href="#basic-usage"></a>
 </h4>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gilead-public.github.io/gsm.core" class="external-link">gsm.core</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Gilead-Public/gsm.kri" class="external-link">gsm.kri</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -505,7 +723,7 @@ now-green KRI can retain a recent review border while contributing zero
 from its current flag. Repeated snapshots/actions never add the same
 metric’s weight repeatedly. This draft deliberately avoids making
 historic red flags inflate today’s score.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">draft_score</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/CalculateActionRiskScore.html">CalculateActionRiskScore</a></span><span class="op">(</span></span>
 <span>  <span class="va">current_kri_results</span>, <span class="fu"><a href="../reference/MakeWeights.html">MakeWeights</a></span><span class="op">(</span><span class="va">reporting_metrics</span><span class="op">)</span>, <span class="va">decision_enriched_action_log</span>,</span>
 <span>  intActionWindowDays <span class="op">=</span> <span class="fl">90</span>, bActionHistoryComplete <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -633,7 +851,7 @@ zero only for a recent, covered decision and one otherwise. Only the
 numerator is adjusted; the denominator remains the original full SRS
 denominator. A window of zero includes decisions on the assessment date
 only.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">action_score_detail</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/MakeActionRiskScoreDetail.html">MakeActionRiskScoreDetail</a></span><span class="op">(</span></span>
 <span>  dfResults <span class="op">=</span> <span class="va">current_kri_results</span>,</span>
 <span>  dfWeights <span class="op">=</span> <span class="fu"><a href="../reference/MakeWeights.html">MakeWeights</a></span><span class="op">(</span><span class="va">reporting_metrics</span><span class="op">)</span>,</span>
@@ -794,7 +1012,7 @@ over the original denominator of <code>16</code>, a score of
 that unreviewed findings do not understate site risk. Factors can be
 changed with <code>lActionFactors</code> in legacy function calls, not
 the date-window workflow.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">action_weighted_score</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/CalculateActionRiskScore.html">CalculateActionRiskScore</a></span><span class="op">(</span></span>
 <span>  dfResults <span class="op">=</span> <span class="va">current_kri_results</span>,</span>
 <span>  dfWeights <span class="op">=</span> <span class="fu"><a href="../reference/MakeWeights.html">MakeWeights</a></span><span class="op">(</span><span class="va">reporting_metrics</span><span class="op">)</span>,</span>
@@ -869,7 +1087,7 @@ KRI’s flag, action state, signal snapshot, and whether it counts toward
 the score (Yes, Partly, or No), with excluded KRIs shown in grey. The
 Adjusted Risk Score is its own measure, so the report does not present
 it as a difference from the Risk Score.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">action_score_detail</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/MakeActionRiskScoreDetail.html">MakeActionRiskScoreDetail</a></span><span class="op">(</span></span>
 <span>  dfResults <span class="op">=</span> <span class="va">current_kri_results</span>,</span>
 <span>  dfWeights <span class="op">=</span> <span class="fu"><a href="../reference/MakeWeights.html">MakeWeights</a></span><span class="op">(</span><span class="va">reporting_metrics</span><span class="op">)</span>,</span>
@@ -927,7 +1145,7 @@ studies</li>
 <strong>Widget creation</strong>: Pass results, metrics, and groups
 metadata to create the interactive visualization</li>
 </ol>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example: Create cross-study risk score widget</span></span>
 <span><span class="va">cross_study_widget</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/Widget_CrossStudyRiskScore.html">Widget_CrossStudyRiskScore</a></span><span class="op">(</span></span>
 <span>  dfResults <span class="op">=</span> <span class="va">multi_study_results</span>,  <span class="co"># Must include Analysis_srs0001</span></span>
