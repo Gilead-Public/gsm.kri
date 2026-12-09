@@ -67,7 +67,12 @@ inside quotes.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">elig_ExportData</span><span class="op">(</span><span class="va">dfListing</span>, <span class="va">dfPartRecords</span>, bRecords <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">elig_ExportData</span><span class="op">(</span></span>
+<span>  <span class="va">dfListing</span>,</span>
+<span>  <span class="va">dfPartRecords</span>,</span>
+<span>  bRecords <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  lSetup <span class="op">=</span> <span class="fu"><a href="elig_Setup.html">elig_Setup</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -86,6 +91,10 @@ inside quotes.</p>
 <dd><p>`logical` Level 2 records delivered. Without them only
 Protocol Deviation gets a details column: eCRF details would only repeat
 Which I/E.</p></dd>
+
+
+<dt id="arg-lsetup">lSetup<a class="anchor" aria-label="anchor" href="#arg-lsetup"></a></dt>
+<dd><p>`list` from [elig_Setup()].</p></dd>
 
 </dl></div>
     <div class="section level2">

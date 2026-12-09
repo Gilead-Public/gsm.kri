@@ -6,7 +6,7 @@ The module passes qtl0001 only; older callers rename it (for example
 ## Usage
 
 ``` r
-elig_RateMetricID(dfResults)
+elig_RateMetricID(dfResults, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -14,6 +14,10 @@ elig_RateMetricID(dfResults)
 - dfResults:
 
   \`data.frame\` Reporting results.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\]; \`strRateMetricID\` is preferred.
 
 ## Value
 

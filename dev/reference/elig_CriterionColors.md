@@ -8,8 +8,14 @@ order.
 ## Usage
 
 ``` r
-elig_CriterionColors()
+elig_CriterionColors(lSetup = elig_Setup())
 ```
+
+## Arguments
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

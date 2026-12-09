@@ -8,7 +8,7 @@ them.
 ## Usage
 
 ``` r
-elig_SourceRows(dfElig)
+elig_SourceRows(dfElig, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -16,6 +16,10 @@ elig_SourceRows(dfElig)
 - dfElig:
 
   \`data.frame\` from \[elig_ClassifyParticipants()\].
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

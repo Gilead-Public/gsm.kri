@@ -8,7 +8,12 @@ table per source.
 ## Usage
 
 ``` r
-elig_Listing(dfListing, dfPartRecords, strID = "elig-listing")
+elig_Listing(
+  dfListing,
+  dfPartRecords,
+  strID = "elig-listing",
+  lSetup = elig_Setup()
+)
 ```
 
 ## Arguments
@@ -24,6 +29,10 @@ elig_Listing(dfListing, dfPartRecords, strID = "elig-listing")
 - strID:
 
   \`character\` Element ID.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

@@ -10,7 +10,7 @@ and one EDC eCRF row per criterion code.
 ## Usage
 
 ``` r
-elig_ParticipantRecords(dfElig, dfRecords = NULL)
+elig_ParticipantRecords(dfElig, dfRecords = NULL, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -22,6 +22,10 @@ elig_ParticipantRecords(dfElig, dfRecords = NULL)
 - dfRecords:
 
   \`data.frame\` Level 2 records, or \`NULL\`.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

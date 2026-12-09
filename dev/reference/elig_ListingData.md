@@ -8,7 +8,7 @@ Query and EDC PD are \`"N/A"\` when the source is not delivered.
 ## Usage
 
 ``` r
-elig_ListingData(dfElig)
+elig_ListingData(dfElig, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -16,6 +16,10 @@ elig_ListingData(dfElig)
 - dfElig:
 
   \`data.frame\` from \[elig_ClassifyParticipants()\].
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

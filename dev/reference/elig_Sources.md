@@ -5,7 +5,7 @@ Flag sources shown by the report
 ## Usage
 
 ``` r
-elig_Sources(dfElig)
+elig_Sources(dfElig, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -13,6 +13,10 @@ elig_Sources(dfElig)
 - dfElig:
 
   \`data.frame\` from \[elig_ClassifyParticipants()\].
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

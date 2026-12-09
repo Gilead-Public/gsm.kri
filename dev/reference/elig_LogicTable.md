@@ -10,7 +10,7 @@ study derives it.
 ## Usage
 
 ``` r
-elig_LogicTable(bPilot = FALSE)
+elig_LogicTable(bPilot = FALSE, lSetup = elig_Setup())
 ```
 
 ## Arguments
@@ -18,6 +18,10 @@ elig_LogicTable(bPilot = FALSE)
 - bPilot:
 
   \`logical\` Pilot mode.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

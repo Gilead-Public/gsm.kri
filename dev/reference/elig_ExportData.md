@@ -10,7 +10,12 @@ at line breaks even inside quotes.
 ## Usage
 
 ``` r
-elig_ExportData(dfListing, dfPartRecords, bRecords = TRUE)
+elig_ExportData(
+  dfListing,
+  dfPartRecords,
+  bRecords = TRUE,
+  lSetup = elig_Setup()
+)
 ```
 
 ## Arguments
@@ -28,6 +33,10 @@ elig_ExportData(dfListing, dfPartRecords, bRecords = TRUE)
   \`logical\` Level 2 records delivered. Without them only Protocol
   Deviation gets a details column: eCRF details would only repeat Which
   I/E.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 

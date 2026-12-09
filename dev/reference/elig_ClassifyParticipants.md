@@ -20,7 +20,8 @@ terms (\`eligibility_criteria\`) when a study's EXCLUSION has no
 elig_ClassifyParticipants(
   dfExclusion,
   dfGroups = NULL,
-  strMode = c("basic", "pilot")
+  strMode = c("basic", "pilot"),
+  lSetup = elig_Setup()
 )
 ```
 
@@ -37,13 +38,18 @@ elig_ClassifyParticipants(
 
 - dfGroups:
 
-  \`data.frame\` Reporting groups. Site-level \`InvestigatorFirstName\`
-  / \`InvestigatorLastName\` give the investigator. Default: \`NULL\`.
+  \`data.frame\` Reporting groups. Rows at \`strInvestigatorLevel\`
+  whose \`Param\` is in \`vInvestigatorParams\` (see \[elig_Setup()\])
+  give the investigator name. Default: \`NULL\`.
 
 - strMode:
 
   \`character\` Mode resolved by \[elig_Mode()\]: \`"basic"\` (default)
   or \`"pilot"\`.
+
+- lSetup:
+
+  \`list\` from \[elig_Setup()\].
 
 ## Value
 
