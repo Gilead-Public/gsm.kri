@@ -131,7 +131,9 @@ get_cached_mapping_output <- function(
   # Check if cache is outdated or force refresh is requested
   if (force_refresh || is_cache_outdated(mapping_output_cache, source_mtime)) {
     # Generate mapping output
-    mapping_output <- map(mappings_wf, ~ .x$steps[[1]]$output) %>% unlist()
+    # The last step writes the Mapped_ table; earlier steps are intermediates.
+    mapping_output <- map(mappings_wf, ~ dplyr::last(.x$steps)$output) %>%
+      unlist()
 
     # Save to cache
     saveRDS(mapping_output, mapping_output_cache)

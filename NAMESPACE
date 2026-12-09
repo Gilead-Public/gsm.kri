@@ -148,6 +148,7 @@ importFrom(cli,
 )
 importFrom(dplyr,"%>%")
 importFrom(glue,glue)
+importFrom(gsm.mapping,Ingest)
 importFrom(gsm.vizr,
   MakeChartConfig,
   Widget_BarChart,
