@@ -41,8 +41,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Mapped_SUBJ
-      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(COUNT(DISTINCT subjid) AS DOUBLE) AS Numerator, CAST((SELECT COUNT(DISTINCT subjid) FROM df) AS DOUBLE) AS Denominator FROM df WHERE invid IS NOT NULL GROUP BY invid"
-  - output: Analysis_Transformed
+      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(COUNT(DISTINCT subjid) AS DOUBLE) AS Numerator, CAST((SELECT COUNT(DISTINCT subjid) FROM df) AS DOUBLE) AS Denominator FROM df WHERE invid IS NOT NULL AND invid <> '' GROUP BY invid HAVING COUNT(DISTINCT subjid) > 0"  - output: Analysis_Transformed
     name: gsm.core::Transform_Rate
     params:
       dfInput: Analysis_Input
