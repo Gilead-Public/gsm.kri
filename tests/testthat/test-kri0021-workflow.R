@@ -64,16 +64,16 @@ test_that("kri0021 weights Yellow 4 and Red 8 in the Site Risk Score (#378)", {
   skip_if_not_installed("gsm.reporting")
   TestAtLogLevel()
   wf <- kri0021_workflow()
-  wf$meta$Active <- TRUE
   weights <- MakeWeights(gsm.reporting::MakeMetric(list(kri0021 = wf)))
 
   expect_equal(weights$Flag, c(0, 1, 2))
   expect_equal(weights$Weight, c(0, 4, 8))
 })
 
-test_that("kri0021 ships inactive with a Site Risk Score ID (#378)", {
+test_that("kri0021 ships active with risk signals and a Site Risk Score ID (#378)", {
   meta <- kri0021_workflow()$meta
-  expect_false(meta$Active)
+  expect_true(meta$Active)
+  expect_true(meta$GenerateRiskSignal)
   expect_match(meta$ID, "^kri")
   expect_equal(meta$Threshold, "80,90")
   expect_equal(tolower(meta$AnalysisType), "identity")
