@@ -384,3 +384,26 @@ test('EDC Query flags explain the Rave deviation; a source the study lacks is no
   await expect(page.locator('body')).not.toContainText('not delivered');
   await expect(page.locator('body')).not.toContainText('flags (amber)');
 });
+
+for (const [mode, url] of [['basic', BASIC], ['pilot', PILOT]]) {
+  test(`${mode} mode: each chart tab opens with its note, and sections sit further apart than a note from its chart (#397)`, async ({ page }) => {
+    await open(page, url);
+    // The rate chart's tab has no note.
+    const panes = await page.locator('.tab-pane:not(#ineligibility-rate)').evaluateAll((els) =>
+      els.map((p) => [p.id, p.firstElementChild.classList.contains('elig-note')]));
+    expect(panes.filter(([, first]) => !first)).toEqual([]);
+    await expect(page.locator('.tab-pane blockquote')).toHaveCount(0);
+    for (const section of ['study', 'country']) {
+      const gaps = await page.evaluate((section) => {
+        const pane = document.querySelector(`#${section} .tab-pane.active`);
+        const note = pane.querySelector('.elig-note');
+        const below = note.nextElementSibling.getBoundingClientRect();
+        const chart = pane.querySelector('.html-widget').getBoundingClientRect();
+        const next = document.getElementById(section).nextElementSibling.querySelector('h2').getBoundingClientRect();
+        return { noteToBelow: below.top - note.getBoundingClientRect().bottom, chartToNext: next.top - chart.bottom };
+      }, section);
+      expect(gaps.noteToBelow).toBeGreaterThanOrEqual(0);
+      expect(gaps.chartToNext).toBeGreaterThan(2 * gaps.noteToBelow);
+    }
+  });
+}
