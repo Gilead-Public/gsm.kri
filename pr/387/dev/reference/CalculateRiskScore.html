@@ -33,10 +33,8 @@ risk."><meta name="robots" content="noindex"></head><body>
   <ul class="dropdown-menu" aria-labelledby="dropdown-examples"><li><a class="dropdown-item" href="../examples/Example_SiteReport.html">Site KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CountryReport.html">Country KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_Eligibility.html">Eligibility Report</a></li>
+    <li><a class="dropdown-item" href="../examples/Example_Eligibility_Pilot.html">Eligibility Report (pilot data)</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CrossStudySRS.html">Cross-Study KRI Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_IPMonitoring.html">IP Monitoring Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_PrematureDeaths.html">Premature Deaths Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_RepeatMeasurements.html">Repeat Measurements Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventKRI.html">Cookbook - Adverse Event KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventWorkflow.html">Cookbook - Adverse Event Workflow Examples</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_ReportingWorkflow.html">Cookbook - Reporting Workflow Examples</a></li>
@@ -132,7 +130,6 @@ high-risk sites or entities.</p>
 <span class="r-in"><span><span class="co"># Calculate risk scores</span></span></span>
 <span class="r-in"><span><span class="va">dfRiskScore</span> <span class="op">&lt;-</span> <span class="fu">CalculateRiskScore</span><span class="op">(</span><span class="va">dfResults</span>, <span class="va">dfWeights</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Rows with NA values in 'Weight' or 'WeightMax' have been dropped, corresponding to thefollowing metric IDs:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0006</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0007</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0010</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0013</span>
@@ -141,8 +138,7 @@ high-risk sites or entities.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020c</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020d</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020e</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020f</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0023.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020f.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

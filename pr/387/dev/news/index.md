@@ -5,7 +5,7 @@
 This minor release adds the Repeat Measurements report and a Fatal AE
 Listing in the Premature Deaths report.
 
-- Added the site-level Enrollment KRI `kri0023` (ENR): the site’s share
+- Added the site-level Enrollment KRI `kri0021` (ENR): the site’s share
   of the study’s enrolled participants, flagged by rank within the study
   (Red for the top 10% of sites, Yellow for the next 10%) and weighted 8
   and 4 in the Site Risk Score. New
