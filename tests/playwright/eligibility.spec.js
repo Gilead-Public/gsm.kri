@@ -45,7 +45,7 @@ const toggleLegend = (page, id, label) => page.evaluate(({ id, label }) => {
   c.legend.options.onClick.call(c.legend, { native: null }, item, c.legend);
 }, { id, label });
 const showButtons = (page, level) => page.locator(`#elig-${level}-status-filter button`).allTextContents();
-const DETAILS = ['Protocol Deviation details', 'EDC eCRF details', 'EDC Query details', 'EDC PD details'];
+const DETAILS = ['Protocol Deviation details', 'I/E eCRF details', 'EDC Query details', 'EDC PD details'];
 
 // Quote-aware, so details cells with line breaks stay one cell.
 function parseCsv(text) {
@@ -89,8 +89,8 @@ test.describe('basic mode', () => {
   test('shows two statuses and never Potentially Ineligible (#371)', async ({ page }) => {
     const errors = await open(page, BASIC);
     await expect(page.locator('.elig-card')).toHaveCount(3);
-    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Ineligible', 'No Eligibility Risk']);
-    expect(await showButtons(page, 'site')).toEqual(['All', 'With Ineligible']);
+    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Confirmed Ineligible', 'No Eligibility Risk']);
+    expect(await showButtons(page, 'site')).toEqual(['All', 'With Confirmed Ineligible']);
     expect(await page.locator('body').innerText()).not.toContain('Potentially');
     expect(await page.locator('#status-over-time').count()).toBe(0);
     expect(await page.locator('#deep-dive-listing').count()).toBe(0);
@@ -110,12 +110,12 @@ test.describe('basic mode', () => {
 
   test('has the Stratification-style tabs and one PD column (#371)', async ({ page }) => {
     await open(page, BASIC);
-    expect(await tabs(page, 'study')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)']);
-    expect(await tabs(page, 'country')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)', 'Criteria Map (EDC I/E only)']);
-    expect(await tabs(page, 'site')).toEqual(['Status', 'Flag Sources', 'Criteria (EDC I/E only)', 'Criteria Map (EDC I/E only)']);
-    expect(await categories(page, 'elig-study-sources')).toEqual(['Protocol Deviation', 'EDC eCRF']);
+    expect(await tabs(page, 'study')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)']);
+    expect(await tabs(page, 'country')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)', 'Criteria Map (I/E eCRF only)']);
+    expect(await tabs(page, 'site')).toEqual(['Status', 'Flag Sources', 'Criteria (I/E eCRF only)', 'Criteria Map (I/E eCRF only)']);
+    expect(await categories(page, 'elig-study-sources')).toEqual(['Protocol Deviation', 'I/E eCRF']);
     const headers = await page.locator('#elig-listing .rt-th').allTextContents();
-    expect(headers).toEqual(expect.arrayContaining(['PD', 'EDC eCRF', 'Which I/E', 'Investigator Name']));
+    expect(headers).toEqual(expect.arrayContaining(['PD', 'I/E eCRF', 'Which I/E', 'Investigator Name']));
     expect(headers).not.toContain('Source');
   });
 
@@ -194,14 +194,14 @@ test.describe('basic mode', () => {
   test('listing rows expand and the CSV exports the on-screen rows (#371)', async ({ page }) => {
     await open(page, BASIC);
     await page.locator('#elig-listing .rt-expander-button').first().click();
-    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|EDC eCRF) \(\d+\)$/);
+    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|I\/E eCRF) \(\d+\)$/);
     const headers = await page.locator('#elig-listing .rt-th').allTextContents();
     expect(headers.filter((h) => /^PD (Date|Term)/.test(h))).toEqual([]);
 
     await clickBar(page, 'elig-country-status', { GroupID: 'UK', OuterGroupID: null });
     const shown = await listingRows(page);
     const [header, ...rows] = await downloadCsv(page);
-    expect(header).toEqual(['Country', 'Site', 'Investigator Name', 'Participant ID', 'Eligibility Status', 'PD', 'EDC eCRF', 'Which I/E', 'Protocol Deviation details']);
+    expect(header).toEqual(['Country', 'Site', 'Investigator Name', 'Participant ID', 'Eligibility Status', 'PD', 'I/E eCRF', 'Which I/E', 'Protocol Deviation details']);
     expect(rows.length).toBe(shown);
     expect(new Set(rows.map((r) => r[0]))).toEqual(new Set(['UK']));
   });
@@ -212,9 +212,10 @@ test.describe('pilot mode', () => {
     const errors = await open(page, PILOT);
     await expect(page.locator('.elig-card')).toHaveCount(4);
     await expect(page.locator('.elig-card-label', { hasText: 'Total risk' })).toHaveCount(1);
-    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Ineligible', 'Potentially Ineligible', 'No Eligibility Risk']);
-    expect(await showButtons(page, 'country')).toEqual(['All', 'With any risk', 'With Ineligible']);
-    expect(await categories(page, 'elig-study-sources')).toEqual(['Important PD', 'Non-important PD', 'EDC eCRF', 'EDC Query', 'EDC PD']);
+    await expect(page.locator('body')).toContainText('(Confirmed Ineligible wins over Potentially Ineligible)');
+    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Confirmed Ineligible', 'Potentially Ineligible', 'No Eligibility Risk']);
+    expect(await showButtons(page, 'country')).toEqual(['All', 'With any risk', 'With Confirmed Ineligible']);
+    expect(await categories(page, 'elig-study-sources')).toEqual(['Important PD', 'Non-important PD', 'I/E eCRF', 'EDC Query', 'EDC PD']);
     await expect(page.locator('#status-over-time canvas')).toHaveCount(1);
     await expect(page.locator('body')).not.toContainText('Study-wide', { ignoreCase: true });
     await expect(page.locator('#elig-deep-dive')).toHaveCount(0);
@@ -244,13 +245,13 @@ test.describe('pilot mode', () => {
     expect(await zeroCategories(page)).toEqual([]);
 
     const site = await page.evaluate(() => JSON.parse(document.getElementById('elig-data').textContent)
-      .status.site.find((r) => r.Status === 'Ineligible' && r.n === 1));
+      .status.site.find((r) => r.Status === 'Confirmed Ineligible' && r.n === 1));
     await clickBar(page, 'elig-site-status', site);
     expect(await zeroCategories(page)).toEqual([]);
     await clickBar(page, 'elig-site-status', site);
 
     const sources = (await categories(page, 'elig-study-sources')).length;
-    await toggleLegend(page, 'elig-study-sources', 'Ineligible');
+    await toggleLegend(page, 'elig-study-sources', 'Confirmed Ineligible');
     await toggleLegend(page, 'elig-study-criteria', 'Inclusion');
     await toggleLegend(page, 'elig-country-status', 'No Eligibility Risk');
     expect((await categories(page, 'elig-study-sources')).length).toBeLessThan(sources);
@@ -259,7 +260,7 @@ test.describe('pilot mode', () => {
     await clickBar(page, 'elig-country-status', { GroupID: 'Japan', OuterGroupID: null });
     expect(await zeroCategories(page)).toEqual([]);
 
-    await toggleLegend(page, 'elig-study-sources', 'Ineligible');
+    await toggleLegend(page, 'elig-study-sources', 'Confirmed Ineligible');
     expect((await categories(page, 'elig-study-sources')).length).toBe(sources);
     expect(errors).toEqual([]);
   });
@@ -267,7 +268,7 @@ test.describe('pilot mode', () => {
   test('Show buttons keep only groups with the chosen statuses (#371)', async ({ page }) => {
     await open(page, PILOT);
     const all = (await categories(page, 'elig-site-status')).length;
-    await page.locator('#elig-site-status-filter button', { hasText: 'With Ineligible' }).click();
+    await page.locator('#elig-site-status-filter button', { hasText: 'With Confirmed Ineligible' }).click();
     const inel = (await categories(page, 'elig-site-status')).length;
     await page.locator('#elig-site-status-filter button', { hasText: 'With any risk' }).click();
     const risk = (await categories(page, 'elig-site-status')).length;
@@ -279,7 +280,7 @@ test.describe('pilot mode', () => {
   test('expanding a listing row shows the records behind the status (#371)', async ({ page }) => {
     await open(page, PILOT);
     await page.locator('#elig-listing .rt-expander-button').first().click();
-    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|EDC eCRF|EDC Query|EDC PD) \(\d+\)$/);
+    await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^(Protocol Deviation|I\/E eCRF|EDC Query|EDC PD) \(\d+\)$/);
   });
 
   test('the CSV adds one details column per source (#371)', async ({ page }) => {
@@ -298,7 +299,7 @@ test.describe('pilot mode', () => {
 test.describe('pilot mode, EDC Query not delivered', () => {
   test('shows EDC Query as N/A and no source bar (#371)', async ({ page }) => {
     const errors = await open(page, PILOT_NOQUERY);
-    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Ineligible', 'Potentially Ineligible', 'No Eligibility Risk']);
+    expect(await datasetLabels(page, 'elig-site-status')).toEqual(['Confirmed Ineligible', 'Potentially Ineligible', 'No Eligibility Risk']);
     expect(await categories(page, 'elig-study-sources')).not.toContain('EDC Query');
     const headers = await page.locator('#elig-listing .rt-th').allTextContents();
     expect(headers).toContain('EDC Query');
@@ -330,3 +331,79 @@ test.describe('pilot mode, relabelled sources', () => {
     await expect(page.locator('#elig-listing .elig-detail strong').first()).toHaveText(/^Deviation \(\d+\)$/);
   });
 });
+
+test.describe('Confirmed Ineligible', () => {
+  for (const [mode, url] of [['basic', BASIC], ['pilot', PILOT]]) {
+    test(`${mode} mode shows no bare Ineligible status (#397)`, async ({ page }) => {
+      await open(page, url);
+      const text = await page.locator('body').innerText();
+      expect(text.match(/(?<!Confirmed |Potentially )\bIneligible\b/g)).toBeNull();
+      const [header, ...rows] = await downloadCsv(page);
+      const statuses = new Set(rows.map((r) => r[header.indexOf('Eligibility Status')]));
+      statuses.delete('Potentially Ineligible');
+      expect([...statuses]).toEqual(['Confirmed Ineligible']);
+    });
+  }
+});
+
+test('the page is titled Eligibility Overview and the rate chart has no legend (#397)', async ({ page }) => {
+  const errors = await open(page, PILOT);
+  await expect(page).toHaveTitle('Eligibility Overview');
+  await expect(page.locator('h1').first()).toHaveText('Eligibility Overview');
+  const legend = await page.evaluate(() => ({
+    rate: document.querySelector('.Widget_TimeSeries canvas').chart.options.plugins.legend.display,
+    trend: document.getElementById('elig-trend-status').gsmChart.options.plugins.legend.display,
+  }));
+  expect(legend.rate).toBe(false);
+  expect(legend.trend).not.toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Status over Time has a bar for every status at every saved snapshot (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  // A history row under an old status name would be dropped silently.
+  const trend = await page.evaluate(() => {
+    const c = document.getElementById('elig-trend-status').gsmChart;
+    return c.data.datasets.map((d) => [d.label, d.data.length === c.data.labels.length]);
+  });
+  expect(trend).toEqual([['Confirmed Ineligible', true], ['Potentially Ineligible', true], ['No Eligibility Risk', true]]);
+});
+
+test('overview card values line up when a label wraps (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  const tops = await page.locator('.elig-card-value').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
+
+test('EDC Query flags explain the Rave deviation; a source the study lacks is not applicable (#397)', async ({ page }) => {
+  await open(page, PILOT);
+  await expect(page.locator('body')).toContainText('EDC Query flags (amber) mark a potential deviation in Rave that is not yet confirmed.');
+  await expect(page.locator('td', { hasText: 'open eligibility-related EDC query' })).toContainText('It marks a potential deviation in Rave');
+  await open(page, PILOT_NOQUERY);
+  await expect(page.locator('body')).toContainText('EDC Query flags are not applicable for this study.');
+  await expect(page.locator('body')).not.toContainText('not delivered');
+  await expect(page.locator('body')).not.toContainText('flags (amber)');
+});
+
+for (const [mode, url] of [['basic', BASIC], ['pilot', PILOT]]) {
+  test(`${mode} mode: each chart tab opens with its note, and sections sit further apart than a note from its chart (#397)`, async ({ page }) => {
+    await open(page, url);
+    // The rate chart's tab has no note.
+    const panes = await page.locator('.tab-pane:not(#ineligibility-rate)').evaluateAll((els) =>
+      els.map((p) => [p.id, p.firstElementChild.classList.contains('elig-note')]));
+    expect(panes.filter(([, first]) => !first)).toEqual([]);
+    await expect(page.locator('.tab-pane blockquote')).toHaveCount(0);
+    for (const section of ['study', 'country']) {
+      const gaps = await page.evaluate((section) => {
+        const pane = document.querySelector(`#${section} .tab-pane.active`);
+        const note = pane.querySelector('.elig-note');
+        const below = note.nextElementSibling.getBoundingClientRect();
+        const chart = pane.querySelector('.html-widget').getBoundingClientRect();
+        const next = document.getElementById(section).nextElementSibling.querySelector('h2').getBoundingClientRect();
+        return { noteToBelow: below.top - note.getBoundingClientRect().bottom, chartToNext: next.top - chart.bottom };
+      }, section);
+      expect(gaps.noteToBelow).toBeGreaterThanOrEqual(0);
+      expect(gaps.chartToNext).toBeGreaterThan(2 * gaps.noteToBelow);
+    }
+  });
+}

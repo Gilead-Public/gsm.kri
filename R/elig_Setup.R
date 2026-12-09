@@ -25,7 +25,7 @@ elig_DefaultSources <- function() {
       "Protocol Deviation",
       "Important PD",
       "Non-important PD",
-      "EDC eCRF",
+      "I/E eCRF",
       "EDC Query",
       "EDC PD"
     ),
@@ -33,7 +33,7 @@ elig_DefaultSources <- function() {
       "PD",
       "Important PD",
       "Non-important PD",
-      "EDC eCRF",
+      "I/E eCRF",
       "EDC Query",
       "EDC PD"
     ),
@@ -141,7 +141,7 @@ elig_MergeSources <- function(dfSources) {
 #'     `flag_pd` \tab Protocol Deviation \tab PD \tab Protocol Deviation \cr
 #'     `flag_pd_important` \tab Important PD \tab Important PD \tab Protocol Deviation \cr
 #'     `flag_pd_nonimportant` \tab Non-important PD \tab Non-important PD \tab Protocol Deviation \cr
-#'     `flag_ecrf` \tab EDC eCRF \tab EDC eCRF \tab EDC eCRF \cr
+#'     `flag_ecrf` \tab I/E eCRF \tab I/E eCRF \tab EDC eCRF \cr
 #'     `flag_edc_query` \tab EDC Query \tab EDC Query \tab EDC Query \cr
 #'     `flag_edc_pd` \tab EDC PD \tab EDC PD \tab EDC PD
 #'   }

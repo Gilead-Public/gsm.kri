@@ -2,7 +2,7 @@
 # criteria, derived once in R. Every chart, card and listing reads the frame of
 # elig_ClassifyParticipants(); the report's JavaScript only filters it.
 
-ELIG_INELIGIBLE <- "Ineligible"
+ELIG_INELIGIBLE <- "Confirmed Ineligible"
 ELIG_POTENTIAL <- "Potentially Ineligible"
 ELIG_NO_RISK <- "No Eligibility Risk"
 
@@ -67,12 +67,12 @@ elig_Mode <- function(dfExclusion, strMode = c("basic", "pilot")) {
 #'
 #' One row per enrolled participant of `Mapped_EXCLUSION` with exactly one
 #' status:
-#' - **Ineligible**: `Source != 'Neither'` (EDC eCRF and PD rules, applied upstream);
+#' - **Confirmed Ineligible**: `Source != 'Neither'` (I/E eCRF and PD rules, applied upstream);
 #' - **Potentially Ineligible** (pilot mode only): otherwise, the `edc_query`
 #'   or `edc_pd` flag is `"Y"` (EDC Query and EDC PD rules, applied in the study's mapping);
 #' - **No Eligibility Risk**: otherwise.
 #'
-#' The flag sources never read `Source` values: the EDC eCRF flag is
+#' The flag sources never read `Source` values: the I/E eCRF flag is
 #' `ie_violation`, the PD flag is `pd_violation`, or the presence of PD terms
 #' (`eligibility_criteria`) when a study's EXCLUSION has no `pd_violation`.
 #'
@@ -223,7 +223,7 @@ elig_CriterionType <- function(vCategory) {
 #'
 #' @param dfElig `data.frame` from [elig_ClassifyParticipants()].
 #'
-#' @return `tibble` with one row per participant and EDC I/E criterion code:
+#' @return `tibble` with one row per participant and I/E eCRF criterion code:
 #'   `subjid`, `country`, `invid`, `status`, `criterion` and `type`. A
 #'   participant whose `criteria_type` does not pair one to one with the codes
 #'   is Not classified.

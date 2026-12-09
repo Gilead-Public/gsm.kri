@@ -164,3 +164,10 @@ test_that("Status over Time has one bar per snapshot of the study's status histo
   expect_equal(nrow(elig_TrendRows(dfHistory)), 5)
   expect_equal(nrow(elig_TrendRows(NULL)), 0)
 })
+
+test_that("the ineligible status is labelled Confirmed Ineligible (#397)", {
+  expect_equal(ELIG_INELIGIBLE, "Confirmed Ineligible")
+  expect_equal(names(elig_StatusColors(FALSE)), c("Confirmed Ineligible", "No Eligibility Risk"))
+  df <- elig_ClassifyParticipants(elig_Fixture())
+  expect_setequal(unique(df$status), c("Confirmed Ineligible", "No Eligibility Risk"))
+})

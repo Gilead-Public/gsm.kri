@@ -17,7 +17,7 @@ elig_SourceRows(dfElig, lSetup = elig_Setup())
 \description{
 One bar per delivered source that flagged a participant in scope, counting
 the participants it flagged, stacked
-by their overall status (Ineligible wins). A participant counts under every
+by their overall status (Confirmed Ineligible wins). A participant counts under every
 source that flagged them.
 }
 \keyword{internal}

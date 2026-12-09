@@ -11,7 +11,7 @@ test_that("status rows count every enrolled participant by status and level (#37
   expect_equal(unique(site$OuterGroupID[site$GroupID == "0X003"]), "CA")
 })
 
-test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot mode (#371, #180)", {
+test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot mode (#371, #180, #397)", {
   expect_equal(
     names(elig_StatusBarSpec("site")$scales$fill$colors),
     c(ELIG_INELIGIBLE, ELIG_NO_RISK)
@@ -23,25 +23,25 @@ test_that("status bars and Show buttons have 2 statuses in basic and 3 in pilot 
     regmatches(
       html,
       gregexpr(
-        "(?<=>)(All|With any risk|With Ineligible)(?=</button>)",
+        "(?<=>)(All|With any risk|With Confirmed Ineligible)(?=</button>)",
         html,
         perl = TRUE
       )
     )[[1]]
   }
-  expect_equal(labels(elig_StatusFilter("site")), c("All", "With Ineligible"))
+  expect_equal(labels(elig_StatusFilter("site")), c("All", "With Confirmed Ineligible"))
   expect_equal(
     labels(elig_StatusFilter("country", bPilot = TRUE)),
-    c("All", "With any risk", "With Ineligible")
+    c("All", "With any risk", "With Confirmed Ineligible")
   )
 })
 
-test_that("Flag Sources count a participant under each source, stacked by overall status (#371)", {
+test_that("Flag Sources count a participant under each source, stacked by overall status (#371, #397)", {
   rows <- elig_SourceRows(elig_ClassifyParticipants(elig_Fixture()))
-  expect_equal(rows$order, c("Protocol Deviation", "EDC eCRF"))
+  expect_equal(rows$order, c("Protocol Deviation", "I/E eCRF"))
   n <- function(key) sum(rows$study$n[rows$study$key == key])
   expect_equal(n("Protocol Deviation"), 3)
-  expect_equal(n("EDC eCRF"), 2)
+  expect_equal(n("I/E eCRF"), 2)
   expect_false(ELIG_POTENTIAL %in% rows$study$Status)
 
   pilot <- elig_SourceRows(elig_ClassifyParticipants(elig_Fixture(
@@ -49,7 +49,7 @@ test_that("Flag Sources count a participant under each source, stacked by overal
   ), strMode = "pilot"))
   expect_equal(
     pilot$order,
-    c("Important PD", "Non-important PD", "EDC eCRF", "EDC Query", "EDC PD")
+    c("Important PD", "Non-important PD", "I/E eCRF", "EDC Query", "EDC PD")
   )
   q <- pilot$study[pilot$study$key == "EDC Query", ]
   expect_equal(q$n[q$Status == ELIG_INELIGIBLE], 1)

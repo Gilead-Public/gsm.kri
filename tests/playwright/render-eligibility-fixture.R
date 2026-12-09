@@ -101,7 +101,7 @@ dfStatusHistory <- dfSnapshots %>%
   slice(2) %>%
   reframe(
     GroupLevel = "Study", GroupID = GroupID,
-    Status = c("Ineligible", "Potentially Ineligible", "No Eligibility Risk"),
+    Status = names(elig_StatusColors()),
     n = as.integer(c(Numerator, round(Denominator / 10), Denominator - Numerator - round(Denominator / 10))),
     .by = SnapshotDate
   ) %>%

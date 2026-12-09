@@ -10,8 +10,7 @@
   - IP Non-Starter Rate (`kri0019`): enrolled participants by `ip_treatment_status` on `Mapped_IPNS` (#361).
 - `kri0012`, `kri0014`, `kri0015` and `kri0019` need gsm.mapping's `sf_reason` and `drv_study_disposition` on `Mapped_ENROLL`, `drv_eligibility_status`, the premature death categories on `Mapped_Death` and `ip_treatment_status` (Gilead-Public/gsm.mapping#179, Gilead-Public/gsm.mapping#193, Gilead-Public/gsm.mapping#195, Gilead-Public/gsm.mapping#196 and Gilead-Public/gsm.mapping#197, delivered together in Gilead-Public/gsm.mapping#198). gsm.mapping moves from Suggests to Imports so its version floor is enforced; the floor will be raised to the gsm.mapping release that ships Gilead-Public/gsm.mapping#198. Custom mappings must supply these columns, which may be all `NA`.
 - `ipm_ClassifyParticipants()` no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already carries. Since Gilead-Public/gsm.mapping#198 adds `drv_drg_completion` to `Mapped_IPNS`, the duplicate join had left every dosed participant as Treatment ongoing (#361).
-- The Eligibility report has a new layout with linked study, country and site views, a criteria map and an expandable Ineligibility Listing with CSV export. Studies that deliver the optional pilot data also get a Potentially Ineligible status and a Status over Time chart (#371).
-- New `elig_Setup()` lets a study change the Eligibility report's source names and order, rate metric, criterion colours and investigator name fields (#390).
+- Redesigned Eligibility Overview with linked study, country and site views, a criteria map, an exportable Ineligibility Listing, and optional pilot status and trend reporting (#371). Added study-level configuration via `elig_Setup()` (#390) and refined labels, EDC guidance, and chart layout (#397).
 
 # gsm.kri v1.9.0
 
