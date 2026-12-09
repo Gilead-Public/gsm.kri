@@ -165,12 +165,12 @@
         ..$ dfMetrics  : int 25
         ..$ strMetricID: chr "Analysis_kri0020f"
         ..$ bDebug     : logi FALSE
-       $ Analysis_kri0023  :List of 6
+       $ Analysis_kri0021  :List of 6
         ..$ dfResults  : int 6240
         ..$ dfBounds   : int 33727
         ..$ dfGroups   : int 1663
         ..$ dfMetrics  : int 25
-        ..$ strMetricID: chr "Analysis_kri0023"
+        ..$ strMetricID: chr "Analysis_kri0021"
         ..$ bDebug     : logi FALSE
        $ Analysis_srs0001  :List of 6
         ..$ dfResults  : int 6240
