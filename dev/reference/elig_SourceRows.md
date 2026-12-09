@@ -2,8 +2,8 @@
 
 One bar per delivered source that flagged a participant in scope,
 counting the participants it flagged, stacked by their overall status
-(Ineligible wins). A participant counts under every source that flagged
-them.
+(Confirmed Ineligible wins). A participant counts under every source
+that flagged them.
 
 ## Usage
 

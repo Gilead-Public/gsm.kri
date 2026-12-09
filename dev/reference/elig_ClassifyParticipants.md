@@ -3,13 +3,13 @@
 \`r lifecycle::badge("experimental")\`
 
 One row per enrolled participant of \`Mapped_EXCLUSION\` with exactly
-one status: - \*\*Ineligible\*\*: \`Source != 'Neither'\` (EDC eCRF and
-PD rules, applied upstream); - \*\*Potentially Ineligible\*\* (pilot
-mode only): otherwise, the \`edc_query\` or \`edc_pd\` flag is \`"Y"\`
-(EDC Query and EDC PD rules, applied in the study's mapping); - \*\*No
-Eligibility Risk\*\*: otherwise.
+one status: - \*\*Confirmed Ineligible\*\*: \`Source != 'Neither'\` (I/E
+eCRF and PD rules, applied upstream); - \*\*Potentially Ineligible\*\*
+(pilot mode only): otherwise, the \`edc_query\` or \`edc_pd\` flag is
+\`"Y"\` (EDC Query and EDC PD rules, applied in the study's mapping); -
+\*\*No Eligibility Risk\*\*: otherwise.
 
-The flag sources never read \`Source\` values: the EDC eCRF flag is
+The flag sources never read \`Source\` values: the I/E eCRF flag is
 \`ie_violation\`, the PD flag is \`pd_violation\`, or the presence of PD
 terms (\`eligibility_criteria\`) when a study's EXCLUSION has no
 \`pd_violation\`.

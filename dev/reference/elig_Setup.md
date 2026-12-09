@@ -35,7 +35,7 @@ elig_Setup(
   | \`flag_pd\` | Protocol Deviation | PD | Protocol Deviation |
   | \`flag_pd_important\` | Important PD | Important PD | Protocol Deviation |
   | \`flag_pd_nonimportant\` | Non-important PD | Non-important PD | Protocol Deviation |
-  | \`flag_ecrf\` | EDC eCRF | EDC eCRF | EDC eCRF |
+  | \`flag_ecrf\` | I/E eCRF | I/E eCRF | EDC eCRF |
   | \`flag_edc_query\` | EDC Query | EDC Query | EDC Query |
   | \`flag_edc_pd\` | EDC PD | EDC PD | EDC PD |
 
