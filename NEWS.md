@@ -1,6 +1,15 @@
 # gsm.kri (in development)
 
 - The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
+- Seven more metrics add an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()` for the CTQ Oversight Dashboard (Gilead-BioStats/gsm.roadmap#617). Each workflow only selects category columns from gsm.mapping; the metrics' numerators, denominators, scores and flags are unchanged.
+  - Non-Important (`kri0003`) and Important (`kri0004`) Protocol Deviation Rate: deviations by PD category (`dvdecod` on `Mapped_PD`) (#364).
+  - Premature Treatment Discontinuation Rate (`kri0007-2`): discontinued participants by the comma-separated `drv_premature_discontinuation_reason`, and dosed participants by `drv_drg_completion` (#361).
+  - Screen Failure Rate (`kri0012`): screen failures by `sf_reason`, and screened participants by `drv_study_disposition`, both on `Mapped_ENROLL` so they count the same participants as the metric (#363).
+  - Ineligibility (`kri0014`): violated criteria by `ietestcd` on `Mapped_IE` (criteria, not participants, are counted), and enrolled participants by `drv_eligibility_status` on `Mapped_SUBJ` (#361).
+  - Premature Death Rate (`kri0015`): the deaths the metric counts (`death_dy` within `WindowDays`) by `drv_premature_death_status`, `drv_eligibility_status` and `drv_treatment_related_death` on `Mapped_Death`, so each breakdown adds up to the numerator (#362).
+  - IP Non-Starter Rate (`kri0019`): enrolled participants by `ip_treatment_status` on `Mapped_IPNS` (#361).
+- `kri0012`, `kri0014`, `kri0015` and `kri0019` need gsm.mapping's `sf_reason` and `drv_study_disposition` on `Mapped_ENROLL`, `drv_eligibility_status`, the premature death categories on `Mapped_Death` and `ip_treatment_status` (Gilead-Public/gsm.mapping#179, Gilead-Public/gsm.mapping#193, Gilead-Public/gsm.mapping#195, Gilead-Public/gsm.mapping#196 and Gilead-Public/gsm.mapping#197, delivered together in Gilead-Public/gsm.mapping#198). gsm.mapping moves from Suggests to Imports so its version floor is enforced; the floor will be raised to the gsm.mapping release that ships Gilead-Public/gsm.mapping#198. Custom mappings must supply these columns, which may be all `NA`.
+- `ipm_ClassifyParticipants()` no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already carries. Since Gilead-Public/gsm.mapping#198 adds `drv_drg_completion` to `Mapped_IPNS`, the duplicate join had left every dosed participant as Treatment ongoing (#361).
 - Redesigned Eligibility Overview with linked study, country and site views, a criteria map, an exportable Ineligibility Listing, and optional pilot status and trend reporting (#371). Added study-level configuration via `elig_Setup()` (#390) and refined labels, EDC guidance, and chart layout (#397).
 
 # gsm.kri v1.9.0

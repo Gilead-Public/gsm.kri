@@ -69,12 +69,26 @@ test_that("cached mapped data is generated correctly (#182)", {
       aerel = c("POSSIBLE", "UNLIKELY"),
       mincreated_dts = as.POSIXct(c("2023-01-15", "2023-01-20")),
       stringsAsFactors = FALSE
+    ),
+    # gsm.mapping's SUBJ derives drv_eligibility_status from IE and PD.
+    Raw_IE = data.frame(
+      studyid = "STUDY001",
+      subjid = "002",
+      ietestcd = "EXC1",
+      ieorres = "Yes",
+      stringsAsFactors = FALSE
+    ),
+    Raw_PD = data.frame(
+      studyid = "STUDY001",
+      subjid = "003",
+      dvdecod = "Inclusion Criteria",
+      stringsAsFactors = FALSE
     )
   )
 
-  # Create minimal mapping workflows
+  # Create minimal mapping workflows; SUBJ reads Mapped_IE and Mapped_PD.
   test_mappings_wf <- workr::MakeWorkflowList(
-    strNames = c("^SUBJ", "^AE"),
+    strNames = I(c("IE", "PD", "SUBJ", "AE")),
     strPath = "workflow/1_mappings",
     strPackage = "gsm.mapping"
   )
@@ -122,7 +136,7 @@ test_that("mapping output caching works (#182)", {
   expect_message(clear_cache(test_cache_dir), "Cache cleared")
 
   test_mappings_wf <- workr::MakeWorkflowList(
-    strNames = c("^SUBJ", "^AE"),
+    strNames = I(c("SUBJ", "AE")),
     strPath = "workflow/1_mappings",
     strPackage = "gsm.mapping"
   )

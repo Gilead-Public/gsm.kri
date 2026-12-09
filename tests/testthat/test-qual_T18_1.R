@@ -10,6 +10,16 @@ outputs <- map(kri_workflows, ~ map_vec(.x$steps, ~ .x$output))
 ## Test Code
 testthat::test_that("Qual: Given appropriate raw participant-level data, Deaths in First 90 Days assessment can be done using the Identity method (#193)", {
   TestAtLogLevel()
+  skip_if_unmapped(
+    mapped_data,
+    list(
+      Mapped_Death = c(
+        "drv_premature_death_status",
+        "drv_eligibility_status",
+        "drv_treatment_related_death"
+      )
+    )
+  )
   # default ---------------------------------
   test <- map(kri_workflows, ~ robust_runworkflow(.x, mapped_data)) %>%
     suppressWarnings()
