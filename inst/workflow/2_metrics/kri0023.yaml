@@ -5,8 +5,8 @@ meta:
   GroupLevel: Site
   Abbreviation: ENR
   Metric: Enrollment Share
-  Numerator: Enrolled Participants at Site
-  Denominator: Enrolled Participants in Study
+  Numerator: Enrolled Subjects at Site
+  Denominator: Enrolled Subjects in Study
   Model: Percentile Rank
   Score: Within-Study Percentile Rank
   AnalysisType: identity
