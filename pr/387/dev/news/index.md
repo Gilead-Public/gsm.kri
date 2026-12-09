@@ -10,8 +10,8 @@ Listing in the Premature Deaths report.
   (Red for the top 10% of sites, Yellow for the next 10%) and weighted 8
   and 4 in the Site Risk Score. New
   [`Analyze_PercentileRank()`](https://gilead-public.github.io/gsm.kri/dev/reference/Analyze_PercentileRank.md)
-  scores groups by within-study percentile rank. The KRI ships inactive
-  until the rank rules are signed off
+  scores groups by within-study percentile rank. The KRI is active and
+  generates risk signals
   ([\#378](https://github.com/Gilead-Public/gsm.kri/issues/378)).
 - Add the Repeat Measurements report for the repeat-measure KRIs
   (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
