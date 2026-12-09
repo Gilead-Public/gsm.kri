@@ -13,7 +13,7 @@ meta:
   Threshold: "80,90"
   Flag: "0,1,2"
   RiskScoreWeight: "0,4,8"
-  GenerateRiskSignal: false
+  GenerateRiskSignal: true
 spec:
   Mapped_SUBJ:
     subjid:
