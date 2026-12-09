@@ -76,29 +76,36 @@ vDelivered <- elig_FlagLabel(c(
   if (bHasEdcPd) "flag_edc_pd"
 ), lSetup)
 
+# A small note under the tab pills, so it reads as the subtitle of the chart below it.
+note <- function(...) {
+  cat('\n<p class="elig-note">', htmltools::htmlEscape(paste0(...)), "</p>\n\n", sep = "")
+}
 status_note <- function(level) {
-  cat(
-    "\n> One bar per ", level,
+  note(
+    "One bar per ", level,
     if (level == "study") ", as % of its enrolled participants. Use the chart's position control for counts." else ", by count of its enrolled participants. Use the chart's position control for the 100% view.",
     if (level != "study") paste0(
       " Click a ", level, " bar to filter the ",
       if (level == "country") "site charts, flag sources, criteria and listings" else "flag sources, criteria and listings",
       ". Use the Show buttons to keep only the ", if (level == "country") "countries" else "sites",
       " with flagged participants; their bars keep every status."
-    ),
-    "\n",
-    sep = ""
+    )
   )
 }
 sources_note <- paste0(
-  "\n> Participants in scope flagged by each source, by their overall status",
+  "Participants in scope flagged by each source, by their overall status",
   if (bPilot) sprintf(" (%s wins over %s)", names(vStatusColors)[1], names(vStatusColors)[2]) else "",
   ". A participant can count under several sources. Hover for % of enrolled.",
   if (bPilot && bHasEdcQuery) sprintf(" %s flags (amber) mark a potential deviation in Rave that is not yet confirmed.", elig_FlagLabel("flag_edc_query", lSetup)) else "",
-  paste(sprintf(" %s flags are not applicable for this study.", vNotDelivered), collapse = ""),
-  "\n"
+  paste(sprintf(" %s flags are not applicable for this study.", vNotDelivered), collapse = "")
 )
-criteria_note <- "\n> I/E eCRF criteria only. Participants flagged only by a PD, a query or an EDC PD have no criterion codes and do not appear here.\n"
+criteria_note <- "I/E eCRF criteria only. Participants flagged only by a PD, a query or an EDC PD have no criterion codes and do not appear here."
+map_note <- function(level) {
+  note(
+    level, " with at least one criterion case, most affected first; columns are the criteria present in the rows shown. Shade shows the participant count. Follows the country filter. ",
+    criteria_note
+  )
+}
 ```
 
 ```{r page-css, results='asis'}
@@ -131,7 +138,9 @@ div.main-container { max-width: none; padding-left: 24px; padding-right: 24px; }
 .elig-card-sub { font-size: 12px; color: #6b7a90; }
 .elig-badge { display: inline-block; border-radius: 10px; padding: 1px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .elig-kri-badge { background-color: #3C587F; color: #ffffff; font-size: 10px; letter-spacing: 0.06em; padding: 0 7px; margin-left: 6px; vertical-align: 1px; cursor: help; }
-.elig-note { color: #5b7193; font-size: 13px; }
+.elig-note { color: #5b7193; font-size: 13px; line-height: 1.45; max-width: 110ch; margin: 10px 0 12px; }
+/* Sections sit further apart than a note from its chart, so each note reads with its own chart. */
+.section.level2 + .section.level2 { margin-top: 44px; padding-top: 18px; border-top: 1px solid #e3e8ef; }
 .elig-status-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 6px 0 8px; font-size: 13px; color: #3C587F; }
 .elig-status-filter-label { font-weight: 600; }
 .elig-status-filter-options { display: inline-flex; border: 1px solid #3C587F; border-radius: 16px; overflow: hidden; }
@@ -217,6 +226,13 @@ gsm.kri::Widget_TimeSeries(
 cat("\n### Status over Time\n\n")
 ```
 
+```{r ts-status-note, results='asis', eval=bPilot && nrow(dfTrend) > 0}
+cat(sprintf(
+  '<p class="elig-note">Enrolled participants by eligibility status at each snapshot, from %s. History starts at the study\'s go-live and is never back-filled. The Ineligibility Rate can step up at go-live because the eligibility PD categories widened.</p>',
+  min(dfTrend$GroupID)
+))
+```
+
 ```{r ts-status, eval=bPilot && nrow(dfTrend) > 0}
 gsm.vizr::bars(
   data = dfTrend,
@@ -225,16 +241,13 @@ gsm.vizr::bars(
 )
 ```
 
-```{r ts-status-note, results='asis', eval=bPilot && nrow(dfTrend) > 0}
-cat(sprintf(
-  '<p class="elig-note">Enrolled participants by eligibility status at each snapshot, from %s. History starts at the study\'s go-live and is never back-filled. The Ineligibility Rate can step up at go-live because the eligibility PD categories widened.</p>',
-  min(dfTrend$GroupID)
-))
-```
-
 ## Study {.tabset .tabset-pills}
 
 ### Status
+
+```{r study-status-note, results='asis'}
+status_note("study")
+```
 
 ```{r study-status}
 gsm.vizr::bars(
@@ -246,11 +259,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r study-status-note, results='asis'}
-status_note("study")
-```
-
 ### Flag Sources
+
+```{r study-sources-note, results='asis'}
+note(sources_note)
+```
 
 ```{r study-sources}
 gsm.vizr::bars(
@@ -261,11 +274,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r study-sources-note, results='asis'}
-cat(sources_note)
-```
-
 ### Criteria (I/E eCRF only)
+
+```{r study-criteria-note, results='asis'}
+note(if (has_criteria) criteria_note else "No I/E eCRF criterion cases.")
+```
 
 ```{r study-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -276,13 +289,13 @@ gsm.vizr::bars(
 )
 ```
 
-```{r study-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
-```
-
 ## Country {.tabset .tabset-pills}
 
 ### Status
+
+```{r country-status-note, results='asis'}
+status_note("country")
+```
 
 ```{r country-status-filter}
 elig_StatusFilter("country", bPilot)
@@ -296,11 +309,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r country-status-note, results='asis'}
-status_note("country")
-```
-
 ### Flag Sources
+
+```{r country-sources-note, results='asis'}
+note(sources_note)
+```
 
 ```{r country-sources}
 gsm.vizr::bars(
@@ -311,11 +324,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r country-sources-note, results='asis'}
-cat(sources_note)
-```
-
 ### Criteria (I/E eCRF only)
+
+```{r country-criteria-note, results='asis'}
+note(if (has_criteria) criteria_note else "No I/E eCRF criterion cases.")
+```
 
 ```{r country-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -326,23 +339,23 @@ gsm.vizr::bars(
 )
 ```
 
-```{r country-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
-```
-
 ### Criteria Map (I/E eCRF only)
+
+```{r country-map-note, results='asis'}
+map_note("Countries")
+```
 
 ```{r country-map}
 htmltools::div(id = "map-wrap-country", htmltools::div(id = "elig-country-map"))
 ```
 
-```{r country-map-note, results='asis'}
-cat("\n> Countries with at least one criterion case, most affected first; columns are the criteria present in the rows shown. Shade shows the participant count. Follows the country filter.", criteria_note)
-```
-
 ## Site {.tabset .tabset-pills}
 
 ### Status
+
+```{r site-status-note, results='asis'}
+status_note("site")
+```
 
 ```{r site-status-filter}
 elig_StatusFilter("site", bPilot)
@@ -356,11 +369,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r site-status-note, results='asis'}
-status_note("site")
-```
-
 ### Flag Sources
+
+```{r site-sources-note, results='asis'}
+note(sources_note)
+```
 
 ```{r site-sources}
 gsm.vizr::bars(
@@ -371,11 +384,11 @@ gsm.vizr::bars(
 )
 ```
 
-```{r site-sources-note, results='asis'}
-cat(sources_note)
-```
-
 ### Criteria (I/E eCRF only)
+
+```{r site-criteria-note, results='asis'}
+note(if (has_criteria) criteria_note else "No I/E eCRF criterion cases.")
+```
 
 ```{r site-criteria, eval=has_criteria}
 gsm.vizr::bars(
@@ -386,18 +399,14 @@ gsm.vizr::bars(
 )
 ```
 
-```{r site-criteria-note, results='asis'}
-cat(if (has_criteria) criteria_note else "\n> No I/E eCRF criterion cases.\n")
-```
-
 ### Criteria Map (I/E eCRF only)
+
+```{r site-map-note, results='asis'}
+map_note("Sites")
+```
 
 ```{r site-map}
 htmltools::div(id = "map-wrap-site", htmltools::div(id = "elig-site-map"))
-```
-
-```{r site-map-note, results='asis'}
-cat("\n> Sites with at least one criterion case, most affected first; columns are the criteria present in the rows shown. Shade shows the participant count. Follows the country filter.", criteria_note)
 ```
 
 ## Ineligibility Listing

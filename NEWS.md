@@ -3,7 +3,7 @@
 - The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
 - The Eligibility report has a new layout with linked study, country and site views, a criteria map and an expandable Ineligibility Listing with CSV export. Studies that deliver the optional pilot data also get a Potentially Ineligible status and a Status over Time chart (#371).
 - New `elig_Setup()` lets a study change the Eligibility report's source names and order, rate metric, criterion colours and investigator name fields (#390).
-- The Eligibility report is titled Eligibility Overview, names the ineligible status Confirmed Ineligible and the EDC eCRF source I/E eCRF, and no longer shows a legend or a distribution boxplot on the Ineligibility Rate chart, so the study point keeps the only tooltip. It explains that EDC Query flags mark a potential deviation in Rave, and an EDC source a study does not use is noted as not applicable (#397).
+- The Eligibility report is titled Eligibility Overview, names the ineligible status Confirmed Ineligible and the EDC eCRF source I/E eCRF, and no longer shows a legend or a distribution boxplot on the Ineligibility Rate chart, so the study point keeps the only tooltip. It explains that EDC Query flags mark a potential deviation in Rave, and an EDC source a study does not use is noted as not applicable. Each chart's note sits under its tab, above the chart, and sections are spaced further apart (#397).
 
 # gsm.kri v1.9.0
 
