@@ -7,7 +7,7 @@ Listing in the Premature Deaths report.
 
 - Added the site-level Site Burden KRI `kri0022` (SB): the number of
   active studies the site’s PI is running across sponsors, from
-  `Mapped_BURDEN`. Sites without DQS coverage get `NA` and no weight.
+  `Mapped_BURDEN`. Sites without DQS coverage count as 0 active studies.
   Red and Yellow weigh 4 and 2 in the Site Risk Score. It ships inactive
   with placeholder thresholds until they are signed off
   ([\#377](https://github.com/Gilead-Public/gsm.kri/issues/377)).
