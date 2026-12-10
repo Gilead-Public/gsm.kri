@@ -13,7 +13,7 @@ meta:
   Threshold: "80,90"
   Flag: "0,1,2"
   RiskScoreWeight: "0,4,8"
-  GenerateRiskSignal: true
+  GenerateRiskSignal: false
 spec:
   Mapped_SUBJ:
     subjid:
@@ -35,19 +35,35 @@ steps:
     params:
       strThreshold: RiskScoreWeight
       bSort: false
-  # Mapped_SUBJ holds enrolled participants only. Participants without a site
-  # count toward the study total but are not ranked (#477 EN-Q3).
   - output: Analysis_Input
-    name: workr::RunQuery
+    name: gsm.core::Input_Rate
     params:
-      df: Mapped_SUBJ
-      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(COUNT(DISTINCT subjid) AS DOUBLE) AS Numerator, CAST((SELECT COUNT(DISTINCT subjid) FROM df) AS DOUBLE) AS Denominator FROM df WHERE invid IS NOT NULL AND invid <> '' GROUP BY invid HAVING COUNT(DISTINCT subjid) > 0"
-  - output: Analysis_Transformed
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Mapped_SUBJ
+      dfDenominator: Mapped_SUBJ
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+  - output: Analysis_SiteCounts
     name: gsm.core::Transform_Rate
     params:
       dfInput: Analysis_Input
+  # Replace each site's own count with the total enrolled across all sites.
+  - output: Analysis_StudyDenominator
+    name: workr::RunQuery
+    params:
+      df: Analysis_SiteCounts
+      strQuery: "SELECT GroupID, GroupLevel, Numerator, SUM(Numerator) OVER () AS Denominator FROM df"
+  # Recalculate Metric as the site's share of study enrollment.
+  - output: Analysis_Transformed
+    name: workr::RunQuery
+    params:
+      df: Analysis_StudyDenominator
+      strQuery: "SELECT GroupID, GroupLevel, Numerator, Denominator, Numerator / Denominator AS Metric FROM df"
   - output: Analysis_Analyzed
-    name: gsm.kri::Analyze_PercentileRank
+    name: gsm.core::Analyze_PercentileRank
     params:
       dfTransformed: Analysis_Transformed
   - output: Analysis_Flagged

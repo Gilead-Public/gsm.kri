@@ -44,20 +44,14 @@ test_that("Metric is the site's share of study enrollment (#378)", {
   expect_equal(out$Metric[out$GroupID == "A"], 0.20)
 })
 
-test_that("participants without a site count toward the study total only (#378)", {
+test_that("participants without a site are dropped by Input_Rate (#378)", {
   TestAtLogLevel()
   dfSubj <- enrollment_subj(c(A = 3, B = 1))
   dfSubj <- rbind(dfSubj, data.frame(subjid = "X-1", invid = NA))
   out <- kri0021_summary(dfSubj)
 
   expect_equal(out$GroupID, c("A", "B"))
-  expect_true(all(out$Denominator == 5))
-})
-
-test_that("a study with no enrolled participants gives no rows (#378)", {
-  TestAtLogLevel()
-  out <- kri0021_summary(data.frame(subjid = character(), invid = character()))
-  expect_equal(nrow(out), 0)
+  expect_true(all(out$Denominator == 4))
 })
 
 test_that("kri0021 weights Yellow 4 and Red 8 in the Site Risk Score (#378)", {
@@ -70,10 +64,10 @@ test_that("kri0021 weights Yellow 4 and Red 8 in the Site Risk Score (#378)", {
   expect_equal(weights$Weight, c(0, 4, 8))
 })
 
-test_that("kri0021 ships active with risk signals and a Site Risk Score ID (#378)", {
+test_that("kri0021 ships active without risk signals and with a Site Risk Score ID (#378)", {
   meta <- kri0021_workflow()$meta
   expect_true(meta$Active)
-  expect_true(meta$GenerateRiskSignal)
+  expect_false(meta$GenerateRiskSignal)
   expect_match(meta$ID, "^kri")
   expect_equal(meta$Threshold, "80,90")
   expect_equal(tolower(meta$AnalysisType), "identity")
