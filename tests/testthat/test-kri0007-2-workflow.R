@@ -139,3 +139,65 @@ test_that("kri0007/cou0007 keep the Treatment Discontinuation Rate definition (#
     expect_true("Mapped_SDRGCOMP" %in% names(wf$spec))
   }
 })
+
+test_that("kri0007-2 breaks the numerator down by comma-separated drv_premature_discontinuation_reason (#361)", {
+  dist <- run_ptd("kri0007-2")$Analysis_Distributions
+  num <- dist[dist$Source == "Numerator" & dist$GroupID == "I1", ]
+
+  expect_setequal(
+    unique(dist$Variable[dist$Source == "Numerator"]),
+    "drv_premature_discontinuation_reason"
+  )
+  # I1 numerator: S01-S07 and S09. S02 lists two reasons; S01 has none.
+  expect_equal(
+    num$Count[match(
+      c("Adverse Event", "Physician Decision", "Not recorded"),
+      num$Category
+    )],
+    c(7, 1, 1)
+  )
+  expect_true(all(num$Total == 8))
+})
+
+test_that("kri0007-2 breaks the dosed denominator down by drv_drg_completion (#361)", {
+  dist <- run_ptd("kri0007-2")$Analysis_Distributions
+  den <- dist[dist$Source == "Denominator", ]
+  subj <- ptd_fixture()$Mapped_SUBJ
+  dosed <- subj[subj$drv_ip_dosed %in% "Y", ]
+  category <- dosed$drv_drg_completion
+  category[is.na(category) | category == ""] <- "Not recorded"
+  expected <- as.data.frame(
+    table(GroupID = dosed$invid, Category = category),
+    stringsAsFactors = FALSE
+  )
+  observed <- merge(
+    expected,
+    den[, c("GroupID", "Category", "Count")],
+    by = c("GroupID", "Category")
+  )
+
+  expect_setequal(unique(den$Variable), "drv_drg_completion")
+  expect_equal(nrow(observed), nrow(den))
+  expect_equal(observed$Count, as.numeric(observed$Freq))
+})
+
+test_that("kri0007-2 distributions reconcile with the metric, which is unchanged (#361)", {
+  res <- run_ptd("kri0007-2")
+  dist <- res$Analysis_Distributions
+  summary <- res$Analysis_Summary
+
+  for (src in c("Numerator", "Denominator")) {
+    side <- dist[dist$Source == src, ]
+    expect_equal(side$Total, summary[[src]][match(side$GroupID, summary$GroupID)])
+  }
+  den <- dist[dist$Source == "Denominator", ]
+  totals <- tapply(den$Count, den$GroupID, sum)
+  expect_equal(as.numeric(totals[summary$GroupID]), summary$Denominator)
+  expect_equal(
+    names(res),
+    c(
+      "ID", "Analysis_Input", "Analysis_Distributions", "Analysis_Transformed",
+      "Analysis_Analyzed", "Analysis_Flagged", "Analysis_Summary"
+    )
+  )
+})
