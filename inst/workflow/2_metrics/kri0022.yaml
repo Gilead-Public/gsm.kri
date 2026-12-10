@@ -36,9 +36,10 @@ steps:
     params:
       strThreshold: RiskScoreWeight
       bSort: false
-  # Counts arrive pre-aggregated per site. The rate steps are bypassed because
-  # Transform_Rate() rejects NA, and sites without DQS coverage must stay NA, not 0.
-- output: Analysis_Input
+  # Counts arrive pre-aggregated per site (one row per invid), so the Count
+  # denominator is 1 and Metric equals active_protocol_count. Input_Rate()
+  # counts sites without DQS coverage (NA) as 0.
+  - output: Analysis_Input
     name: gsm.core::Input_Rate
     params:
       dfSubjects: Mapped_BURDEN

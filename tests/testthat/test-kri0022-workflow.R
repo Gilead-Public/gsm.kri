@@ -24,16 +24,18 @@ kri0022_summary <- function(wf = kri0022_workflow()) {
   out
 }
 
-test_that("kri0022 reports each site's active protocol count, NA without DQS coverage (#377)", {
+test_that("kri0022 reports each site's active protocol count, 0 without DQS coverage (#377)", {
   TestAtLogLevel()
   out <- kri0022_summary()
 
+  count <- lData_kri0022$Mapped_BURDEN$active_protocol_count
   expect_equal(out$GroupID, lData_kri0022$Mapped_BURDEN$invid)
   expect_true(all(out$GroupLevel == "Site"))
-  expect_equal(out$Numerator, as.numeric(lData_kri0022$Mapped_BURDEN$active_protocol_count))
+  expect_equal(out$Numerator, as.numeric(ifelse(is.na(count), 0, count)))
+  expect_equal(out$Denominator, rep(1, nrow(out)))
   expect_equal(out$Score, out$Numerator)
-  expect_true(is.na(out$Score[out$GroupID == "S04"]))
-  expect_true(is.na(out$Flag[out$GroupID == "S04"]))
+  expect_equal(out$Score[out$GroupID == "S04"], 0)
+  expect_equal(out$Flag[out$GroupID == "S04"], 0)
 })
 
 test_that("kri0022 flags match an independent derivation at each threshold (#377)", {
@@ -44,11 +46,8 @@ test_that("kri0022 flags match an independent derivation at each threshold (#377
   # Double programming: Flag() bins positive scores into [a, b) intervals.
   thresholds <- as.numeric(strsplit(wf$meta$Threshold, ",")[[1]])
   count <- lData_kri0022$Mapped_BURDEN$active_protocol_count
-  expected <- ifelse(
-    is.na(count),
-    NA,
-    ifelse(count >= thresholds[2], 2, ifelse(count >= thresholds[1], 1, 0))
-  )
+  count[is.na(count)] <- 0
+  expected <- ifelse(count >= thresholds[2], 2, ifelse(count >= thresholds[1], 1, 0))
   expect_equal(out$Flag, expected)
 })
 
@@ -67,9 +66,9 @@ test_that("kri0022 weights Yellow 2 and Red 4 in the Site Risk Score (#377)", {
   out$MetricID <- "Analysis_kri0022"
   score <- suppressWarnings(CalculateRiskScore(out, weights))
   score <- score[order(score$GroupID), ]
-  # S04 (no coverage) is dropped rather than scored 0.
-  expect_equal(score$GroupID, c("S01", "S02", "S03", "S05", "S06"))
-  expect_equal(score$Numerator, c(0, 0, 2, 2, 4))
+  # S04 (no coverage) counts as 0 active studies, so it is scored Green.
+  expect_equal(score$GroupID, c("S01", "S02", "S03", "S04", "S05", "S06"))
+  expect_equal(score$Numerator, c(0, 0, 2, 0, 2, 4))
 })
 
 test_that("kri0022 ships inactive with a Site Risk Score ID (#377)", {
