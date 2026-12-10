@@ -2,8 +2,6 @@
 
 ## All functions
 
-- [`Analyze_PercentileRank()`](https://gilead-public.github.io/gsm.kri/dev/reference/Analyze_PercentileRank.md)
-  : Score groups by percentile rank
 - [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md)
   : Calculate Risk Score
 - [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/dev/reference/Detect_ConsecutiveRepeats.md)
