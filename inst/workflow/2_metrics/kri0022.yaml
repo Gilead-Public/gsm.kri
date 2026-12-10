@@ -38,16 +38,22 @@ steps:
       bSort: false
   # Counts arrive pre-aggregated per site. The rate steps are bypassed because
   # Transform_Rate() rejects NA, and sites without DQS coverage must stay NA, not 0.
-  - output: Analysis_Input
-    name: workr::RunQuery
+- output: Analysis_Input
+    name: gsm.core::Input_Rate
     params:
-      df: Mapped_BURDEN
-      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(active_protocol_count AS DOUBLE) AS Numerator, 1.0 AS Denominator FROM df"
+      dfSubjects: Mapped_BURDEN
+      dfNumerator: Mapped_BURDEN
+      dfDenominator: Mapped_BURDEN
+      strSubjectCol: invid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Sum
+      strDenominatorMethod: Count
+      strNumeratorCol: active_protocol_count
   - output: Analysis_Transformed
-    name: workr::RunQuery
+    name: gsm.core::Transform_Rate
     params:
-      df: Analysis_Input
-      strQuery: "SELECT GroupID, GroupLevel, Numerator, Denominator, Numerator / Denominator AS Metric FROM df"
+      dfInput: Analysis_Input
   - output: Analysis_Analyzed
     name: gsm.core::Analyze_Identity
     params:
