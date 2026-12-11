@@ -6,7 +6,7 @@ lData_kri0025 <- list(
     studyid = "STUDY-A",
     invid = sprintf("S%02d", 1:12),
     pending_sdr_visit_count = c(15L, 16L, 20L, 21L, 15L, 16L, 20L, 21L, NA, 30L, NA, 0L),
-    upcoming_imv_flag = c(rep("N", 4), rep("Y", 4), NA, NA, "N", "N"),
+    upcoming_imv_flag = c(rep("No", 4), rep("Yes", 4), NA, NA, "No", "No"),
     next_imv_start_date = as.Date(NA),
     as_of_date = as.Date("2026-12-11")
   )
@@ -34,7 +34,7 @@ kri0025_summary <- function(wf = kri0025_workflow(), lData = lData_kri0025) {
 kri0025_expected_flag <- function(count, imv, threshold = "16,21") {
   cuts <- as.numeric(strsplit(threshold, ",")[[1]])
   flag <- rep(0, length(count))
-  no_imv <- imv %in% "N"
+  no_imv <- imv %in% "No"
   flag[no_imv & count >= cuts[1]] <- 1
   flag[no_imv & count >= cuts[2]] <- 2
   flag[is.na(count) | is.na(imv)] <- NA
@@ -53,7 +53,7 @@ test_that("kri0025 reports one row per site, gating the pending count on a plann
   expected_score <- ifelse(
     is.na(src$upcoming_imv_flag),
     NA,
-    ifelse(src$upcoming_imv_flag == "N", src$pending_sdr_visit_count, 0)
+    ifelse(src$upcoming_imv_flag == "No", src$pending_sdr_visit_count, 0)
   )
   expected_score[is.na(src$pending_sdr_visit_count)] <- NA
   expect_equal(out$Score, as.numeric(expected_score))
@@ -68,7 +68,7 @@ test_that("kri0025 flags match an independent derivation at each boundary (#408)
     kri0025_expected_flag(src$pending_sdr_visit_count, src$upcoming_imv_flag)
   )
   # A planned IMV is always Green, however many visits are pending.
-  expect_true(all(out$Flag[src$upcoming_imv_flag %in% "Y"] == 0))
+  expect_true(all(out$Flag[src$upcoming_imv_flag %in% "Yes"] == 0))
 })
 
 test_that("sites without product coverage keep an NA flag, never 0 (#408)", {

@@ -53,7 +53,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Mapped_SDRWORKLOAD
-      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(pending_sdr_visit_count AS DOUBLE) AS Numerator, 1.0 AS Denominator, CASE WHEN pending_sdr_visit_count IS NULL THEN NULL WHEN upcoming_imv_flag = 'N' THEN CAST(pending_sdr_visit_count AS DOUBLE) WHEN upcoming_imv_flag = 'Y' THEN 0.0 ELSE NULL END AS Metric FROM df"
+      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CAST(pending_sdr_visit_count AS DOUBLE) AS Numerator, 1.0 AS Denominator, CASE WHEN pending_sdr_visit_count IS NULL THEN NULL WHEN upcoming_imv_flag = 'No' THEN CAST(pending_sdr_visit_count AS DOUBLE) WHEN upcoming_imv_flag = 'Yes' THEN 0.0 ELSE NULL END AS Metric FROM df"
   - output: Analysis_Analyzed
     name: gsm.core::Analyze_Identity
     params:
