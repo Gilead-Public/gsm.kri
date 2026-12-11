@@ -5,6 +5,12 @@
 This minor release adds the Repeat Measurements report and a Fatal AE
 Listing in the Premature Deaths report.
 
+- Added the site-level Site Burden KRI `kri0022` (SB): the number of
+  active studies the site’s PI is running across sponsors, from
+  `Mapped_BURDEN`. Sites without DQS coverage count as 0 active studies.
+  Red and Yellow weigh 4 and 2 in the Site Risk Score. It ships inactive
+  with placeholder thresholds until they are signed off
+  ([\#377](https://github.com/Gilead-Public/gsm.kri/issues/377)).
 - Add the Repeat Measurements report for the repeat-measure KRIs
   (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
   distribution, participant and measure listings, and a data table, with

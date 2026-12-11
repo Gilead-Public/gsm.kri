@@ -88,5 +88,6 @@ dfRiskScore <- CalculateRiskScore(dfResults, dfWeights)
 #> - Analysis_kri0020c
 #> - Analysis_kri0020d
 #> - Analysis_kri0020e
-#> - Analysis_kri0020f.
+#> - Analysis_kri0020f
+#> - Analysis_kri0022.
 ```
