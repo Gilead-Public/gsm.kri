@@ -7,7 +7,8 @@
 #' @param dfMetrics `data.frame` Metrics metadata containing at least `MetricID`, `Flag`,
 #'   and `RiskScoreWeight` columns. The `Flag` and `RiskScoreWeight` columns should contain
 #'   comma-separated values that will be parsed into individual rows. If an `Active` column
-#'   is present, rows where `Active == FALSE` are excluded before processing.
+#'   is present, rows where `Active == FALSE` are excluded before processing. If a
+#'   `RiskScoreCoverageAware` column is present, it is returned as `CoverageAware`.
 #'
 #' @return `data.frame` Weight table with one row per MetricID-Flag combination, containing:
 #'   \describe{
@@ -15,6 +16,9 @@
 #'     \item{Flag}{Individual flag value (numeric)}
 #'     \item{Weight}{Weight associated with the flag (numeric)}
 #'     \item{WeightMax}{Maximum weight for the metric (numeric)}
+#'     \item{CoverageAware}{Only when `dfMetrics` has `RiskScoreCoverageAware`: `TRUE` for
+#'       metrics that count toward a group's risk score denominator only when the group has a
+#'       result for them (logical; `NA` is `FALSE`). See [CalculateRiskScore()].}
 #'   }
 #'
 #' @details
@@ -57,7 +61,7 @@ MakeWeights <- function(dfMetrics) {
   # Create weight table from dfMetrics
   weight_table <- dfMetrics %>%
     dplyr::filter(!is.na(.data$Flag) & !is.na(.data$RiskScoreWeight)) %>%
-    dplyr::select("MetricID", "Flag", "RiskScoreWeight")
+    dplyr::select(dplyr::any_of(c("MetricID", "Flag", "RiskScoreWeight", "RiskScoreCoverageAware")))
 
   # Return empty data frame with correct structure if no valid rows
   if (nrow(weight_table) == 0) {
@@ -122,7 +126,13 @@ MakeWeights <- function(dfMetrics) {
     dplyr::mutate(WeightMax = max(.data$Weight, na.rm = TRUE)) %>%
     dplyr::ungroup() %>%
     # Keep only the necessary columns
-    dplyr::select("MetricID", "Flag", "Weight", "WeightMax")
+    dplyr::select(dplyr::any_of(c("MetricID", "Flag", "Weight", "WeightMax", "RiskScoreCoverageAware")))
+
+  if ("RiskScoreCoverageAware" %in% colnames(weight_table)) {
+    weight_table <- weight_table %>%
+      dplyr::mutate(CoverageAware = as.logical(.data$RiskScoreCoverageAware) %in% TRUE) %>%
+      dplyr::select(-"RiskScoreCoverageAware")
+  }
 
   return(weight_table)
 }

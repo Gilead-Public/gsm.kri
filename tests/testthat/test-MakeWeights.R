@@ -459,3 +459,24 @@ test_that("MakeWeights includes metrics with NA Active (#226)", {
   expect_true("Analysis_kri0001" %in% dfWeights$MetricID)
   expect_true("Analysis_kri0002" %in% dfWeights$MetricID)
 })
+
+test_that("MakeWeights carries RiskScoreCoverageAware as CoverageAware (#408)", {
+  dfMetrics <- data.frame(
+    MetricID = c("Analysis_kri0001", "Analysis_kri0025"),
+    Flag = c("0,1,2", "0,1,2"),
+    RiskScoreWeight = c("0,2,4", "0,2,4"),
+    RiskScoreCoverageAware = c(NA, TRUE),
+    stringsAsFactors = FALSE
+  )
+  dfWeights <- MakeWeights(dfMetrics)
+
+  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax", "CoverageAware"))
+  expect_type(dfWeights$CoverageAware, "logical")
+  expect_true(all(dfWeights$CoverageAware[dfWeights$MetricID == "Analysis_kri0025"]))
+  expect_false(any(dfWeights$CoverageAware[dfWeights$MetricID == "Analysis_kri0001"]))
+})
+
+test_that("MakeWeights adds no CoverageAware column without RiskScoreCoverageAware (#408)", {
+  dfWeights <- MakeWeights(create_sample_metrics())
+  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax"))
+})
