@@ -1,16 +1,19 @@
 # Counts straddle the default 16 / 21 thresholds with and without a planned
-# IMV. S09-S11 lack a count or an IMV flag (no product coverage); S12 has none
-# pending.
+# IMV. S09-S11 and S13 lack product coverage (a missing count, a missing IMV
+# flag, or a flag that is not "Yes"/"No"); S12 has none pending.
 lData_kri0025 <- list(
   Mapped_SDRWORKLOAD = tibble::tibble(
     studyid = "STUDY-A",
-    invid = sprintf("S%02d", 1:12),
-    pending_sdr_visit_count = c(15L, 16L, 20L, 21L, 15L, 16L, 20L, 21L, NA, 30L, NA, 0L),
-    upcoming_imv_flag = c(rep("No", 4), rep("Yes", 4), NA, NA, "No", "No"),
+    invid = sprintf("S%02d", 1:13),
+    pending_sdr_visit_count = c(15L, 16L, 20L, 21L, 15L, 16L, 20L, 21L, NA, 30L, NA, 0L, 25L),
+    upcoming_imv_flag = c(rep("No", 4), rep("Yes", 4), NA, NA, "No", "No", "Unknown"),
     next_imv_start_date = as.Date(NA),
     as_of_date = as.Date("2026-12-11")
   )
 )
+
+kri0025_covered <- c(sprintf("S%02d", 1:8), "S12")
+kri0025_uncovered <- c("S09", "S10", "S11", "S13")
 
 kri0025_workflow <- function() {
   workr::MakeWorkflowList(
@@ -21,62 +24,64 @@ kri0025_workflow <- function() {
   )[["kri0025"]]
 }
 
+kri0025_run <- function(wf = kri0025_workflow(), lData = lData_kri0025) {
+  workr::RunWorkflow(wf, lData)
+}
+
 kri0025_summary <- function(wf = kri0025_workflow(), lData = lData_kri0025) {
-  out <- workr::RunWorkflow(wf, lData)$Analysis_Summary
-  out <- as.data.frame(out)
+  out <- as.data.frame(kri0025_run(wf, lData)$Analysis_Summary)
   out <- out[order(out$GroupID), ]
   rownames(out) <- NULL
   out
 }
 
-# Double programming: the data specification's status rule (section 1.4.5),
-# with the Yellow / Red cut points taken from the Threshold string.
-kri0025_expected_flag <- function(count, imv, threshold = "16,21") {
+# Double programming: the data specification's status rule (section 1.4.5)
+# applied to the covered sites, with the Yellow / Red cut points taken from
+# the Threshold string.
+kri0025_expected <- function(threshold = "16,21") {
+  src <- as.data.frame(lData_kri0025$Mapped_SDRWORKLOAD)
+  src <- src[src$invid %in% kri0025_covered, ]
   cuts <- as.numeric(strsplit(threshold, ",")[[1]])
-  flag <- rep(0, length(count))
-  no_imv <- imv %in% "No"
-  flag[no_imv & count >= cuts[1]] <- 1
-  flag[no_imv & count >= cuts[2]] <- 2
-  flag[is.na(count) | is.na(imv)] <- NA
-  flag
+  score <- ifelse(src$upcoming_imv_flag == "No", src$pending_sdr_visit_count, 0)
+  flag <- ifelse(score > cuts[2] - 1, 2, ifelse(score > cuts[1] - 1, 1, 0))
+  data.frame(GroupID = src$invid, Score = as.numeric(score), Flag = flag)
 }
 
-test_that("kri0025 reports one row per site, gating the pending count on a planned IMV (#408)", {
+test_that("kri0025 counts pending visits only at sites with no IMV planned (#408)", {
   TestAtLogLevel()
   out <- kri0025_summary()
-  src <- lData_kri0025$Mapped_SDRWORKLOAD
+  expected <- kri0025_expected()
 
-  expect_equal(out$GroupID, src$invid)
+  expect_equal(out$GroupID, expected$GroupID)
   expect_true(all(out$GroupLevel == "Site"))
-  expect_equal(out$Numerator, as.numeric(src$pending_sdr_visit_count))
+  expect_equal(out$Numerator, expected$Score)
   expect_equal(out$Denominator, rep(1, nrow(out)))
-  expected_score <- ifelse(
-    is.na(src$upcoming_imv_flag),
-    NA,
-    ifelse(src$upcoming_imv_flag == "No", src$pending_sdr_visit_count, 0)
-  )
-  expected_score[is.na(src$pending_sdr_visit_count)] <- NA
-  expect_equal(out$Score, as.numeric(expected_score))
+  expect_equal(out$Score, expected$Score)
 })
 
 test_that("kri0025 flags match an independent derivation at each boundary (#408)", {
   TestAtLogLevel()
   out <- kri0025_summary()
-  src <- lData_kri0025$Mapped_SDRWORKLOAD
-  expect_equal(
-    out$Flag,
-    kri0025_expected_flag(src$pending_sdr_visit_count, src$upcoming_imv_flag)
-  )
+  expected <- kri0025_expected()
+  expect_equal(out$Flag, expected$Flag)
   # A planned IMV is always Green, however many visits are pending.
-  expect_true(all(out$Flag[src$upcoming_imv_flag %in% "Yes"] == 0))
+  expect_true(all(out$Flag[out$GroupID %in% sprintf("S%02d", 5:8)] == 0))
 })
 
-test_that("sites without product coverage keep an NA flag, never 0 (#408)", {
+test_that("sites without product coverage get a 0 denominator and no flag, never 0 pending (#408)", {
   TestAtLogLevel()
-  out <- kri0025_summary()
-  expect_true(all(is.na(out$Flag[out$GroupID %in% c("S09", "S10", "S11")])))
-  expect_true(all(is.na(out$Score[out$GroupID %in% c("S09", "S10", "S11")])))
-  expect_equal(out$Flag[out$GroupID == "S12"], 0)
+  res <- kri0025_run()
+  input <- as.data.frame(res$Analysis_Input)
+
+  # Analysis_Input keeps one row per site.
+  expect_setequal(input$GroupID, lData_kri0025$Mapped_SDRWORKLOAD$invid)
+  expect_equal(nrow(input), nrow(lData_kri0025$Mapped_SDRWORKLOAD))
+  expect_true(all(input$Denominator[input$GroupID %in% kri0025_uncovered] == 0))
+  expect_true(all(input$Denominator[input$GroupID %in% kri0025_covered] == 1))
+
+  summary <- as.data.frame(res$Analysis_Summary)
+  expect_false(any(kri0025_uncovered %in% summary$GroupID))
+  expect_equal(summary$Flag[summary$GroupID == "S12"], 0)
 })
 
 test_that("a per-study Threshold override moves the bands (#408)", {
@@ -84,11 +89,7 @@ test_that("a per-study Threshold override moves the bands (#408)", {
   wf <- kri0025_workflow()
   wf$meta$Threshold <- "11,16"
   out <- kri0025_summary(wf)
-  src <- lData_kri0025$Mapped_SDRWORKLOAD
-  expect_equal(
-    out$Flag,
-    kri0025_expected_flag(src$pending_sdr_visit_count, src$upcoming_imv_flag, "11,16")
-  )
+  expect_equal(out$Flag, kri0025_expected("11,16")$Flag)
   expect_equal(out$Flag[out$GroupID == "S01"], 1)
   expect_equal(out$Flag[out$GroupID == "S02"], 2)
 })
@@ -106,12 +107,9 @@ test_that("kri0025 weights Yellow 2 and Red 4 in the Site Risk Score; uncovered 
 
   out <- kri0025_summary(wf)
   out$MetricID <- "Analysis_kri0025"
-  score <- suppressWarnings(CalculateRiskScore(out, weights))
+  score <- CalculateRiskScore(out, weights)
   score <- score[order(score$GroupID), ]
-  expect_equal(
-    score$GroupID,
-    c("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S12")
-  )
+  expect_equal(score$GroupID, kri0025_covered)
   expect_equal(score$Numerator, c(0, 2, 2, 4, 0, 0, 0, 0, 0))
 })
 
