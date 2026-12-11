@@ -7,6 +7,7 @@ meta:
   Metric: Adverse Event Rate
   Numerator: Adverse Events
   Denominator: Days on Study
+  DenominatorCol: timeonstudy
   Model: Normal Approximation
   Score: Adjusted Z-Score
   AnalysisType: rate
@@ -42,6 +43,17 @@ steps:
     params:
       strThreshold: RiskScoreWeight
       bSort: false
+  - output: strDenominatorCol
+    name: gsm.kri::CheckDenominatorCol
+    params:
+      strDenominatorCol: DenominatorCol
+      vAllowedCols:
+        - timeonstudy
+        - drv_time_on_study
+        - drv_time_on_treatment
+      dfDenominator: Mapped_SUBJ
+      strDenominatorLabel: Denominator
+      lSpec: lSpec
   - output: Analysis_Input
     name: gsm.core::Input_Rate
     params:
@@ -53,7 +65,7 @@ steps:
       strGroupLevel: GroupLevel
       strNumeratorMethod: Count
       strDenominatorMethod: Sum
-      strDenominatorCol: timeonstudy
+      strDenominatorCol: strDenominatorCol
   - output: Analysis_Transformed
     name: gsm.core::Transform_Rate
     params:

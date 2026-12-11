@@ -7,6 +7,7 @@ meta:
   Metric: Serious Adverse Event Rate
   Numerator: Serious Adverse Events
   Denominator: Days on Study
+  DenominatorCol: timeonstudy
   Model: Normal Approximation
   Score: Adjusted Z-Score
   AnalysisType: rate
@@ -49,6 +50,18 @@ steps:
     params:
       df: Mapped_AE
       strQuery: "SELECT * FROM df WHERE aeser = 'Y'"
+  - output: strDenominatorCol
+    name: gsm.kri::CheckDenominatorCol
+    params:
+      strDenominatorCol: DenominatorCol
+      vAllowedCols:
+        - timeonstudy
+        - drv_time_on_study
+        - drv_time_on_treatment
+        - drv_sae_exposure_period
+      dfDenominator: Mapped_SUBJ
+      strDenominatorLabel: Denominator
+      lSpec: lSpec
   - output: Analysis_Input
     name: gsm.core::Input_Rate
     params:
@@ -60,7 +73,7 @@ steps:
       strGroupLevel: GroupLevel
       strNumeratorMethod: Count
       strDenominatorMethod: Sum
-      strDenominatorCol: timeonstudy
+      strDenominatorCol: strDenominatorCol
   - output: Analysis_Transformed
     name: gsm.core::Transform_Rate
     params:
