@@ -1,0 +1,157 @@
+meta:
+  Active: false
+  Type: Analysis
+  ID: kri0024
+  GroupLevel: Site
+  Abbreviation: SAET
+  Metric: SAE Timeliness
+  Numerator: SAEs Entered in EDC More Than 1 Day After Awareness
+  Denominator: SAEs with a Late Flag
+  Model: Identity
+  Score: Site Status (0 Green, 1 Yellow, 2 Red)
+  AnalysisType: identity
+  # Score is the site status ordinal, so Flag() maps 0/1/2 straight to
+  # Green/Yellow/Red with its [a, b) intervals.
+  Threshold: "1,2"
+  Flag: "0,1,2"
+  # Provisional, pending the gsm.roadmap#451 weights sign-off.
+  RiskScoreWeight: "0,2,4"
+  # Studies that don't capture the SAE awareness date have no kri0024 result;
+  # leave the metric out of their Site Risk Score denominator rather than
+  # scoring them as Green (gsm.kri#408 adds the CalculateRiskScore() support).
+  RiskScoreCoverageAware: true
+  GenerateRiskSignal: false
+spec:
+  Mapped_AE:
+    subjid:
+      type: character
+    aeser:
+      type: character
+    aest_dt:
+      type: Date
+    mincreated_dts:
+      type: timestamp
+    drv_sae_late_flag:
+      type: character
+  Mapped_SUBJ:
+    subjid:
+      type: character
+    invid:
+      type: character
+steps:
+  - output: vThreshold
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Threshold
+  - output: vFlag
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Flag
+      bSort: false
+  - output: vRiskScoreWeight
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: RiskScoreWeight
+      bSort: false
+  # Denominator: SAEs with a Y/N late flag. The flag is NA for non-serious AEs
+  # and in studies without the SAE awareness date, which therefore drop out.
+  - output: Temp_SAE_FLAGGED
+    name: workr::RunQuery
+    params:
+      df: Mapped_AE
+      strQuery: "SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt FROM df WHERE aeser = 'Y' AND drv_sae_late_flag IN ('Y', 'N')"
+  - output: Temp_SAE_LATE
+    name: workr::RunQuery
+    params:
+      df: Temp_SAE_FLAGGED
+      strQuery: "SELECT * FROM df WHERE drv_sae_late_flag = 'Y'"
+  - output: Analysis_Input
+    name: gsm.core::Input_Rate
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Temp_SAE_LATE
+      dfDenominator: Temp_SAE_FLAGGED
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+  # Metric = late / flagged SAEs. Sites with no flagged SAEs have a 0
+  # denominator and Transform_Rate() drops them, so they get no result.
+  - output: Temp_Transformed
+    name: gsm.core::Transform_Rate
+    params:
+      dfInput: Analysis_Input
+  - output: Temp_SUBJ_SITE
+    name: workr::RunQuery
+    params:
+      df: Mapped_SUBJ
+      strQuery: "SELECT subjid, invid FROM df"
+  - output: Temp_SAE_SITE
+    name: dplyr::left_join
+    params:
+      x: Temp_SAE_FLAGGED
+      "y": Temp_SUBJ_SITE
+      by: subjid
+  # Site status from the order of reporting (gsm.roadmap#451): SAEs are
+  # numbered by EDC entry date, then awareness date. L counts every late SAE
+  # and k the on-time SAEs after the last late one. Red: L > 2 and k <= 1.
+  # Yellow: L >= 1 and k < 2. Green otherwise.
+  - output: Temp_SAE_STATUS
+    name: workr::RunQuery
+    params:
+      df: Temp_SAE_SITE
+      strQuery: >-
+        SELECT invid AS GroupID,
+          CASE
+            WHEN nLate > 2 AND nOnTimeAfterLate <= 1 THEN 2
+            WHEN nLate >= 1 AND nOnTimeAfterLate < 2 THEN 1
+            ELSE 0
+          END AS SiteStatus
+        FROM (
+          SELECT invid,
+            SUM(CASE WHEN drv_sae_late_flag = 'Y' THEN 1 ELSE 0 END) AS nLate,
+            SUM(CASE WHEN drv_sae_late_flag = 'N' AND nSeq > nLastLateSeq THEN 1 ELSE 0 END) AS nOnTimeAfterLate
+          FROM (
+            SELECT invid, drv_sae_late_flag, nSeq,
+              MAX(CASE WHEN drv_sae_late_flag = 'Y' THEN nSeq END) OVER (PARTITION BY invid) AS nLastLateSeq
+            FROM (
+              SELECT invid, drv_sae_late_flag,
+                ROW_NUMBER() OVER (PARTITION BY invid ORDER BY mincreated_dts, aest_dt, subjid) AS nSeq
+              FROM df
+              WHERE invid IS NOT NULL
+            ) AS sequenced
+          ) AS marked
+          GROUP BY invid
+        ) AS counted
+  - output: Analysis_Transformed
+    name: dplyr::left_join
+    params:
+      x: Temp_Transformed
+      "y": Temp_SAE_STATUS
+      by: GroupID
+  - output: Analysis_Analyzed
+    name: gsm.core::Analyze_Identity
+    params:
+      dfTransformed: Analysis_Transformed
+      strValueCol: SiteStatus
+  - output: Analysis_Flagged
+    name: gsm.core::Flag
+    params:
+      dfAnalyzed: Analysis_Analyzed
+      vThreshold: vThreshold
+      vFlag: vFlag
+      vRiskScoreWeight: vRiskScoreWeight
+  - output: Analysis_Summary
+    name: gsm.core::Summarize
+    params:
+      dfFlagged: Analysis_Flagged
+  - output: lAnalysis
+    name: list
+    params:
+      ID: ID
+      Analysis_Input: Analysis_Input
+      Analysis_Transformed: Analysis_Transformed
+      Analysis_Analyzed: Analysis_Analyzed
+      Analysis_Flagged: Analysis_Flagged
+      Analysis_Summary: Analysis_Summary
