@@ -15,6 +15,10 @@ meta:
   Threshold: "16,21"
   Flag: "0,1,2"
   RiskScoreWeight: "0,2,4"
+  # Sites without SDR Workload coverage have no kri0025 result; leave the
+  # metric out of their Site Risk Score denominator rather than scoring them
+  # as Green (see CalculateRiskScore()).
+  RiskScoreCoverageAware: true
   GenerateRiskSignal: false
 spec:
   Mapped_SDRWORKLOAD:
@@ -49,8 +53,9 @@ steps:
   # Denominator: sites with product coverage, i.e. a pending count and a
   # Yes/No IMV flag. Counts arrive pre-aggregated per site, so a covered site's
   # denominator is 1, as for Site Burden (kri0022). An uncovered site gets a
-  # 0 denominator and Transform_Rate() drops it, so it has no flag and adds no
-  # Site Risk Score weight rather than counting as 0 pending visits.
+  # 0 denominator and Transform_Rate() drops it, so it has no flag rather than
+  # counting as 0 pending visits, and (RiskScoreCoverageAware) kri0025 adds
+  # nothing to its Site Risk Score numerator or denominator.
   - output: Temp_SDR_COVERED
     name: workr::RunQuery
     params:

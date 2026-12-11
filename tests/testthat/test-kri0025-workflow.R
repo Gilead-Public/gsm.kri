@@ -121,9 +121,52 @@ test_that("kri0025 ships inactive with a Site Risk Score ID (#408)", {
   expect_equal(meta$Threshold, "16,21")
   expect_equal(meta$Flag, "0,1,2")
   expect_equal(meta$RiskScoreWeight, "0,2,4")
+  expect_true(meta$RiskScoreCoverageAware)
   expect_false("kri0025" %in% names(workr::MakeWorkflowList(
     strNames = "kri0025",
     strPath = GetDefaultKRIPath(),
     bExact = TRUE
   )))
+})
+
+test_that("an uncovered site's Site Risk Score ignores kri0025 alongside other KRIs (#408)", {
+  skip_if_not_installed("gsm.reporting")
+  TestAtLogLevel()
+  wf25 <- kri0025_workflow()
+  wf22 <- workr::MakeWorkflowList(
+    strNames = "kri0022",
+    strPath = GetDefaultKRIPath(),
+    bExact = TRUE,
+    bActiveOnly = FALSE
+  )[["kri0022"]]
+  wf25$meta$Active <- TRUE
+  wf22$meta$Active <- TRUE
+  expect_true(wf25$meta$RiskScoreCoverageAware)
+
+  # Site Burden covers every site: S04 and S09 are Red (>= 10), the rest Green.
+  burden <- tibble::tibble(
+    studyid = "STUDY-A",
+    invid = lData_kri0025$Mapped_SDRWORKLOAD$invid,
+    active_protocol_count = ifelse(invid %in% c("S04", "S09"), 12L, 1L)
+  )
+  sum22 <- workr::RunWorkflow(wf22, list(Mapped_BURDEN = burden))$Analysis_Summary
+  sum25 <- kri0025_run(wf25)$Analysis_Summary
+  dfResults <- rbind(
+    data.frame(MetricID = "Analysis_kri0022", sum22[, c("GroupID", "GroupLevel", "Flag")]),
+    data.frame(MetricID = "Analysis_kri0025", sum25[, c("GroupID", "GroupLevel", "Flag")])
+  )
+  dfWeights <- MakeWeights(gsm.reporting::MakeMetric(list(kri0022 = wf22, kri0025 = wf25)))
+  score <- as.data.frame(CalculateRiskScore(dfResults, dfWeights))
+  score <- score[order(score$GroupID), ]
+
+  # Double programming: covered sites can score 8 (both KRIs), uncovered only 4.
+  covered <- score$GroupID %in% kri0025_covered
+  expect_equal(score$Denominator, ifelse(covered, 8, 4))
+  sdr_weight <- c(0, 2, 2, 4, 0, 0, 0, 0, 0)[match(score$GroupID, kri0025_covered)]
+  sdr_weight[is.na(sdr_weight)] <- 0
+  burden_weight <- ifelse(score$GroupID %in% c("S04", "S09"), 4, 0)
+  expect_equal(score$Numerator, sdr_weight + burden_weight)
+  # S09 has no SDR coverage and is Red on Site Burden: 4 / 4, not 4 / 8.
+  expect_equal(score$Metric[score$GroupID == "S09"], 100)
+  expect_equal(score$Metric[score$GroupID == "S04"], 100)
 })
