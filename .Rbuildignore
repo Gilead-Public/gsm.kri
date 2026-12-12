@@ -11,4 +11,5 @@
 ^\.claude$
 ^AGENTS\.md$
 ^tests/playwright$
+^vignettes/articles$
 ^\.posit$
