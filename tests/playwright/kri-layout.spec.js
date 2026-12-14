@@ -75,7 +75,7 @@ for (const [level, file] of PAGES) {
       const before = await page.evaluate(() => {
         const table = document.querySelector('table.group-overview');
         const text = [...document.querySelectorAll('div')].find((el) =>
-          !el.querySelector('div') && el.textContent.includes('Study Overview Table below'));
+          !el.querySelector('div') && el.textContent.includes('overview table below'));
         return Boolean(text) && Boolean(text.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       expect(before).toBe(true);
@@ -239,4 +239,27 @@ test('the overview tab bar stays when delta data adds a second tab (#410)', asyn
   await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeVisible();
   await page.getByRole('tab', { name: /Flags over Time/i }).click();
   await expect(page.locator('.gsm-widget.flagOverTime')).toBeVisible();
+});
+
+test('Site: a zero flag count is plain grey text and a non-zero one keeps its pill (#410)', async ({ page }) => {
+  await load(page, 'Example_SiteReport.html');
+  const styles = await page.evaluate(() => {
+    const read = (cell) => {
+      const style = getComputedStyle(cell);
+      const pill = getComputedStyle(cell, '::before');
+      return {
+        color: style.color, weight: style.fontWeight,
+        pill: pill.content !== 'none' && pill.backgroundColor !== 'rgba(0, 0, 0, 0)'
+      };
+    };
+    const cells = [...document.querySelectorAll('table.group-overview td.group-overview--nAmberFlags')];
+    return {
+      zero: cells.filter((cell) => cell.textContent.trim() === '0').map(read),
+      positive: cells.filter((cell) => cell.textContent.trim() !== '0').map(read)
+    };
+  });
+  expect(styles.zero.length).toBeGreaterThan(0);
+  expect(styles.positive.length).toBeGreaterThan(0);
+  styles.zero.forEach((s) => expect(s).toEqual({ color: 'rgb(140, 149, 159)', weight: '400', pill: false }));
+  styles.positive.forEach((s) => expect(s.pill).toBe(true));
 });

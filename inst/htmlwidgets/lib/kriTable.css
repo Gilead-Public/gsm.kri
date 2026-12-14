@@ -26,3 +26,6 @@ table.group-overview td.group-overview--nRedFlags { color: #a11219; }
 table.group-overview td.group-overview--nRedFlags::before { background-color: #ffdfe0; }
 table.group-overview td.group-overview--nAmberFlags { color: #7a4d00; }
 table.group-overview td.group-overview--nAmberFlags::before { background-color: #ffecc2; }
+/* A zero count reads as quiet text, not a pill (class set by the widget script). */
+table.group-overview td.gsm-count-zero { color: #8c959f; font-weight: 400; }
+table.group-overview td.gsm-count-zero::before { content: none; }
