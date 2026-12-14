@@ -20,13 +20,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Weighting tab calculates metric contributions and total SRS', async ({ page }) => {
-  const weightingTab = page.getByRole('tab', { name: 'How SRS Weighting Works' });
-  const weightingPanel = page.getByRole('tabpanel', { name: 'How SRS Weighting Works' });
+  const weightingToggle = page.locator('#weighting-toggle');
+  const weightingPanel = page.locator('#weighting-panel');
 
   await expect(weightingPanel).toBeHidden();
-  await weightingTab.click();
+  await weightingToggle.click();
 
-  await expect(weightingTab).toHaveAttribute('aria-selected', 'true');
+  await expect(weightingToggle).toHaveAttribute('aria-expanded', 'true');
   await expect(weightingPanel).toBeVisible();
   await expect(weightingPanel.getByRole('heading', { level: 3 })).toHaveText(
     'Site Risk Score Overview'
@@ -117,9 +117,9 @@ test('selecting one study for a multi-study site recalculates its Avg/Max SRS an
   expect(before.enrollment).toBe('228 Enrolled');
 
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const after = await page.evaluate((siteId) => {
@@ -147,9 +147,9 @@ test('the detail row for the SELECTED study is the one highlighted and moved to 
   // Detail rows are expanded by default (no click needed) -- clicking the
   // summary row here would actually COLLAPSE them.
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const result = await page.evaluate((siteId) => {
@@ -177,9 +177,9 @@ test('the row highlight survives a hover (#regression: gsmViz mouseout was clear
   // Detail rows are expanded by default (no click needed) -- clicking the
   // summary row here would actually COLLAPSE them.
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const highlightedLocator = page.locator(
@@ -200,9 +200,9 @@ test('the row highlight survives a hover (#regression: gsmViz mouseout was clear
 
 test('Reset Filters reverts badges to the all-studies baseline', async ({ page }) => {
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   await page.click('#reset-filters');

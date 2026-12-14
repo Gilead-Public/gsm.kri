@@ -145,3 +145,87 @@ test('standalone report keeps its page title (#410)', async ({ page }) => {
   await page.goto(fixtureUrl('Report_KRI.html'));
   expect(await page.title()).toBe('Site KRI Overview');
 });
+
+test.describe('Cross-Study report layout', () => {
+  const stripOf = (page) => page.locator('.rm-filter-strip');
+  const lastBody = (page) => page.locator('tbody[id^="site-tbody-"]').last();
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(fixtureUrl('Example_CrossStudySRS.html'));
+    await page.waitForSelector('.site-summary', { timeout: 20000 });
+  });
+
+  test('table header starts within the first 300 px and the table fits its frame (#410)', async ({ page }) => {
+    const box = await page.locator('#unified-thead').boundingBox();
+    expect(box.y).toBeLessThan(300);
+    const fitsFrame = await page.locator('.cross-study-frame').evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fitsFrame).toBe(true);
+  });
+
+  test('header card replaces the heading and carries the context pills (#410)', async ({ page }) => {
+    const headings = await page.locator('h1, h2, h3').allInnerTexts();
+    expect(headings.map((h) => h.trim())).not.toContain('Cross-Study Site Risk Score Summary');
+    const card = page.locator('.rm-header');
+    await expect(card.locator('h1')).toHaveText('Cross-Study KRI Report');
+    await expect(card.locator('.rm-pill', { hasText: /Studies\s*10/ })).toHaveCount(1);
+    await expect(card.locator('.rm-pill', { hasText: /Sites\s*\d+/ })).toHaveCount(1);
+    await expect(card.locator('.rm-pill', { hasText: /Snapshot\s*2025-06-01/ })).toHaveCount(1);
+    await expect(card.locator('.rm-pill', { hasText: /Action window\s*90 days/ })).toHaveCount(1);
+  });
+
+  test('filter strip stays in view while scrolling (#410)', async ({ page }) => {
+    await lastBody(page).evaluate((el) => el.scrollIntoView());
+    await expect.poll(() => stripOf(page).evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+  });
+
+  test('widget grows with the table and example code follows it (#410)', async ({ page }) => {
+    const height = await page.locator('.Widget_CrossStudyRiskScore, .html-widget').first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).height));
+    expect(height).toBeGreaterThan(500);
+    const tableBottom = await page.locator('.cross-study-frame').evaluate((el) => el.getBoundingClientRect().bottom);
+    const codeTop = await page.locator('h2', { hasText: 'Example code' }).evaluate((el) => el.getBoundingClientRect().top);
+    expect(codeTop).toBeGreaterThan(tableBottom);
+  });
+
+  test('no tab list, weighting opens from a button and its examples calculate (#410)', async ({ page }) => {
+    await expect(page.locator('.html-widget [role="tablist"]')).toHaveCount(0);
+    await expect(page.locator('.srs-weighting-summary')).toBeHidden();
+    await page.locator('#weighting-toggle').click();
+    const summary = page.locator('.srs-weighting-summary');
+    await expect(summary).toBeVisible();
+    await summary.locator('.srs-weighting-calculator-toggle').click();
+    const total = summary.locator('.srs-weighting-total-score');
+    await expect(total).toBeVisible();
+    await expect(total).toHaveText('0.0');
+    await summary.locator('.srs-weighting-flag-select').first().selectOption({ index: 1 });
+    await expect(total).not.toHaveText('0.0');
+  });
+
+  test('download menu lists exactly the two exports (#410)', async ({ page }) => {
+    await expect(page.locator('button[data-export]').first()).toBeHidden();
+    await page.locator('#download-toggle').click();
+    await expect(page.locator('button[data-export]')).toHaveCount(2);
+    await expect(page.locator('button[data-export]').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('button[data-export]').first()).toBeHidden();
+  });
+
+  test('studies menu selects by checkbox, shows a count and resets (#410)', async ({ page }) => {
+    const toggle = page.locator('#study-filter-toggle');
+    await expect(toggle).toHaveText(/Studies: All/);
+    await toggle.click();
+    await page.locator('#study-filter input[type=checkbox][value="STUDY001"]').check();
+    await expect(toggle).toHaveText(/Studies: 1/);
+    await page.locator('#reset-filters').click();
+    await expect(toggle).toHaveText(/Studies: All/);
+  });
+
+  test('summary rows use a rule and a bold label instead of a grey band (#410)', async ({ page }) => {
+    const style = await page.locator('tr.site-summary').nth(1).evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      top: getComputedStyle(el.firstElementChild).borderTopWidth,
+    }));
+    expect(style.bg).not.toBe('rgb(187, 187, 187)');
+    expect(style.top).toBe('1px');
+  });
+});

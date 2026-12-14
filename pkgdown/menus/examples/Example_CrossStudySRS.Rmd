@@ -9,6 +9,12 @@ output:
     theme: cosmo
 ---
 
+<!-- The report's own header card carries the title, so hide the page's. -->
+<style>
+#header { display: none; }
+div.main-container { max-width: none; }
+</style>
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = FALSE,
@@ -18,7 +24,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r load-packages}
+```{r load-packages, include=FALSE}
 library(gsm.kri)
 library(gsm.core)
 library(dplyr)
@@ -29,7 +35,7 @@ source("util/Sim_Studies.R")
 source("util/Sim_ActionScores.R")
 ```
 
-```{r simulate-data}
+```{r simulate-data, include=FALSE}
 #### Step 1: Simulate Multi-Study Results and Group Data ####
 
 # Simulate multi-study data using Sim_Studies function
@@ -43,7 +49,7 @@ sim_data <- Sim_Studies(
 )
 ```
 
-```{r simulate-actions}
+```{r simulate-actions, include=FALSE}
 #### Step 2: Simulate ActionLogs and Adjusted Risk Scores ####
 
 # One synthetic action per flagged site KRI in each study, within the last
@@ -55,6 +61,37 @@ action_scores <- Sim_ActionScores(
   dfMetrics = gsm.core::reportingMetrics
 )
 cross_study_results <- dplyr::bind_rows(sim_data$dfResults, action_scores$dfScores)
+```
+
+```{css, file=system.file("report", "lib", "rm.css", package = "gsm.kri"), echo=FALSE}
+```
+
+```{r header-card, results='asis'}
+pill <- function(label, value) {
+  htmltools::tags$span(class = "rm-pill", htmltools::tags$b(label), value)
+}
+site_results <- cross_study_results[cross_study_results$GroupLevel == "Site", ]
+htmltools::tags$header(
+  class = "rm-header",
+  htmltools::tags$div(
+    class = "rm-ctx",
+    htmltools::HTML(sprintf(
+      '<a href="https://gilead-public.github.io/gsm.kri">gsm.kri</a> example &middot; rendered %s &middot; <a href="#example-code">Example code &darr;</a>',
+      format(Sys.time(), "%B %d, %Y %H:%M %Z")
+    ))
+  ),
+  htmltools::tags$div(
+    class = "rm-title",
+    htmltools::tags$h1(class = "toc-ignore", "Cross-Study KRI Report")
+  ),
+  htmltools::tags$div(
+    class = "rm-meta",
+    pill("Studies", dplyr::n_distinct(cross_study_results$StudyID)),
+    pill("Sites", dplyr::n_distinct(site_results$GroupID)),
+    pill("Snapshot", format(max(as.Date(cross_study_results$SnapshotDate), na.rm = TRUE))),
+    pill("Action window", "90 days")
+  )
+)
 ```
 
 ```{r create-widget, results='asis'}
@@ -69,3 +106,13 @@ cross_study_widget <- Widget_CrossStudyRiskScore(
 # Display the widget directly in the document
 cross_study_widget
 ```
+
+## Example code
+
+<details>
+<summary>Show the code</summary>
+
+```{r, ref.label=c("load-packages", "simulate-data", "simulate-actions", "create-widget"), eval=FALSE, echo=TRUE}
+```
+
+</details>

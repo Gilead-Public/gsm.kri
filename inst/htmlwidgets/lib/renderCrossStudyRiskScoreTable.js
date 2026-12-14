@@ -53,30 +53,40 @@ function renderCrossStudyRiskScoreTable(el, input) {
     const minSRS = Math.floor(Math.min(...srsValues));
     const maxSRS = Math.ceil(Math.max(...srsValues));
 
-    const tabIdPrefix = el.id || `cross-study-srs-${Date.now()}`;
-    const summaryTabId = `${tabIdPrefix}-summary-tab`;
-    const summaryPanelId = `${tabIdPrefix}-summary-panel`;
-    const weightingTabId = `${tabIdPrefix}-weighting-tab`;
-    const weightingPanelId = `${tabIdPrefix}-weighting-panel`;
     const hasWeightingSummary = typeof input.strWeightingSummary === 'string' &&
         input.strWeightingSummary.trim().length > 0;
 
-    // Create tabs, controls, and table
+    // htmlwidgets sets an inline fixed height; the table grows past it, and the
+    // sticky filter strip needs a parent as tall as the table.
+    el.classList.add('cross-study-widget');
+
     let html = `
         <style>
-            .srs-tab-list { border-bottom: 1px solid #bbb; display: flex; gap: .25rem; margin-bottom: 1rem; }
-            .srs-tab { background: #eee; border: 1px solid #bbb; border-bottom: 0; border-radius: 4px 4px 0 0; color: #333; cursor: pointer; font-weight: bold; padding: .65rem 1rem; }
-            .srs-tab[aria-selected="true"] { background: #3c587f; color: white; }
-            .srs-tab:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 4px #005fcc; }
-            .srs-tab-panel[hidden] { display: none; }
+            .cross-study-widget { height: auto !important; }
+            .cross-study-container .cross-study-strip { flex-wrap: wrap; font-size: 13px; }
+            .cross-study-strip label { margin: 0; font-weight: 600; color: #57606a; white-space: nowrap; }
+            .cross-study-strip input[type="text"], .cross-study-strip input[type="number"], .cross-study-strip select { border: 1px solid #cfd8e3; border-radius: 6px; background-color: #ffffff; padding: 3px 8px; font-size: 13px; }
+            .cross-study-strip input[type="range"] { width: 90px; vertical-align: middle; }
+            .cross-study-strip .cs-spacer { flex: 1; }
+            .cross-study-strip #filter-info { color: #57606a; }
+            .cross-study-container button.cs-btn { border: 1px solid #cfd8e3; border-radius: 6px; background-color: #ffffff; color: #3C587F; font-size: 13px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+            .cross-study-container button.cs-btn:hover { background-color: #e3edf9; }
+            .cross-study-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; font-size: 13px; }
+            .cross-study-controls label { margin: 0; font-weight: normal; }
+            .cs-menu-wrap { position: relative; display: inline-block; }
+            .cs-menu { position: absolute; z-index: 1030; top: 100%; left: 0; margin-top: 4px; min-width: 190px; max-height: 320px; overflow-y: auto; background-color: #ffffff; border: 1px solid #cfd8e3; border-radius: 8px; box-shadow: 0 4px 14px rgba(60, 88, 127, 0.18); padding: 4px; }
+            .cs-menu[hidden] { display: none; }
+            .cs-menu label, .cs-menu button { display: block; width: 100%; text-align: left; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; font-weight: normal; color: #24292f; white-space: nowrap; cursor: pointer; }
+            .cs-menu label:hover, .cs-menu button:hover { background-color: #e3edf9; }
+            .cs-weighting-panel { border: 1px solid #dfe5ec; border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; }
+            .cs-weighting-panel[hidden] { display: none; }
+            .cross-study-frame { overflow-x: auto; border: 1px solid #dfe5ec; border-radius: 8px; }
+            .cross-study-frame table { margin-bottom: 0; }
+            /* A rule and a bold label separate the sites, not a grey band. */
+            table.group-overview > tbody > tr.site-summary:first-child > td { border-top: 1px solid #8c959f; background-color: #ffffff; font-weight: 700; padding: 8px 12px; text-align: left; }
+            table.group-overview > tbody:first-of-type > tr.site-summary:first-child > td { border-top: 0; }
         </style>
-        <div class="srs-widget-tabs">
-            <div class="srs-tab-list" role="tablist" aria-label="Cross-study Site Risk Score report">
-                <button class="srs-tab" id="${summaryTabId}" type="button" role="tab" aria-selected="true" aria-controls="${summaryPanelId}">SRS Summary</button>
-                ${hasWeightingSummary ? `<button class="srs-tab" id="${weightingTabId}" type="button" role="tab" aria-selected="false" aria-controls="${weightingPanelId}" tabindex="-1">How SRS Weighting Works</button>` : ''}
-            </div>
-            <div class="srs-tab-panel" id="${summaryPanelId}" role="tabpanel" aria-labelledby="${summaryTabId}">
-                <div class="cross-study-container">`;
+        <div class="cross-study-container">`;
     // gsmViz's groupOverview table attaches mouseover/mouseout handlers to every
     // detail row that set/clear an inline background-color for its own hover
     // effect (see addRowHighlighting.js), which would otherwise wipe out our
@@ -86,51 +96,26 @@ function renderCrossStudyRiskScoreTable(el, input) {
     // since the table itself ends up outside the .cross-study-container div.
     html += '<style>.study-row-selected { background-color: #fff3cd !important; border-left: 4px solid #f5a623; }</style>';
     html += '<style>.group-overview--recent-action { background-color: var(--gsm-action-fill) !important; box-shadow: inset 0 0 0 3px var(--gsm-action-border) !important; }</style>';
-    html += '<h3>Cross-Study Site Risk Score Summary</h3>';
-    
-    // Add filter controls
-    html += '<div class="filter-controls" style="background:#f5f5f5; padding:15px; margin-bottom:15px; border-radius:5px; border:1px solid #ddd;">';
-    
-    // First row: Search box
-    html += '<div style="margin-bottom:15px;">';
-    html += '<label style="display:block; font-weight:bold; margin-bottom:5px;">🔍 Search Sites:</label>';
-    html += '<input type="text" id="site-search" placeholder="Search by Site ID or Investigator Name..." style="width:100%; padding:8px; border:1px solid #ccc; border-radius:3px; font-size:14px;" />';
-    html += '</div>';
-    
-    // Second row: Other filters
-    html += '<div style="display:flex; gap:20px; flex-wrap:wrap; align-items:center;">';
-    
-    // SRS Filter
-    html += '<div style="flex:1; min-width:200px;">';
-    html += '<label style="display:block; font-weight:bold; margin-bottom:5px;">Average SRS Range:</label>';
-    html += `<input type="range" id="srs-min-slider" min="${minSRS}" max="${maxSRS}" value="${minSRS}" style="width:45%;" />`;
-    html += '<span id="srs-min-value" style="margin:0 5px;">' + minSRS + '</span>';
-    html += '<span style="margin:0 5px;">to</span>';
-    html += `<input type="range" id="srs-max-slider" min="${minSRS}" max="${maxSRS}" value="${maxSRS}" style="width:45%;" />`;
-    html += '<span id="srs-max-value" style="margin:0 5px;">' + maxSRS + '</span>';
-    html += '</div>';
-    
-    // Study Count Filter
-    html += '<div style="flex:1; min-width:150px;">';
-    html += '<label style="display:block; font-weight:bold; margin-bottom:5px;">Min Study Count:</label>';
-    html += '<input type="number" id="study-count-filter" min="1" value="1" style="width:80px; padding:4px;" />';
-    html += '</div>';
-    
-    // Study Filter
-    html += '<div style="flex:1; min-width:200px;">';
-    html += '<label style="display:block; font-weight:bold; margin-bottom:5px;">Filter by Study:</label>';
-    html += '<div style="font-size:12px; color:#555; margin-bottom:5px;">Hold Cmd (Mac) or Ctrl (Windows) to select multiple studies</div>';
-    html += '<select id="study-filter" multiple style="width:100%; padding:4px; min-height:120px;">';
+
+    // Filter strip: stays in view while the table scrolls.
+    html += '<div class="rm-filter-strip cross-study-strip">';
+    html += '<input type="text" id="site-search" placeholder="Search site or investigator" aria-label="Search sites" size="22" />';
+    html += '<div class="cs-menu-wrap">';
+    html += '<button type="button" id="study-filter-toggle" class="cs-btn" aria-haspopup="true" aria-expanded="false" aria-controls="study-filter">Studies: All</button>';
+    html += '<div id="study-filter" class="cs-menu" hidden>';
     uniqueStudies.forEach(study => {
-        html += `<option value="${study}">${study}</option>`;
+        html += `<label><input type="checkbox" value="${study}" /> ${study}</label>`;
     });
-    html += '</select>';
-    html += '</div>';
-    
-    // Sort dropdown
-    html += '<div style="flex:1; min-width:200px;">';
-    html += '<label style="display:block; font-weight:bold; margin-bottom:5px;">Sort by:</label>';
-    html += '<select id="sort-by" style="width:100%; padding:4px;">';
+    html += '</div></div>';
+    html += '<label for="srs-min-slider">Avg SRS</label>';
+    html += `<input type="range" id="srs-min-slider" min="${minSRS}" max="${maxSRS}" value="${minSRS}" aria-label="Minimum average SRS" />`;
+    html += `<span id="srs-min-value">${minSRS}</span><span>to</span>`;
+    html += `<input type="range" id="srs-max-slider" min="${minSRS}" max="${maxSRS}" value="${maxSRS}" aria-label="Maximum average SRS" />`;
+    html += `<span id="srs-max-value">${maxSRS}</span>`;
+    html += '<label for="study-count-filter">Min studies</label>';
+    html += '<input type="number" id="study-count-filter" min="1" value="1" style="width:64px;" />';
+    html += '<label for="sort-by">Sort</label>';
+    html += '<select id="sort-by">';
     html += '<option value="srs-desc">Avg SRS (High to Low)</option>';
     html += '<option value="srs-asc">Avg SRS (Low to High)</option>';
     html += '<option value="max-srs-desc">Max SRS (High to Low)</option>';
@@ -144,40 +129,38 @@ function renderCrossStudyRiskScoreTable(el, input) {
     html += '<option value="investigator-asc">Investigator (A to Z)</option>';
     html += '<option value="investigator-desc">Investigator (Z to A)</option>';
     html += '</select>';
+    html += '<span class="cs-spacer"></span>';
+    html += '<span id="filter-info"></span>';
+    html += '<button type="button" id="reset-filters" class="cs-btn">Reset filters</button>';
     html += '</div>';
-    
-    // Reset button
-    html += '<div style="flex:0;">';
-    html += '<button id="reset-filters" style="padding:8px 16px; background:#2196f3; color:white; border:none; border-radius:3px; cursor:pointer; margin-top:20px;">Reset Filters</button>';
-    html += '</div>';
-    
-    html += '</div>';
-    
-    html += '</div>';
-    html += '<div id="filter-info" style="margin-top:10px; font-size:14px; color:#666;"></div>';
-    
-    // Add expand/collapse all buttons
-    html += '<div style="margin:10px 0; display:flex; gap:10px;">';
-    html += '<button id="expand-all" style="padding:6px 12px; background:#f5f5f5; color:#333; border:1px solid #ccc; border-radius:3px; cursor:pointer; font-size:13px;">+ Expand All</button>';
-    html += '<button id="collapse-all" style="padding:6px 12px; background:#f5f5f5; color:#333; border:1px solid #ccc; border-radius:3px; cursor:pointer; font-size:13px;">− Collapse All</button>';
-    html += '</div>';
-    // Downloads follow the current view: visible sites, their order and the
-    // displayed (study-filtered) badge values.
-    const downloadButtonStyle = 'padding:4px 10px; background:#f5f5f5; color:#333; border:1px solid #ccc; border-radius:3px; cursor:pointer; font-size:13px;';
-    html += '<div class="cross-study-downloads" style="margin:0 0 10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:13px;">';
+
+    // Controls row. Downloads follow the current view: visible sites, their
+    // order and the displayed (study-filtered) badge values.
+    html += '<div class="cross-study-controls">';
+    html += '<button type="button" id="expand-all" class="cs-btn">+ Expand all</button>';
+    html += '<button type="button" id="collapse-all" class="cs-btn">− Collapse all</button>';
+    html += '<div class="cs-menu-wrap">';
+    html += '<button type="button" id="download-toggle" class="cs-btn" aria-haspopup="true" aria-expanded="false" aria-controls="download-menu">Download ▾</button>';
+    html += '<div id="download-menu" class="cs-menu cross-study-downloads" hidden>';
     [['summary', 'Download site summary (XLSX)', 'One row per visible site: Site, Studies, Enrolled, Avg SRS, Max SRS'],
         ['detail', 'Download site/study detail (XLSX)', 'One row per visible site, study and KRI, as in the expanded rows']]
         .forEach(([table, label, title]) => {
-            html += `<button type="button" data-export="${table}" title="${title}" style="${downloadButtonStyle}">⬇ ${label}</button>`;
+            html += `<button type="button" data-export="${table}" title="${title}">${label}</button>`;
         });
-    html += '</div>';
-    if (showActionControls) {
-        html += '<div class="group-overview--action-controls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:8px 0;"></div>';
+    html += '</div></div>';
+    if (hasWeightingSummary) {
+        html += '<button type="button" id="weighting-toggle" class="cs-btn" aria-expanded="false" aria-controls="weighting-panel">How SRS weighting works</button>';
     }
-    
     html += '</div>';
-    
-    html += '<table class="cross-study-unified-table group-overview" style="width:100%;border-collapse:collapse;">';
+    if (hasWeightingSummary) {
+        html += `<div id="weighting-panel" class="cs-weighting-panel" hidden>${input.strWeightingSummary}</div>`;
+    }
+    if (showActionControls) {
+        html += '<div class="group-overview--action-controls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:0 0 8px;"></div>';
+    }
+
+    html += '<div class="cross-study-frame">';
+    html += '<table class="cross-study-unified-table group-overview" style="width:100%;">';
     html += '<thead id="unified-thead"></thead>';
     
     // Create a tbody for each site
@@ -185,18 +168,12 @@ function renderCrossStudyRiskScoreTable(el, input) {
         html += `<tbody id="site-tbody-${siteIndex}"></tbody>`;
     });
     
-    html += '</table>';
-    html += `
-            </div>
-            ${hasWeightingSummary ? `<div class="srs-tab-panel" id="${weightingPanelId}" role="tabpanel" aria-labelledby="${weightingTabId}" hidden>
-                ${input.strWeightingSummary}
-            </div>` : ''}
-        </div>`;
+    html += '</table></div></div>';
     
     // Set initial HTML
     el.innerHTML = html;
-    setupTabs(el);
     setupSRSWeightingExamples(el);
+    setupMenus(el);
     
     // Flag to track if we've set the unified header
     let headerSet = false;
@@ -217,7 +194,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
 
         const summaryRow = document.createElement('tr');
         summaryRow.className = 'site-summary';
-        summaryRow.style.cssText = 'background:#bbb; font-weight:bold; cursor:pointer;';
+        summaryRow.style.cssText = 'cursor:pointer;';
         summaryRow.dataset.siteIndex = siteIndex;
         summaryRow.dataset.avgRiskScore = siteRow.AvgRiskScore;
         summaryRow.dataset.maxRiskScore = siteRow.MaxRiskScore;
@@ -226,7 +203,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
         summaryRow.dataset.siteId = siteRow.GroupID || '';
         summaryRow.dataset.investigatorName = investigatorName;
         summaryRow.innerHTML = `
-            <td colspan="100" style="text-align:left; padding:5px;">
+            <td colspan="100">
                 <span class="toggle-indicator" style="display:inline-block; width:20px; font-weight:bold;">−</span>
                 ${siteRow.GroupID} (${investigatorName})
                 <span style="float:right;">
@@ -409,7 +386,8 @@ function renderCrossStudyRiskScoreTable(el, input) {
                 markRecentActions(tbody, actionByCell, highlightRecentActions));
         });
         highlightLabel.append(highlightCheckbox, document.createTextNode(' Highlight actions within 90 days'));
-        actionControls.append(highlightLabel, makeActionLegend());
+        el.querySelector('.cross-study-controls').append(highlightLabel);
+        actionControls.append(makeActionLegend());
     }
 
     // Set up filter event listeners
@@ -420,7 +398,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
         siteRiskScoreMetric, comparisonMetric, comparisonLabel, actionByCell,
         hasActions: actionDetail.length > 0
     };
-    el.querySelectorAll('.cross-study-downloads button[data-export]').forEach(button => {
+    el.querySelectorAll('button[data-export]').forEach(button => {
         button.addEventListener('click', () => {
             const summary = button.dataset.export === 'summary';
             const rows = summary ? crossStudySummaryRows(el) : crossStudyDetailRows(el, exportContext);
@@ -702,35 +680,36 @@ function makeActionLegend() {
     return legend;
 }
 
-function setupTabs(el) {
-    const tabs = Array.from(el.querySelectorAll('.srs-tab[role="tab"]'));
-
-    function activateTab(tab) {
-        tabs.forEach(candidate => {
-            const selected = candidate === tab;
-            candidate.setAttribute('aria-selected', selected ? 'true' : 'false');
-            candidate.tabIndex = selected ? 0 : -1;
-            el.querySelector(`#${candidate.getAttribute('aria-controls')}`).hidden = !selected;
-        });
-        tab.focus();
-    }
-
-    tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => activateTab(tab));
-        tab.addEventListener('keydown', event => {
-            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-                return;
-            }
-
-            event.preventDefault();
-            let nextIndex = index;
-            if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-            if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-            if (event.key === 'Home') nextIndex = 0;
-            if (event.key === 'End') nextIndex = tabs.length - 1;
-            activateTab(tabs[nextIndex]);
-        });
+// Toggle buttons open a menu next to them; a click outside or Escape closes it.
+function setupMenus(el) {
+    const pairs = [['#study-filter-toggle', '#study-filter'], ['#download-toggle', '#download-menu']]
+        .map(([toggle, menu]) => [el.querySelector(toggle), el.querySelector(menu)]);
+    const close = (except) => pairs.forEach(([toggle, menu]) => {
+        if (menu !== except) {
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        }
     });
+    pairs.forEach(([toggle, menu]) => toggle.addEventListener('click', () => {
+        close(menu);
+        menu.hidden = !menu.hidden;
+        toggle.setAttribute('aria-expanded', String(!menu.hidden));
+    }));
+    el.ownerDocument.addEventListener('click', event => {
+        if (!event.target.closest('.cs-menu-wrap')) close(null);
+    });
+    el.ownerDocument.addEventListener('keydown', event => {
+        if (event.key === 'Escape') close(null);
+    });
+
+    const weightingToggle = el.querySelector('#weighting-toggle');
+    if (weightingToggle) {
+        const panel = el.querySelector('#weighting-panel');
+        weightingToggle.addEventListener('click', () => {
+            panel.hidden = !panel.hidden;
+            weightingToggle.setAttribute('aria-expanded', String(!panel.hidden));
+        });
+    }
 }
 
 function setupFilters(el, dfSummary) {
@@ -740,6 +719,7 @@ function setupFilters(el, dfSummary) {
     const srsMaxValue = el.querySelector('#srs-max-value');
     const studyCountFilter = el.querySelector('#study-count-filter');
     const studyFilter = el.querySelector('#study-filter');
+    const studyToggle = el.querySelector('#study-filter-toggle');
     const searchBox = el.querySelector('#site-search');
     const sortBy = el.querySelector('#sort-by');
     const resetButton = el.querySelector('#reset-filters');
@@ -809,7 +789,7 @@ function setupFilters(el, dfSummary) {
         const minSRS = parseFloat(srsMinSlider.value);
         const maxSRS = parseFloat(srsMaxSlider.value);
         const minStudyCount = parseInt(studyCountFilter.value);
-        const selectedStudies = Array.from(studyFilter.selectedOptions || []).map(option => option.value).filter(Boolean);
+        const selectedStudies = getSelectedStudies();
         const searchTerm = searchBox.value.toLowerCase().trim();
         
         let visibleCount = 0;
@@ -1002,11 +982,12 @@ function setupFilters(el, dfSummary) {
     }
 
     function getSelectedStudies() {
-        return Array.from(studyFilter.selectedOptions || []).map(option => option.value).filter(Boolean);
+        return Array.from(studyFilter.querySelectorAll('input[type="checkbox"]:checked')).map(box => box.value);
     }
 
     function handleStudyFilterChange() {
         const selectedStudies = getSelectedStudies();
+        studyToggle.textContent = selectedStudies.length ? `Studies: ${selectedStudies.length}` : 'Studies: All';
         updateSiteMetrics(selectedStudies);
         applyStudyRowHighlighting(selectedStudies);
         applySorting();
@@ -1046,9 +1027,10 @@ function setupFilters(el, dfSummary) {
         srsMinValue.textContent = srsMinSlider.min;
         srsMaxValue.textContent = srsMaxSlider.max;
         studyCountFilter.value = 1;
-        Array.from(studyFilter.options || []).forEach(option => {
-            option.selected = false;
+        studyFilter.querySelectorAll('input[type="checkbox"]').forEach(box => {
+            box.checked = false;
         });
+        studyToggle.textContent = 'Studies: All';
         searchBox.value = '';
         sortBy.value = 'srs-desc';
         updateSiteMetrics([]);

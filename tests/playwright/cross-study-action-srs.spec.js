@@ -88,6 +88,7 @@ test('cross-study XLSX downloads export the visible summary and long detail (#28
   };
   const download = async (name) => {
     const pending = page.waitForEvent('download');
+    await page.locator('#download-toggle').click();
     await page.getByRole('button', { name }).click();
     const file = await pending;
     const bytes = require('fs').readFileSync(await file.path());

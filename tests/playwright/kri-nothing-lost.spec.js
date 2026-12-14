@@ -17,10 +17,14 @@ const openStudyDetails = (page) => page.getByRole('button', { name: 'Study detai
 const studyTableVisible = (page) => page.locator('#study_table_hide');
 
 // Selects one study in the Cross-Study study filter.
-const selectStudy = (page, id) => page.locator('#study-filter').selectOption([id]);
+const selectStudy = async (page, id) => {
+  await page.locator('#study-filter-toggle').click();
+  await page.locator(`#study-filter input[type=checkbox][value="${id}"]`).check();
+};
 
 // Triggers a Cross-Study download ('summary' or 'detail'); resolves to the file name.
 const download = async (page, kind) => {
+  await page.locator('#download-toggle').click();
   const [file] = await Promise.all([
     page.waitForEvent('download'),
     page.locator(`button[data-export="${kind}"]`).click(),
@@ -29,7 +33,7 @@ const download = async (page, kind) => {
 };
 
 // Opens the SRS weighting explanation of the Cross-Study widget.
-const openWeighting = (page) => page.getByRole('tab', { name: /How SRS Weighting Works/i }).click();
+const openWeighting = (page) => page.locator('#weighting-toggle').click();
 
 // Cells carrying the recent-action highlight.
 const actionMarks = (page) => page.locator('.group-overview--recent-action');
