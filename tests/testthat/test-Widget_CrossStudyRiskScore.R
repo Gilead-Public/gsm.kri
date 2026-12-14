@@ -284,3 +284,32 @@ test_that("Widget_CrossStudyRiskScore requires the highlight fields in action de
     "missing required columns: DaysSinceAction"
   )
 })
+
+test_that("Cross-study widget loads the cell marks script it draws action status with (#406)", {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = make_cross_study_detail()
+  )
+  scripts <- unlist(lapply(widget$dependencies, `[[`, "script"))
+  expect_true("kriCellMarks.js" %in% scripts)
+})
+
+test_that("Cross-study widget sends the action state and dates the marks read (#406)", {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  detail <- rbind(make_cross_study_detail(), make_cross_study_detail())
+  detail$MetricID <- c("Analysis_kri0001", "Analysis_kri0002")
+  detail$ActionState <- c("Closed Action", "No Action")
+  detail$DaysSinceAction <- c(20L, 120L)
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = detail
+  )
+  sent <- jsonlite::fromJSON(widget$x$dfComparisonRiskDetail)
+  expect_equal(sent$ActionState, c("Closed Action", "No Action"))
+  expect_equal(sent$DaysSinceAction, c(20L, 120L))
+  expect_equal(sent$ActionWindowDays, c(90L, 90L))
+  expect_equal(sent$LastActionedDate, c("2025-05-01", "2025-05-01"))
+})

@@ -43,7 +43,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
         actionByCell[`${row.StudyID} ${row.GroupID}|${row.MetricID}`] = row;
     });
     const showActionControls = actionDetail.some(row => !isMissingActionValue(row.ActionWindowDays));
-    let highlightRecentActions = true;
+    let actionControls = null;
 
     // Get unique study IDs for the study filter
     const uniqueStudies = [...new Set(resultsArray.map(d => d.StudyID))].sort();
@@ -73,6 +73,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
             .cross-study-container button.cs-btn:hover { background-color: #e3edf9; }
             .cross-study-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; font-size: 13px; }
             .cross-study-controls label { margin: 0; font-weight: normal; }
+            .cross-study-legend:not(:empty) { margin: 0 0 8px; }
             .cs-menu-wrap { position: relative; display: inline-block; }
             .cs-menu { position: absolute; z-index: 1030; top: 100%; left: 0; margin-top: 4px; min-width: 190px; max-height: 320px; overflow-y: auto; background-color: #ffffff; border: 1px solid #cfd8e3; border-radius: 8px; box-shadow: 0 4px 14px rgba(60, 88, 127, 0.18); padding: 4px; }
             .cs-menu[hidden] { display: none; }
@@ -95,7 +96,6 @@ function renderCrossStudyRiskScoreTable(el, input) {
     // match this file's other widget classes (.gsm-srs, .site-summary, etc.),
     // since the table itself ends up outside the .cross-study-container div.
     html += '<style>.study-row-selected { background-color: #fff3cd !important; border-left: 4px solid #f5a623; }</style>';
-    html += '<style>.group-overview--recent-action { background-color: var(--gsm-action-fill) !important; box-shadow: inset 0 0 0 3px var(--gsm-action-border) !important; }</style>';
 
     // Filter strip: stays in view while the table scrolls.
     html += '<div class="rm-filter-strip cross-study-strip">';
@@ -156,7 +156,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
         html += `<div id="weighting-panel" class="cs-weighting-panel" hidden>${input.strWeightingSummary}</div>`;
     }
     if (showActionControls) {
-        html += '<div class="group-overview--action-controls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:0 0 8px;"></div>';
+        html += '<div class="cross-study-legend"></div>';
     }
 
     html += '<div class="cross-study-frame">';
@@ -354,7 +354,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
                         rows.forEach(row => {
                             siteTbody.appendChild(row);
                         });
-                        markRecentActions(siteTbody, actionByCell, highlightRecentActions);
+                        markRecentActions(siteTbody, actionByCell, actionControls && actionControls.state);
                     }
                 }
                 
@@ -373,21 +373,21 @@ function renderCrossStudyRiskScoreTable(el, input) {
         }
     });
     
-    const actionControls = el.querySelector('.group-overview--action-controls');
-    if (actionControls) {
-        const highlightLabel = document.createElement('label');
-        highlightLabel.style.cssText = 'max-width:100%; min-width:0; margin:0;';
-        const highlightCheckbox = document.createElement('input');
-        highlightCheckbox.type = 'checkbox';
-        highlightCheckbox.checked = highlightRecentActions;
-        highlightCheckbox.addEventListener('change', () => {
-            highlightRecentActions = highlightCheckbox.checked;
-            el.querySelectorAll('tbody[id^="site-tbody-"]').forEach(tbody =>
-                markRecentActions(tbody, actionByCell, highlightRecentActions));
+    // The widget is not a group overview, so it places the module's controls
+    // and legend itself.
+    if (showActionControls) {
+        const redraw = () => el.querySelectorAll('tbody[id^="site-tbody-"]').forEach(tbody =>
+            markRecentActions(tbody, actionByCell, actionControls.state));
+        actionControls = gsmKriCellMarks.controls({
+            hasActions: true,
+            hasPoints: false,
+            label: comparisonLabel,
+            onChange: redraw
         });
-        highlightLabel.append(highlightCheckbox, document.createTextNode(' Highlight actions within 90 days'));
-        el.querySelector('.cross-study-controls').append(highlightLabel);
-        actionControls.append(makeActionLegend());
+        el.querySelector('.cross-study-controls').append(actionControls.element);
+        el.querySelector('.cross-study-legend').append(actionControls.legend);
+        // Rows drawn above ran before the controls existed.
+        redraw();
     }
 
     // Set up filter event listeners
@@ -598,9 +598,8 @@ function makeStoredZip(files) {
     return output;
 }
 
-// Recent-action highlighting, matching the site report (gsm.vizr
-// addComparisonRiskDetail.js): an action recorded 0 through 90 days before the
-// assessment date tints and borders that KRI cell by its action state.
+// Action marks, matching the site report: an action recorded 0 through 90 days
+// before the assessment date marks that KRI cell with its action state.
 const ACTION_WINDOW_DAYS = 90;
 
 function isMissingActionValue(value) {
@@ -619,35 +618,20 @@ function displayedActionState(row) {
         ['Not flagged', 'Not assessed'].includes(row.ActionState) ? 'Not recorded' : row.ActionState;
 }
 
-function actionFillColor(row) {
-    const state = displayedActionState(row);
-    return state === 'Closed Action' ? '#e8f5e9' : state === 'Open Action' ? '#ffebee' : '#f2f2f2';
-}
-
-function actionBorderColor(row) {
-    const state = displayedActionState(row);
-    return state === 'Closed Action' ? '#2da44e' : state === 'Open Action' ? '#cf222e' : '#666666';
-}
-
 function latestActionText(row) {
     return `Latest action: ${displayedActionState(row)}. ` +
         `Last addressed: ${isMissingActionValue(row.LastActionedDate) ? '-' : row.LastActionedDate}. ` +
         `Days ago: ${isMissingActionValue(row.DaysSinceAction) ? '-' : row.DaysSinceAction}.`;
 }
 
-function markRecentActions(container, actionByCell, highlight) {
+function markRecentActions(container, actionByCell, controlsState) {
     container.querySelectorAll('td.group-overview--metric').forEach(cell => {
         const datum = cell.__data__;
-        const row = datum && actionByCell[`${datum.GroupID}|${datum.MetricID}`];
-        const highlighted = Boolean(highlight && row && isRecentAction(row));
-        cell.classList.toggle('group-overview--recent-action', highlighted);
-        if (highlighted) {
-            cell.style.setProperty('--gsm-action-fill', actionFillColor(row));
-            cell.style.setProperty('--gsm-action-border', actionBorderColor(row));
-        } else {
-            cell.style.removeProperty('--gsm-action-fill');
-            cell.style.removeProperty('--gsm-action-border');
-        }
+        if (!datum) return;
+        const row = actionByCell[`${datum.GroupID}|${datum.MetricID}`];
+        gsmKriCellMarks.drawMark(cell, controlsState && controlsState.actions
+            ? gsmKriCellMarks.markState(row, datum.Flag, Boolean(row && isRecentAction(row)))
+            : null);
         if (row && !cell.dataset.actionTitled) {
             const action = latestActionText(row);
             cell.title = [datum.tooltipContent, action].filter(Boolean).join('\n');
@@ -655,29 +639,6 @@ function markRecentActions(container, actionByCell, highlight) {
             cell.dataset.actionTitled = 'true';
         }
     });
-}
-
-function makeActionLegend() {
-    const legend = document.createElement('div');
-    legend.className = 'group-overview--action-legend';
-    legend.setAttribute('role', 'list');
-    legend.setAttribute('aria-label', 'Highlighted KRI legend');
-    legend.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;';
-    [['Closed Action', 'Closed Action'], ['Open Action', 'Open Action'],
-        ['No Action', 'No Action']].forEach(([state, label]) => {
-        const item = document.createElement('span');
-        item.setAttribute('role', 'listitem');
-        item.style.cssText = 'display:inline-flex; align-items:center; gap:4px;';
-        const swatch = document.createElement('span');
-        swatch.className = 'group-overview--action-legend-swatch';
-        swatch.setAttribute('aria-hidden', 'true');
-        swatch.style.cssText = 'display:inline-block; width:16px; height:16px; box-sizing:border-box;' +
-            `background-color:${actionFillColor({ ActionState: state })};` +
-            `box-shadow:inset 0 0 0 3px ${actionBorderColor({ ActionState: state })};`;
-        item.append(swatch, document.createTextNode(label));
-        legend.appendChild(item);
-    });
-    return legend;
 }
 
 // Toggle buttons open a menu next to them; a click outside or Escape closes it.
@@ -695,12 +656,22 @@ function setupMenus(el) {
         menu.hidden = !menu.hidden;
         toggle.setAttribute('aria-expanded', String(!menu.hidden));
     }));
-    el.ownerDocument.addEventListener('click', event => {
-        if (!event.target.closest('.cs-menu-wrap')) close(null);
-    });
-    el.ownerDocument.addEventListener('keydown', event => {
-        if (event.key === 'Escape') close(null);
-    });
+    // renderValue runs again on re-render; drop the previous pair so they
+    // don't accumulate on the document.
+    if (el._csDocListeners) {
+        el.ownerDocument.removeEventListener('click', el._csDocListeners.click);
+        el.ownerDocument.removeEventListener('keydown', el._csDocListeners.keydown);
+    }
+    el._csDocListeners = {
+        click: event => {
+            if (!event.target.closest('.cs-menu-wrap')) close(null);
+        },
+        keydown: event => {
+            if (event.key === 'Escape') close(null);
+        }
+    };
+    el.ownerDocument.addEventListener('click', el._csDocListeners.click);
+    el.ownerDocument.addEventListener('keydown', el._csDocListeners.keydown);
 
     const weightingToggle = el.querySelector('#weighting-toggle');
     if (weightingToggle) {

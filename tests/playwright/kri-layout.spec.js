@@ -179,7 +179,7 @@ test.describe('Cross-Study report layout', () => {
   });
 
   test('widget grows with the table and example code follows it (#410)', async ({ page }) => {
-    const height = await page.locator('.Widget_CrossStudyRiskScore, .html-widget').first()
+    const height = await page.locator('.cross-study-widget')
       .evaluate((el) => parseFloat(getComputedStyle(el).height));
     expect(height).toBeGreaterThan(500);
     const tableBottom = await page.locator('.cross-study-frame').evaluate((el) => el.getBoundingClientRect().bottom);

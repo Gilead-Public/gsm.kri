@@ -38,9 +38,9 @@
 #'   [Analyze_ActionRiskScore()] with `StudyID`, `GroupID`, `MetricID`,
 #'   `ActionState`, `LastActionedDate`, `DaysSinceAction`, and
 #'   `ActionWindowDays`. Each study/site/KRI cell with an action recorded
-#'   0 through 90 days before its assessment date is highlighted with the same
-#'   colors and legend as the site report. Scores and flag colors are never
-#'   changed. Ignored when the comparison metric is absent. Default: `NULL`.
+#'   0 through 90 days before its assessment date gets the same status mark
+#'   and legend as the site report; flagged cells without one are marked as
+#'   not addressed. Scores and flag colors are never changed. Ignored when the comparison metric is absent. Default: `NULL`.
 #'
 #' @return An htmlwidget for cross-study risk score visualization.
 #'
@@ -140,10 +140,14 @@ Widget_CrossStudyRiskScore <- function(
     ),
     width = "100%",
     package = "gsm.kri",
-    # gsmViz lives in gsm.vizr; a YAML dependency can only resolve paths inside
-    # gsm.kri, so it is handed over here. createWidget() appends it after the
-    # widget binding, so bindings must not touch window.gsmViz until renderValue.
-    dependencies = list(gsm.vizr::html_dependency_gsm_viz())
+    # gsmViz and gsmKriCellMarks live in gsm.vizr; a YAML dependency can only
+    # resolve paths inside gsm.kri, so they are handed over here. createWidget()
+    # appends them after the widget binding, so bindings must not touch
+    # window.gsmViz or window.gsmKriCellMarks until renderValue.
+    dependencies = list(
+      gsm.vizr::html_dependency_gsm_viz(),
+      gsm.vizr::html_dependency_kri_cell_marks()
+    )
   )
 
   return(lWidget)

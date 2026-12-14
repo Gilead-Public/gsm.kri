@@ -38,9 +38,9 @@ test('pkgdown site report displays the weighted disposition draft (#280)', async
   expect(riskIndex).toBeGreaterThan(-1);
   expect(headers[riskIndex + 1]).toBe('Adjusted Risk Score (Draft)');
   await expect(overview.getByRole('spinbutton', { name: 'Action window (days)' })).toHaveCount(0);
-  await expect(overview.getByRole('checkbox')).toHaveCount(1);
-  await expect(overview.getByRole('checkbox', { name: 'Highlight actions within 90 days' })).toBeChecked();
-  expect(await overview.locator('td.group-overview--recent-action').count()).toBeGreaterThan(0);
+  await expect(overview.getByRole('checkbox')).toHaveCount(2);
+  await expect(overview.getByRole('checkbox', { name: 'Show actions within 90 days' })).toBeChecked();
+  expect(await overview.locator('svg.gsm-action-mark').count()).toBeGreaterThan(0);
 
   const rows = overview.locator('tbody tr');
   expect(await rows.count()).toBeGreaterThan(0);

@@ -35,8 +35,11 @@ const download = async (page, kind) => {
 // Opens the SRS weighting explanation of the Cross-Study widget.
 const openWeighting = (page) => page.locator('#weighting-toggle').click();
 
-// Cells carrying the recent-action highlight.
-const actionMarks = (page) => page.locator('.group-overview--recent-action');
+// Action status marks drawn in KRI cells.
+const actionMarks = (page) => page.locator('svg.gsm-action-mark');
+
+// The Site report's cell legend, by role so it survives a rename.
+const actionLegend = (page) => page.locator('.Widget_GroupOverview').getByRole('list');
 
 const actionCheckbox = (page) => page.getByRole('checkbox', { name: /actions within 90 days/i });
 
@@ -176,7 +179,7 @@ test.describe('Site report only', () => {
   });
 
   test('action checkbox and legend control the highlights (#410)', async ({ page }) => {
-    await expect(page.getByRole('list', { name: 'Highlighted KRI legend' })).toBeVisible();
+    await expect(actionLegend(page)).toBeVisible();
     await expect(actionCheckbox(page)).toBeChecked();
     expect(await actionMarks(page).count()).toBeGreaterThan(0);
     await actionCheckbox(page).uncheck();
@@ -302,7 +305,8 @@ test.describe('Cross-Study report keeps its features', () => {
     await expect(actionCheckbox(page)).toBeChecked();
     const marks = actionMarks(page);
     expect(await marks.count()).toBeGreaterThan(0);
-    expect(await marks.first().getAttribute('title')).toContain('Latest action:');
+    const recent = page.locator('td:has(svg.gsm-action-mark:not([data-action-state="unaddressed"]))');
+    expect(await recent.first().getAttribute('title')).toContain('Latest action:');
     await actionCheckbox(page).uncheck();
     await expect(marks).toHaveCount(0);
     await actionCheckbox(page).check();

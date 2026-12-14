@@ -41,9 +41,9 @@ score, e.g. stacked `Analysis_ActionRiskScoreDetail` outputs of
 [Analyze_ActionRiskScore()] with `StudyID`, `GroupID`, `MetricID`,
 `ActionState`, `LastActionedDate`, `DaysSinceAction`, and
 `ActionWindowDays`. Each study/site/KRI cell with an action recorded
-0 through 90 days before its assessment date is highlighted with the same
-colors and legend as the site report. Scores and flag colors are never
-changed. Ignored when the comparison metric is absent. Default: `NULL`.}
+0 through 90 days before its assessment date gets the same status mark
+and legend as the site report; flagged cells without one are marked as
+not addressed. Scores and flag colors are never changed. Ignored when the comparison metric is absent. Default: `NULL`.}
 }
 \value{
 An htmlwidget for cross-study risk score visualization.

@@ -86,3 +86,50 @@ htmlwidgets::saveWidget(
   selfcontained = TRUE
 )
 cat("Rendered: tests/playwright/fixture/CrossStudyActionHighlight.html\n")
+
+# Five flagged cells, one per mark state; the first two are the same site in
+# two studies. Other flagged cells have no detail row.
+flagged_cells <- sim_data$dfResults |>
+  dplyr::filter(grepl("^Analysis_kri", .data$MetricID), .data$Flag %in% c(-2, -1, 1, 2)) |>
+  dplyr::arrange(.data$GroupID, .data$StudyID, .data$MetricID)
+shared_site <- flagged_cells |>
+  dplyr::distinct(.data$GroupID, .data$StudyID) |>
+  dplyr::count(.data$GroupID) |>
+  dplyr::filter(.data$n >= 2) |>
+  dplyr::slice_head(n = 1) |>
+  dplyr::pull(.data$GroupID)
+shared_cells <- flagged_cells |>
+  dplyr::filter(.data$GroupID == shared_site) |>
+  dplyr::group_by(.data$StudyID) |>
+  dplyr::slice_head(n = 1) |>
+  dplyr::ungroup() |>
+  dplyr::slice_head(n = 2)
+other_cells <- flagged_cells |>
+  dplyr::anti_join(shared_cells, by = c("StudyID", "GroupID", "MetricID")) |>
+  dplyr::slice_head(n = 3)
+marks_detail <- dplyr::bind_rows(shared_cells, other_cells) |>
+  dplyr::transmute(
+    .data$StudyID, .data$GroupID, .data$MetricID,
+    ActionState = c("Closed Action", "Open Action", "No Action", "Awaiting Triage", "No Action"),
+    DaysSinceAction = c(20L, 10L, 30L, 5L, 120L),
+    LastActionedDate = .data$SnapshotDate - .data$DaysSinceAction,
+    ActionWindowDays = 90L,
+    Expected = c("closed", "open", "none", "open", "unaddressed")
+  )
+stopifnot(nrow(marks_detail) == 5, length(unique(marks_detail$StudyID[1:2])) == 2)
+write.csv(marks_detail[c("StudyID", "GroupID", "MetricID", "Expected")],
+  file.path(normalizePath("tests/playwright/fixture"), "CrossStudyMarks.csv"),
+  row.names = FALSE)
+
+marks_widget <- Widget_CrossStudyRiskScore(
+  dfResults = comparison_results,
+  dfMetrics = gsm.core::reportingMetrics,
+  dfGroups = sim_data$dfGroups,
+  dfComparisonRiskDetail = marks_detail[setdiff(names(marks_detail), "Expected")]
+)
+htmlwidgets::saveWidget(
+  marks_widget,
+  file.path(normalizePath("tests/playwright/fixture"), "CrossStudyMarks.html"),
+  selfcontained = TRUE
+)
+cat("Rendered: tests/playwright/fixture/CrossStudyMarks.html\n")
