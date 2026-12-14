@@ -125,10 +125,10 @@ cat(report_kri, sep = "\n")
 <details>
 <summary>Show the code</summary>
 
-This example uses the bundled synthetic ActionLog from `gsm.core` with the
-reporting results, groups, metrics and bounds it was generated from, returned
-by `gsm.core::action_log_testdata()` (all generated with `gsm.datasim`), so
-each action lines up with the flags shown. The adjusted
+This example uses the synthetic ActionLog, `gsm.core::reportingActionLog`, with
+the `gsm.core` reporting results, groups, metrics and bounds. All come from the
+same `gsm.datasim` test data release, so each action lines up with the flags
+shown. The adjusted
 score and per-KRI detail come from the same `Analyze_ActionRiskScore()` call
 used by the metric workflow. Original KRI flags and the Site Risk Score remain
 unchanged.
