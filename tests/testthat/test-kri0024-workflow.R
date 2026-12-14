@@ -48,6 +48,7 @@ kri0024_data <- function() {
     studyid = "STUDY-A",
     subjid = c(paste0(sites, "-P1"), paste0(sites, "-P2")),
     invid = rep(sites, 2),
+    drv_sae_exposure_period = c(rep(365L, 12), rep(NA_integer_, 12)),
     stringsAsFactors = FALSE
   )
   list(Mapped_AE = tibble::as_tibble(ae), Mapped_SUBJ = tibble::as_tibble(subj))
