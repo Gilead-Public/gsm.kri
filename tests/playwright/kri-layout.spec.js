@@ -34,6 +34,10 @@ for (const [level, file] of PAGES) {
       expect(box.y).toBeLessThan(350);
     });
 
+    test('a lone overview tab shows no tab bar (#410)', async ({ page }) => {
+      await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeHidden();
+    });
+
     test('old headings and stray output are gone (#410)', async ({ page }) => {
       const headings = await page.locator('h1, h2').allInnerTexts();
       for (const name of ['Report', 'Study Status', 'Study Overview', 'Set Up']) {
@@ -228,4 +232,11 @@ test.describe('Cross-Study report layout', () => {
     expect(style.bg).not.toBe('rgb(187, 187, 187)');
     expect(style.top).toBe('1px');
   });
+});
+
+test('the overview tab bar stays when delta data adds a second tab (#410)', async ({ page }) => {
+  await load(page, 'Report_KRI.html');
+  await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeVisible();
+  await page.getByRole('tab', { name: /Flags over Time/i }).click();
+  await expect(page.locator('.gsm-widget.flagOverTime')).toBeVisible();
 });

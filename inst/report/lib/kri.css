@@ -27,6 +27,7 @@ div.main-container { max-width: 1760px; }
 .kri-summary ul::before { content: " "; }
 .kri-summary li + li::before { content: "\00B7  "; color: #8c959f; }
 .gsm-overview-table .nav-tabs > li > a { padding: 6px 12px; }
+.gsm-overview-table .nav-tabs.kri-single-tab { display: none; }
 .gsm-overview-table .tab-pane { padding-top: 4px; }
 .gsm-overview-table .Widget_GroupOverview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .gsm-overview-table .Widget_GroupOverview > .group-overview--scroll { flex: 0 0 100%; min-width: 0; }

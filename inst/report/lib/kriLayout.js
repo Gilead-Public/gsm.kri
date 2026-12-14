@@ -100,6 +100,23 @@
     });
     observer.observe(toc, { childList: true, subtree: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenToc);
-  else whenToc();
+  // A tab bar with one tab only repeats the section name. rmarkdown builds the
+  // tab bars from a ready handler, so wait for them.
+  function hideLoneTab() {
+    var navs = document.querySelectorAll('.gsm-overview-table .nav-tabs');
+    navs.forEach(function (nav) {
+      nav.classList.toggle('kri-single-tab', nav.querySelectorAll(':scope > li').length === 1);
+    });
+    return navs.length > 0;
+  }
+  function ready() {
+    whenToc();
+    if (hideLoneTab()) return;
+    var observer = new MutationObserver(function () {
+      if (hideLoneTab()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
 })();
