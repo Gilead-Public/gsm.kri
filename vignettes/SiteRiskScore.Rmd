@@ -320,7 +320,7 @@ still have recent actions and are marked in the same way.
 This is a recency indicator, independent of whether the decision covers the
 current finding. It does not imply risk resolution or alter either reported
 score. All KRI cells remain visible and retain their original flag colors.
-The single **Highlight actions within 90 days** checkbox is on by default;
+The single **Show actions within 90 days** checkbox is on by default;
 turning it off removes the border and tint, restoring the original background. Its state survives sorting and redraws,
 and action dates, details, and reported scores stay unchanged. There are no
 window, hide, or score-exclusion controls.
