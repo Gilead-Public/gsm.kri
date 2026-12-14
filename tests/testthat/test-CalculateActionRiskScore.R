@@ -372,14 +372,11 @@ test_that("extraction cutoffs require one non-missing Date (#280)", {
 })
 
 test_that("bundled frozen core extractions score without historical leakage (#280)", {
-  # The bundled ActionLog matches the inputs it was generated from, not
-  # whichever test data release gsm.core currently serves.
-  inputs <- gsm.core::action_log_testdata()
-  weights <- MakeWeights(inputs$reportingMetrics)
-  snapshots <- sort(unique(inputs$reportingResults$SnapshotDate))
+  weights <- MakeWeights(gsm.core::reportingMetrics)
+  snapshots <- sort(unique(gsm.core::reportingResults$SnapshotDate))
   for (index in seq_along(snapshots)) {
     snapshot <- snapshots[index]
-    results <- inputs$reportingResults
+    results <- gsm.core::reportingResults
     results <- results[results$SnapshotDate == snapshot &
       results$GroupLevel == "Site" & grepl("^Analysis_kri", results$MetricID) &
       results$MetricID %in% weights$MetricID, ]
