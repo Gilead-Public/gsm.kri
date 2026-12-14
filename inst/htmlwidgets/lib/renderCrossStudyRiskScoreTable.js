@@ -70,7 +70,8 @@ function renderCrossStudyRiskScoreTable(el, input) {
     let html = `
         <style>
             .cross-study-widget { height: auto !important; }
-            .cross-study-container .cross-study-strip { flex-wrap: wrap; font-size: 13px; }
+            /* Self-contained: the widget is also used without the report stylesheet. */
+            .cross-study-container .cross-study-strip { position: sticky; top: 0; z-index: 1029; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background-color: #f1f7fe; border: 1px solid #cfe3fb; border-radius: 8px; padding: 6px 10px; margin: 12px 0 16px; box-shadow: 0 2px 6px rgba(60, 88, 127, 0.08); font-size: 13px; }
             .cross-study-strip label { margin: 0; font-weight: 600; color: #57606a; white-space: nowrap; }
             .cross-study-strip input[type="text"], .cross-study-strip input[type="number"], .cross-study-strip select { border: 1px solid #cfd8e3; border-radius: 6px; background-color: #ffffff; padding: 3px 8px; font-size: 13px; }
             .cross-study-strip input[type="range"] { width: 90px; vertical-align: middle; }
@@ -102,7 +103,10 @@ function renderCrossStudyRiskScoreTable(el, input) {
     // inline (non-important) override regardless of hover state. Unscoped to
     // match this file's other widget classes (.gsm-srs, .site-summary, etc.),
     // since the table itself ends up outside the .cross-study-container div.
-    html += '<style>.study-row-selected { background-color: #fff3cd !important; border-left: 4px solid #f5a623; }</style>';
+    // The table uses separate borders and a pinned label cell that paints
+    // white, so the accent is an inset shadow on that cell, not a row border.
+    html += '<style>.study-row-selected { background-color: #fff3cd !important; }' +
+        ' table.group-overview > tbody > tr.study-row-selected > td:first-child:not([colspan]) { background-color: #fff3cd; box-shadow: inset 4px 0 0 #f5a623, 1px 0 0 #dfe5ec; }</style>';
 
     // Filter strip: stays in view while the table scrolls.
     html += '<div class="rm-filter-strip cross-study-strip">';

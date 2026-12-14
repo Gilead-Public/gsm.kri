@@ -222,3 +222,33 @@ test('Reset Filters reverts badges to the all-studies baseline', async ({ page }
   expect(after.enrollment).toBe('228 Enrolled');
   expect(after.highlightedRows).toBe(0);
 });
+
+test('the filter strip is sticky and filled without the report stylesheet (#410)', async ({ page }) => {
+  // The fixture inlines no rm.css, as for any page that embeds the widget alone.
+  const strip = await page.locator('.cross-study-strip').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { position: style.position, top: style.top, background: style.backgroundColor, display: style.display };
+  });
+  expect(strip.position).toBe('sticky');
+  expect(strip.top).toBe('0px');
+  expect(strip.display).toBe('flex');
+  expect(strip.background).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('the selected study row keeps its tint and accent in the label cell (#410)', async ({ page }) => {
+  await page.evaluate((study) => {
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
+  }, FILTER_STUDY);
+  const cell = page.locator(
+    `tbody:has(tr.site-summary[data-site-id="${MULTI_STUDY_SITE}"]) tr.study-row-selected > td:first-child`
+  );
+  await expect(cell).toHaveCount(1);
+  const style = await cell.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { background: s.backgroundColor, shadow: s.boxShadow };
+  });
+  expect(style.background).toBe('rgb(255, 243, 205)');
+  expect(style.shadow).toContain('rgb(245, 166, 35)');
+});
