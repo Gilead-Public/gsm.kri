@@ -16,10 +16,10 @@ output:
 
 # Set Up
 
-This example uses the bundled synthetic ActionLog from `gsm.core` with the
-reporting results, groups, metrics and bounds it was generated from, returned
-by `gsm.core::action_log_testdata()` (all generated with `gsm.datasim`), so
-each action lines up with the flags shown. The adjusted
+This example uses the synthetic ActionLog, `gsm.core::reportingActionLog`, with
+the `gsm.core` reporting results, groups, metrics and bounds. All come from the
+same `gsm.datasim` test data release, so each action lines up with the flags
+shown. The adjusted
 score and per-KRI detail come from the same `Analyze_ActionRiskScore()` call
 used by the metric workflow. Original KRI flags and the Site Risk Score remain
 unchanged.
@@ -43,11 +43,7 @@ library(gsm.core)
 library(gsm.kri)
 library(here)
 
-# The ActionLog was generated from one test data release; use its matching
-# reporting inputs rather than the current gsm.core test data.
-action_inputs <- gsm.core::action_log_testdata()
-
-dfMetrics <- action_inputs$reportingMetrics %>%
+dfMetrics <- gsm.core::reportingMetrics %>%
   dplyr::filter(MetricID == "Analysis_kri0001") %>%
   dplyr::mutate(
     MetricID = "Analysis_kri9999",
@@ -55,21 +51,21 @@ dfMetrics <- action_inputs$reportingMetrics %>%
     Abbreviation = "RET",
     Active = FALSE
   ) %>%
-  dplyr::bind_rows(action_inputs$reportingMetrics, .)
-dfResults <- action_inputs$reportingResults %>%
+  dplyr::bind_rows(gsm.core::reportingMetrics, .)
+dfResults <- gsm.core::reportingResults %>%
   dplyr::filter(
     MetricID == "Analysis_kri0001",
     SnapshotDate < max(SnapshotDate)
   ) %>%
   dplyr::mutate(MetricID = "Analysis_kri9999") %>%
-  dplyr::bind_rows(action_inputs$reportingResults, .)
+  dplyr::bind_rows(gsm.core::reportingResults, .)
 
-latest_snapshot <- max(action_inputs$reportingResults$SnapshotDate)
-weights <- gsm.kri::MakeWeights(action_inputs$reportingMetrics)
-active_site_metrics <- action_inputs$reportingMetrics %>%
+latest_snapshot <- max(gsm.core::reportingResults$SnapshotDate)
+weights <- gsm.kri::MakeWeights(gsm.core::reportingMetrics)
+active_site_metrics <- gsm.core::reportingMetrics %>%
   dplyr::filter(.data$GroupLevel == "Site", .data$Active %in% TRUE) %>%
   dplyr::pull("MetricID")
-current_kri_results <- action_inputs$reportingResults %>%
+current_kri_results <- gsm.core::reportingResults %>%
   dplyr::filter(
     .data$SnapshotDate == latest_snapshot,
     .data$GroupLevel == "Site",
@@ -102,9 +98,9 @@ site_results <- dplyr::bind_rows(
 ## Site Report
 lCharts <- gsm.kri::MakeCharts(
   dfResults = site_results,
-  dfGroups = action_inputs$reportingGroups,
+  dfGroups = gsm.core::reportingGroups,
   dfMetrics = dfMetrics,
-  dfBounds = action_inputs$reportingBounds
+  dfBounds = gsm.core::reportingBounds
 )
 ```
 
@@ -119,7 +115,7 @@ child_env <- list2env(
     params = list(
       lCharts = lCharts,
         dfResults = site_results,
-      dfGroups = action_inputs$reportingGroups,
+      dfGroups = gsm.core::reportingGroups,
         dfMetrics = dfMetrics,
       strComparisonRiskMetric = "Analysis_srs0002",
       strComparisonRiskLabel = "Adjusted Risk Score (Draft)",
