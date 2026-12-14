@@ -33,8 +33,8 @@ Imports:
     htmlwidgets,
     jsonlite,
     lifecycle,
-    magrittr,
     purrr,
+    reactable,
     rlang,
     rmarkdown,
     stringr,
@@ -61,7 +61,7 @@ Remotes:
     gsm.qtl=Gilead-Public/gsm.qtl@for-gsm.kri-410,
     gsm.reporting=Gilead-Public/gsm.reporting@gsm-core-dev,
     gsm.vizr=Gilead-Public/gsm.vizr@feature-17-kri-cell-marks,
-    qcthat=Gilead-Public/qcthat@main
+    qcthat=Gilead-Public/qcthat@dev
 Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
 Config/testthat/parallel: false
