@@ -244,3 +244,29 @@ test_that("Report_KRI renders without an action-weighted score (#280)", {
     expect_false(grepl("Undisplayed-Detail-Marker", html, fixed = TRUE))
   }
 })
+
+test_that("Report_KRI forwards the header context and How to read text (#410)", {
+  captured <- NULL
+  testthat::local_mocked_bindings(
+    RenderRmd = function(...) {
+      captured <<- list(...)
+      invisible("report.html")
+    },
+    .package = "gsm.kri"
+  )
+  args <- list(
+    lCharts = list(),
+    dfResults = data.frame(),
+    dfMetrics = data.frame(),
+    dfGroups = data.frame(),
+    strOutputFile = "report.html"
+  )
+
+  do.call(Report_KRI, args)
+  expect_equal(captured$lParams$strContext, "")
+  expect_equal(captured$lParams$strHowToRead, "")
+
+  do.call(Report_KRI, c(args, strContext = "<a href='#code'>Code</a>", strHowToRead = "<p>Caveat</p>"))
+  expect_equal(captured$lParams$strContext, "<a href='#code'>Code</a>")
+  expect_equal(captured$lParams$strHowToRead, "<p>Caveat</p>")
+})

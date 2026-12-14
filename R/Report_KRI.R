@@ -29,6 +29,10 @@
 #'   comparison metric is absent from `dfResults`. Default: `NULL`.
 #' @param lData Optional workflow domain list. Used to obtain
 #'   `Analysis_ActionRiskScoreDetail` when `dfRiskScoreDetail` is NULL.
+#' @param strContext HTML for a line above the report title in the header
+#'   card, e.g. where the report is embedded. Default: `""` (no line).
+#' @param strHowToRead HTML for a "How to read" panel that opens from the
+#'   header card. Default: `""` (no panel).
 #' @details Character ISO snapshot dates and identifiers are normalized at the
 #'   report boundary. An absent comparison metric leaves the original report
 #'   layout unchanged. Empty optional detail is treated as NULL; a present score
@@ -97,7 +101,9 @@ Report_KRI <- function(
   strComparisonRiskLabel = "Adjusted Risk Score",
   strGroupSubset = NULL,
   dfRiskScoreDetail = NULL,
-  lData = NULL
+  lData = NULL,
+  strContext = "",
+  strHowToRead = ""
 ) {
   rlang::check_installed("knitr", reason = "to run `Report_KRI()`")
   if (!is.null(lData) && !is.list(lData)) {
@@ -191,7 +197,9 @@ Report_KRI <- function(
       strComparisonRiskMetric = strComparisonRiskMetric,
       strComparisonRiskLabel = strComparisonRiskLabel,
       strGroupSubset = strGroupSubset,
-      dfRiskScoreDetail = dfRiskScoreDetail
+      dfRiskScoreDetail = dfRiskScoreDetail,
+      strContext = strContext,
+      strHowToRead = strHowToRead
     )
   )
 }

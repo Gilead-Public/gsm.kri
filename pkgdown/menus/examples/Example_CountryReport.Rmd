@@ -13,15 +13,10 @@ output:
       smooth_scroll: true
     css: styles.css
 ---
+<!-- The report's own header card carries the title, so hide the page's. -->
+<style>#header { display: none; }</style>
 
-
-# Set Up
-
-This page provides a sample Country KRI Report generated using the standard KRIs included in the `gsm.kri` package. Expand the "Setup" section below to see the code used to generate the report. Or scroll down for the standard KRI report output.
-<details>
-<summary>Setup</summary>
-
-```{r}
+```{r example-code, include=FALSE}
 # Load libraries
 library(gsm.core)
 library(gsm.kri)
@@ -55,9 +50,6 @@ lCharts_country <- gsm.kri::MakeCharts(
 )
 ```
 
-</details>
-
-# Report
 ```{r, echo=FALSE, results='asis'}
 ## Render example report inline using knit_child
 child_env <- list2env(
@@ -67,7 +59,12 @@ child_env <- list2env(
       # All snapshots: the retired metric has no results in the latest one.
       dfResults = dfResults,
       dfGroups = gsm.core::reportingGroups_country,
-      dfMetrics = dfMetrics
+      dfMetrics = dfMetrics,
+      strContext = sprintf(
+        '<a href="https://gilead-public.github.io/gsm.kri">gsm.kri</a> example &middot; rendered %s &middot; <a href="#example-code">Example code &darr;</a>',
+        format(Sys.time(), "%B %d, %Y %H:%M %Z")
+      ),
+      strHowToRead = "<p>Hover a cell for its values. Use Highlight to mark one country in every chart of the report.</p>"
     )
   ),
   parent = environment()
@@ -79,3 +76,15 @@ report_kri <- knitr::knit_child(
 )
 cat(report_kri, sep = "\n")
 ```
+
+## Example code
+
+<details>
+<summary>Show the code</summary>
+
+This page provides a sample Country KRI Report generated using the standard KRIs included in the `gsm.kri` package. The code below prepares the inputs; this page embeds the report.
+
+```{r, ref.label="example-code", eval=FALSE}
+```
+
+</details>

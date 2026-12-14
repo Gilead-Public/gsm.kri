@@ -13,31 +13,10 @@ output:
       smooth_scroll: true
     css: styles.css
 ---
+<!-- The report's own header card carries the title, so hide the page's. -->
+<style>#header { display: none; }</style>
 
-# Set Up
-
-This example uses the bundled synthetic ActionLog from `gsm.core` with the
-reporting results, groups, metrics and bounds it was generated from, returned
-by `gsm.core::action_log_testdata()` (all generated with `gsm.datasim`), so
-each action lines up with the flags shown. The adjusted
-score and per-KRI detail come from the same `Analyze_ActionRiskScore()` call
-used by the metric workflow. Original KRI flags and the Site Risk Score remain
-unchanged.
-
-Open and Closed dispositions retain their weights. An unambiguous No Action
-snapshot within 90 days can exclude a contribution when snapshot scoring is
-explicitly enabled. These are labelled snapshot-date proxies, not verified
-human-action timestamps. Missing evidence retains the contribution.
-Earlier flagged findings that are now green retain their Closed review evidence.
-
-The reporting archive runs from February to April 2025, spanning 59 days.
-It does not demonstrate 90-day expiry; separate synthetic regression scenarios
-cover the inclusive day-90 and expired day-91 boundaries.
-
-<details>
-<summary>Setup</summary>
-
-```{r, warning=FALSE}
+```{r example-code, include=FALSE}
 # Load libraries
 library(gsm.core)
 library(gsm.kri)
@@ -108,10 +87,6 @@ lCharts <- gsm.kri::MakeCharts(
 )
 ```
 
-</details>
-
-# Report
-
 ```{r, echo=FALSE, results='asis'}
 ## Render example report inline using knit_child
 child_env <- list2env(
@@ -123,7 +98,20 @@ child_env <- list2env(
         dfMetrics = dfMetrics,
       strComparisonRiskMetric = "Analysis_srs0002",
       strComparisonRiskLabel = "Adjusted Risk Score (Draft)",
-      dfRiskScoreDetail = action_score_detail
+      dfRiskScoreDetail = action_score_detail,
+      strContext = sprintf(
+        '<a href="https://gilead-public.github.io/gsm.kri">gsm.kri</a> example &middot; rendered %s &middot; <a href="#example-code">Example code &darr;</a>',
+        format(Sys.time(), "%B %d, %Y %H:%M %Z")
+      ),
+      strHowToRead = paste0(
+        "<p>Open and Closed actions keep their weight in the Adjusted Risk Score. ",
+        "An unambiguous No Action snapshot within 90 days can exclude a contribution when snapshot ",
+        "scoring is explicitly enabled. Missing evidence keeps the contribution. Action dates are ",
+        "snapshot-date proxies, not verified human-action timestamps. Earlier flagged findings that are ",
+        "now green keep their Closed review evidence. The reporting archive spans 59 days, so it does ",
+        "not show 90-day expiry.</p>",
+        "<p>Hover a cell for its values and latest action. Click an Adjusted Risk Score to see the KRIs behind it.</p>"
+      )
     )
   ),
   parent = environment()
@@ -135,3 +123,25 @@ report_kri <- knitr::knit_child(
 )
 cat(report_kri, sep = "\n")
 ```
+
+## Example code
+
+<details>
+<summary>Show the code</summary>
+
+This example uses the bundled synthetic ActionLog from `gsm.core` with the
+reporting results, groups, metrics and bounds it was generated from, returned
+by `gsm.core::action_log_testdata()` (all generated with `gsm.datasim`), so
+each action lines up with the flags shown. The adjusted
+score and per-KRI detail come from the same `Analyze_ActionRiskScore()` call
+used by the metric workflow. Original KRI flags and the Site Risk Score remain
+unchanged.
+
+The reporting archive runs from February to April 2025, spanning 59 days.
+It does not demonstrate 90-day expiry; separate synthetic regression scenarios
+cover the inclusive day-90 and expired day-91 boundaries.
+
+```{r, ref.label="example-code", eval=FALSE}
+```
+
+</details>

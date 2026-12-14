@@ -13,7 +13,7 @@ const { fixtureUrl } = require('./fingerprint');
 // --- Controls that are replaced later: one helper each ---
 
 // Opens the full study table.
-const openStudyDetails = (page) => page.getByText('Show Details', { exact: true }).click();
+const openStudyDetails = (page) => page.getByRole('button', { name: 'Study details' }).click();
 const studyTableVisible = (page) => page.locator('#study_table_hide');
 
 // Selects one study in the Cross-Study study filter.

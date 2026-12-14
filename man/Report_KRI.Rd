@@ -16,7 +16,9 @@ Report_KRI(
   strComparisonRiskLabel = "Adjusted Risk Score",
   strGroupSubset = NULL,
   dfRiskScoreDetail = NULL,
-  lData = NULL
+  lData = NULL,
+  strContext = "",
+  strHowToRead = ""
 )
 }
 \arguments{
@@ -68,6 +70,12 @@ comparison metric is absent from `dfResults`. Default: `NULL`.}
 
 \item{lData}{Optional workflow domain list. Used to obtain
 `Analysis_ActionRiskScoreDetail` when `dfRiskScoreDetail` is NULL.}
+
+\item{strContext}{HTML for a line above the report title in the header
+card, e.g. where the report is embedded. Default: `""` (no line).}
+
+\item{strHowToRead}{HTML for a "How to read" panel that opens from the
+header card. Default: `""` (no panel).}
 }
 \value{
 File path of the saved report html is returned invisibly. Save to object to view absolute output path.

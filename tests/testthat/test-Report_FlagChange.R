@@ -20,18 +20,15 @@ dfResults <- data.frame(
 
 test_that("returns NULL if required columns are missing (#75)", {
   df <- dfResults[, !grepl("_(Previous|Change)$", names(dfResults))]
-  output <- capture.output(result <- Report_FlagChange(df))
+  expect_output(result <- expect_invisible(Report_FlagChange(df)), NA)
   expect_null(result)
-  expect_true(any(grepl("Missing delta columns", output)))
 })
 
 test_that("returns NULL when delta columns have no previous snapshot (#280)", {
   df <- dfResults
   df[grepl("_(Previous|Change)$", names(df))] <- NA
-  output <- capture.output(result <- Report_FlagChange(df))
+  expect_output(result <- expect_invisible(Report_FlagChange(df)), NA)
   expect_null(result)
-  expect_true(any(grepl("No previous snapshot values", output)))
-  expect_false(any(grepl("flag-change-list", output)))
 })
 
 test_that("GroupLabel and MetricLabel default to IDs when missing (#75)", {

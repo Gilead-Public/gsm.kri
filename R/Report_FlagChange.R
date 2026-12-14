@@ -10,7 +10,8 @@
 #'
 #' @details
 #'
-#' - Nothing is rendered when `Flag_Previous` is entirely missing, i.e. the
+#' - Nothing is rendered, and `NULL` is returned invisibly, when delta
+#'   columns are missing or `Flag_Previous` is entirely missing, i.e. the
 #'   results carry delta columns but no previous snapshot.
 #' - Only rows where the flag value has changed (including NA transitions) are included.
 #' - Rows where the flag went from NA to green (0) are excluded.
@@ -44,21 +45,15 @@ Report_FlagChange <- function(dfResults) {
     "Denominator",
     "Metric"
   )
-  missing_cols <- setdiff(required_cols, colnames(dfResults))
-  if (length(missing_cols) > 0) {
-    cat(paste(
-      "Missing delta columns in dfResults:",
-      paste(missing_cols, collapse = ", "),
-      ". Not rendering list of newly changed flags."
-    ))
-    return(NULL)
+  # Output lands in the report body, so a report without deltas shows nothing.
+  if (length(setdiff(required_cols, colnames(dfResults))) > 0) {
+    return(invisible(NULL))
   }
   # Results without history (e.g. a single snapshot) can still carry the delta
   # columns, all NA. Without a previous flag every current flag would read as a
   # new change, so treat these like missing delta columns.
   if (all(is.na(dfResults$Flag_Previous))) {
-    cat("No previous snapshot values in dfResults. Not rendering list of newly changed flags.")
-    return(NULL)
+    return(invisible(NULL))
   }
   # if GroupLabel/MetricLabel columns are missing use GroupID/MetricID
   if (!"GroupLabel" %in% colnames(dfResults)) {
