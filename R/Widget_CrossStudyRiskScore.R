@@ -35,12 +35,15 @@
 #'   Default: `"Adjusted Risk Score"`.
 #' @param dfComparisonRiskDetail Optional per-KRI detail behind the comparison
 #'   score, e.g. stacked `Analysis_ActionRiskScoreDetail` outputs of
-#'   [Analyze_ActionRiskScore()] with `StudyID`, `GroupID`, `MetricID`,
-#'   `ActionState`, `LastActionedDate`, `DaysSinceAction`, and
-#'   `ActionWindowDays`. Each study/site/KRI cell with an action recorded
+#'   [Analyze_ActionRiskScore()]. `StudyID`, `GroupID` and `MetricID` are
+#'   required. With `ActionState`, `LastActionedDate`, `DaysSinceAction` and
+#'   `ActionWindowDays`, each study/site/KRI cell with an action recorded
 #'   0 through 90 days before its assessment date gets the same status mark
 #'   and legend as the site report; flagged cells without one are marked as
-#'   not addressed. Scores and flag colors are never changed. Ignored when the comparison metric is absent. Default: `NULL`.
+#'   not addressed. With `Weight` and `EffectiveWeight`, flagged cells are
+#'   shaded by the points they add to the comparison score and the tooltip
+#'   states them. Scores and flag colors are never changed. Ignored when the
+#'   comparison metric is absent. Default: `NULL`.
 #'
 #' @return An htmlwidget for cross-study risk score visualization.
 #'
@@ -69,8 +72,9 @@ Widget_CrossStudyRiskScore <- function(
     dfComparisonRiskDetail <- NULL
   }
   if (is.data.frame(dfComparisonRiskDetail)) {
-    required <- c("StudyID", "GroupID", "MetricID", "ActionState",
-      "LastActionedDate", "DaysSinceAction", "ActionWindowDays")
+    required <- c("StudyID", "GroupID", "MetricID")
+    optional <- c("ActionState", "LastActionedDate", "DaysSinceAction",
+      "ActionWindowDays", "Weight", "EffectiveWeight")
     missing <- setdiff(required, names(dfComparisonRiskDetail))
     if (length(missing)) {
       stop(
@@ -79,13 +83,16 @@ Widget_CrossStudyRiskScore <- function(
         call. = FALSE
       )
     }
-    # Only the fields that drive highlighting are sent to the browser.
-    dfComparisonRiskDetail <- dfComparisonRiskDetail[, required, drop = FALSE]
-    for (column in c("StudyID", "GroupID", "MetricID", "ActionState")) {
+    # Only the fields the marks and points read are sent to the browser.
+    keep <- c(required, intersect(optional, names(dfComparisonRiskDetail)))
+    dfComparisonRiskDetail <- dfComparisonRiskDetail[, keep, drop = FALSE]
+    for (column in intersect(c("StudyID", "GroupID", "MetricID", "ActionState"), keep)) {
       dfComparisonRiskDetail[[column]] <- as.character(dfComparisonRiskDetail[[column]])
     }
-    dfComparisonRiskDetail$LastActionedDate <-
-      format(as.Date(dfComparisonRiskDetail$LastActionedDate), "%Y-%m-%d")
+    if ("LastActionedDate" %in% keep) {
+      dfComparisonRiskDetail$LastActionedDate <-
+        format(as.Date(dfComparisonRiskDetail$LastActionedDate), "%Y-%m-%d")
+    }
   }
   if (!strRiskScoreMetric %in% dfResults$MetricID) {
     stop(

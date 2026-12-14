@@ -43,6 +43,13 @@ function renderCrossStudyRiskScoreTable(el, input) {
         actionByCell[`${row.StudyID} ${row.GroupID}|${row.MetricID}`] = row;
     });
     const showActionControls = actionDetail.some(row => !isMissingActionValue(row.ActionWindowDays));
+    const hasPoints = actionDetail.some(row => !isMissingActionValue(row.EffectiveWeight));
+    // The points line states a share of the study's own adjusted total.
+    const totalByStudySite = {};
+    resultsArray.forEach(row => {
+        if (row.MetricID === comparisonMetric) totalByStudySite[`${row.StudyID} ${row.GroupID}`] = row.Denominator;
+    });
+    const cellContext = { actionByCell, totals: totalByStudySite, label: comparisonLabel, hasActions: showActionControls };
     let actionControls = null;
 
     // Get unique study IDs for the study filter
@@ -155,7 +162,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
     if (hasWeightingSummary) {
         html += `<div id="weighting-panel" class="cs-weighting-panel" hidden>${input.strWeightingSummary}</div>`;
     }
-    if (showActionControls) {
+    if (showActionControls || hasPoints) {
         html += '<div class="cross-study-legend"></div>';
     }
 
@@ -354,7 +361,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
                         rows.forEach(row => {
                             siteTbody.appendChild(row);
                         });
-                        markRecentActions(siteTbody, actionByCell, actionControls && actionControls.state);
+                        markRecentActions(siteTbody, cellContext, actionControls && actionControls.state);
                     }
                 }
                 
@@ -375,12 +382,12 @@ function renderCrossStudyRiskScoreTable(el, input) {
     
     // The widget is not a group overview, so it places the module's controls
     // and legend itself.
-    if (showActionControls) {
+    if (showActionControls || hasPoints) {
         const redraw = () => el.querySelectorAll('tbody[id^="site-tbody-"]').forEach(tbody =>
-            markRecentActions(tbody, actionByCell, actionControls.state));
+            markRecentActions(tbody, cellContext, actionControls.state));
         actionControls = gsmKriCellMarks.controls({
-            hasActions: true,
-            hasPoints: false,
+            hasActions: showActionControls,
+            hasPoints,
             label: comparisonLabel,
             onChange: redraw
         });
@@ -396,7 +403,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
     const exportContext = {
         results: resultsArray, metrics: input.dfMetrics || [], groups: input.dfGroups || [],
         siteRiskScoreMetric, comparisonMetric, comparisonLabel, actionByCell,
-        hasActions: actionDetail.length > 0
+        hasActions: actionDetail.length > 0, hasActionDates: showActionControls
     };
     el.querySelectorAll('button[data-export]').forEach(button => {
         button.addEventListener('click', () => {
@@ -486,7 +493,10 @@ function crossStudyDetailRows(el, ctx) {
                     metric.Abbreviation || metric.MetricID, metric.Metric || null, metric.MetricID,
                     exportNumber(result.Flag), exportNumber(result.Score), exportNumber(result.Numerator),
                     exportNumber(result.Denominator), exportNumber(result.Metric)];
-                if (ctx.hasActions) {
+                if (ctx.hasActions && !ctx.hasActionDates) {
+                    // Points-only detail: the columns stay for a stable layout.
+                    row.push(null, null, null, null);
+                } else if (ctx.hasActions) {
                     const action = ctx.actionByCell[`${study} ${site}|${metric.MetricID}`];
                     row.push(
                         action ? displayedActionState(action) : null,
@@ -624,20 +634,22 @@ function latestActionText(row) {
         `Days ago: ${isMissingActionValue(row.DaysSinceAction) ? '-' : row.DaysSinceAction}.`;
 }
 
-function markRecentActions(container, actionByCell, controlsState) {
+function markRecentActions(container, { actionByCell, totals, label, hasActions }, controlsState) {
     container.querySelectorAll('td.group-overview--metric').forEach(cell => {
         const datum = cell.__data__;
         if (!datum) return;
         const row = actionByCell[`${datum.GroupID}|${datum.MetricID}`];
-        gsmKriCellMarks.drawMark(cell, controlsState && controlsState.actions
+        gsmKriCellMarks.drawMark(cell, hasActions && controlsState && controlsState.actions
             ? gsmKriCellMarks.markState(row, datum.Flag, Boolean(row && isRecentAction(row)))
             : null);
-        if (row && !cell.dataset.actionTitled) {
-            const action = latestActionText(row);
-            cell.title = [datum.tooltipContent, action].filter(Boolean).join('\n');
-            cell.setAttribute('aria-description', action);
-            cell.dataset.actionTitled = 'true';
-        }
+        gsmKriCellMarks.drawPoints(cell, row && row.EffectiveWeight,
+            controlsState && controlsState.points ? controlsState.mode : null);
+        if (!row) return;
+        // Recomposed on every pass: the points line depends on the study's total.
+        const action = isMissingActionValue(row.ActionWindowDays) ? '' : latestActionText(row);
+        const points = gsmKriCellMarks.pointsText(row.Weight, row.EffectiveWeight, totals[datum.GroupID], label);
+        cell.title = [datum.tooltipContent, action, points].filter(Boolean).join('\n');
+        if (action) cell.setAttribute('aria-description', action);
     });
 }
 

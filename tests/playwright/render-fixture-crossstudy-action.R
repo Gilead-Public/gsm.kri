@@ -114,15 +114,22 @@ marks_detail <- dplyr::bind_rows(shared_cells, other_cells) |>
     DaysSinceAction = c(20L, 10L, 30L, 5L, 120L),
     LastActionedDate = .data$SnapshotDate - .data$DaysSinceAction,
     ActionWindowDays = 90L,
+    Weight = c(8, 2, 16, 32, 1),
+    EffectiveWeight = c(8, 2, 0, 32, 1),
     Expected = c("closed", "open", "none", "open", "unaddressed")
   )
 stopifnot(nrow(marks_detail) == 5, length(unique(marks_detail$StudyID[1:2])) == 2)
-write.csv(marks_detail[c("StudyID", "GroupID", "MetricID", "Expected")],
+# The two studies of the shared site report different adjusted-score totals.
+marks_results <- comparison_results |>
+  dplyr::mutate(Denominator = dplyr::if_else(
+    .data$MetricID == "Analysis_srs0002" & .data$StudyID == marks_detail$StudyID[1], 218, 100
+  ))
+write.csv(marks_detail[c("StudyID", "GroupID", "MetricID", "Expected", "Weight", "EffectiveWeight")],
   file.path(normalizePath("tests/playwright/fixture"), "CrossStudyMarks.csv"),
   row.names = FALSE)
 
 marks_widget <- Widget_CrossStudyRiskScore(
-  dfResults = comparison_results,
+  dfResults = marks_results,
   dfMetrics = gsm.core::reportingMetrics,
   dfGroups = sim_data$dfGroups,
   dfComparisonRiskDetail = marks_detail[setdiff(names(marks_detail), "Expected")]
@@ -133,3 +140,17 @@ htmlwidgets::saveWidget(
   selfcontained = TRUE
 )
 cat("Rendered: tests/playwright/fixture/CrossStudyMarks.html\n")
+
+# Points without action dates: the module shows the points controls only.
+points_widget <- Widget_CrossStudyRiskScore(
+  dfResults = marks_results,
+  dfMetrics = gsm.core::reportingMetrics,
+  dfGroups = sim_data$dfGroups,
+  dfComparisonRiskDetail = marks_detail[c("StudyID", "GroupID", "MetricID", "Weight", "EffectiveWeight")]
+)
+htmlwidgets::saveWidget(
+  points_widget,
+  file.path(normalizePath("tests/playwright/fixture"), "CrossStudyPointsOnly.html"),
+  selfcontained = TRUE
+)
+cat("Rendered: tests/playwright/fixture/CrossStudyPointsOnly.html\n")
