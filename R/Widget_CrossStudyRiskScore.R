@@ -150,7 +150,7 @@ Widget_CrossStudyRiskScore <- function(
     # gsmViz and gsmKriCellMarks live in gsm.vizr; a YAML dependency can only
     # resolve paths inside gsm.kri, so they are handed over here. createWidget()
     # appends them after the widget binding, so bindings must not touch
-    # window.gsmViz or window.gsmKriCellMarks until renderValue.
+    # the gsmViz or gsmKriCellMarks globals until renderValue.
     dependencies = list(
       gsm.vizr::html_dependency_gsm_viz(),
       gsm.vizr::html_dependency_kri_cell_marks()

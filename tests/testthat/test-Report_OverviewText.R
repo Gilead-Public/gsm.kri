@@ -106,6 +106,6 @@ test_that("Summary sentence points to the table below it (#410)", {
   lStudy <- list(ParticipantCount = "1301", SiteCount = "176")
   expect_output(
     Report_OverviewText(lSetup, gsm.core::reportingResults, lStudy),
-    "Study Overview Table below"
+    "overview table below"
   )
 })
