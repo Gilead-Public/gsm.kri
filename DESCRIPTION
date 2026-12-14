@@ -58,7 +58,7 @@ VignetteBuilder:
 Remotes:
     gsm.core=Gilead-Public/gsm.core@dev,
     gsm.mapping=Gilead-Public/gsm.mapping@gsm-core-dev,
-    gsm.qtl=Gilead-Public/gsm.qtl@issue-63-adjusted-risk-column,
+    gsm.qtl=Gilead-Public/gsm.qtl@for-gsm.kri-410,
     gsm.reporting=Gilead-Public/gsm.reporting@gsm-core-dev,
     gsm.vizr=Gilead-Public/gsm.vizr@feature-17-kri-cell-marks,
     qcthat=Gilead-Public/qcthat@main
