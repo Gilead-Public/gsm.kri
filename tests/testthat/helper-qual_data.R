@@ -68,6 +68,13 @@ lData <- list(
     rename(bsa = bsaentry)
 )
 
+# Bundles built before gsm.datasim#206 have no Raw_BURDEN; mappings are
+# selected from names(lSource), so only add it when the bundle provides it.
+if (!is.null(lSource$Raw_BURDEN)) {
+  lData$Raw_BURDEN <- lSource$Raw_BURDEN %>%
+    rename(invid = edc_site_id)
+}
+
 ## Data with missing values (15% NA's)
 
 ## ONLY USED IN T2_2
