@@ -458,3 +458,61 @@ test_that("CalculateRiskScore excludes inactive metrics from denominator (#226)"
   expect_equal(dfRiskScore_inactive$Denominator, dfRiskScore_active$Denominator)
   expect_equal(dfRiskScore_inactive$Numerator, dfRiskScore_active$Numerator)
 })
+
+coverage_results <- function() {
+  # Site002 has no result for the coverage-aware metric kriB.
+  data.frame(
+    GroupLevel = "Site",
+    GroupID = c("Site001", "Site002", "Site001"),
+    MetricID = c("Analysis_kriA", "Analysis_kriA", "Analysis_kriB"),
+    Flag = c(0, 2, 2),
+    stringsAsFactors = FALSE
+  )
+}
+
+coverage_weights <- function(bCoverageAware = TRUE) {
+  dfWeights <- data.frame(
+    MetricID = rep(c("Analysis_kriA", "Analysis_kriB"), each = 3),
+    Flag = rep(c(0, 1, 2), 2),
+    Weight = rep(c(0, 2, 4), 2),
+    WeightMax = 4,
+    stringsAsFactors = FALSE
+  )
+  if (bCoverageAware) {
+    dfWeights$CoverageAware <- dfWeights$MetricID == "Analysis_kriB"
+  }
+  dfWeights
+}
+
+test_that("coverage-aware metrics add their max weight only for groups with a result (#408)", {
+  res <- CalculateRiskScore(coverage_results(), coverage_weights())
+  res <- res[order(res$GroupID), ]
+
+  # Double programming: Site001 has both metrics (max 8); Site002 only kriA (max 4).
+  expect_equal(res$Numerator, c(4, 4))
+  expect_equal(res$Denominator, c(8, 4))
+  expect_equal(res$Metric, c(50, 100))
+  expect_equal(res$Score, res$Metric)
+})
+
+test_that("coverage-aware metrics ignore rows dropped for NA weights (#408)", {
+  dfResults <- rbind(
+    coverage_results(),
+    data.frame(GroupLevel = "Site", GroupID = "Site002", MetricID = "Analysis_kriB", Flag = NA)
+  )
+  res <- suppressWarnings(CalculateRiskScore(dfResults, coverage_weights()))
+  expect_equal(res$Denominator[res$GroupID == "Site002"], 4)
+})
+
+test_that("without CoverageAware the denominator stays global (#408)", {
+  res <- CalculateRiskScore(coverage_results(), coverage_weights(FALSE))
+  expect_equal(unique(res$Denominator), 8)
+  expect_equal(res$Metric[res$GroupID == "Site002"], 50)
+
+  aware_false <- coverage_weights()
+  aware_false$CoverageAware <- FALSE
+  expect_equal(
+    CalculateRiskScore(coverage_results(), aware_false),
+    res
+  )
+})
