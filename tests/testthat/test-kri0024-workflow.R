@@ -214,6 +214,39 @@ test_that("studies without the flag and sites without SAEs get no kri0024 result
   expect_equal(kri0024_summary(lData = lData), kri0024_summary())
 })
 
+test_that("kri0024 derives the status with Detect_LateReportingStatus() and meta cut-offs (#407)", {
+  TestAtLogLevel()
+  wf <- kri0024_workflow()
+  expect_true(
+    "gsm.kri::Detect_LateReportingStatus" %in%
+      vapply(wf$steps, function(step) step$name, character(1))
+  )
+  expect_equal(wf$meta$RedLateCount, 2)
+  expect_equal(wf$meta$RecoveryCount, 2)
+
+  transformed <- as.data.frame(kri0024_run(wf)$Analysis_Transformed)
+  transformed <- transformed[order(transformed$GroupID), ]
+  expect_equal(transformed$Status, kri0024_expected()$Flag)
+  expect_equal(transformed$LateCount, kri0024_expected()$Numerator)
+
+  # A study can move the cut-offs: Red needs more than 3 late SAEs...
+  wf$meta$RedLateCount <- 3
+  out <- kri0024_summary(wf)
+  expect_equal(
+    stats::setNames(out$Flag, out$GroupID),
+    c(
+      S01 = 0, S02 = 1, S03 = 1, S04 = 0, S05 = 1,
+      S06 = 0, S07 = 1, S08 = 1, S09 = 1, S11 = 0
+    )
+  )
+
+  # ...or 3 on-time SAEs to recover.
+  wf <- kri0024_workflow()
+  wf$meta$RecoveryCount <- 3
+  out <- kri0024_summary(wf)
+  expect_equal(out$Flag[out$GroupID %in% c("S04", "S06")], c(1, 2))
+})
+
 test_that("kri0024 weights Yellow 2 and Red 4 in the Site Risk Score (#407)", {
   skip_if_not_installed("gsm.reporting")
   TestAtLogLevel()
