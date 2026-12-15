@@ -29,3 +29,16 @@ table.group-overview td.group-overview--nAmberFlags::before { background-color: 
 /* A zero count reads as quiet text, not a pill (class set by the widget script). */
 table.group-overview td.gsm-count-zero { color: #8c959f; font-weight: 400; }
 table.group-overview td.gsm-count-zero::before { content: none; }
+/* Flags over Time uses the overview table's look. gt scopes its own rules to
+   a generated id, so these need !important to win. */
+.Widget_FlagOverTime .flag-over-time-content > div { display: inline-block; margin-top: 6px; border: 1px solid #dfe5ec; border-radius: 8px; overflow: hidden; }
+.Widget_FlagOverTime .gt_table { margin: 0 !important; border: 0 !important; border-collapse: separate !important; border-spacing: 0; font-family: inherit !important; font-size: 13.5px !important; line-height: 1.3 !important; font-variant-numeric: tabular-nums; color: #24292f !important; }
+/* The tab already names the table. */
+.Widget_FlagOverTime .gt_table tr.gt_heading { display: none; }
+.Widget_FlagOverTime .gt_table thead th { background-color: #ffffff !important; color: #57606a !important; font-weight: 500 !important; font-size: 11px !important; letter-spacing: 0.02em; padding: 9px 12px 8px !important; vertical-align: bottom !important; border: 0 !important; border-bottom: 1px solid #8c959f !important; }
+.Widget_FlagOverTime .gt_table thead th.gt_column_spanner_outer { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.Widget_FlagOverTime .gt_table .gt_column_spanner { border-bottom: 1px solid #dfe5ec !important; padding-bottom: 3px !important; }
+.Widget_FlagOverTime .gt_table td.gt_row { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #eef0f2 !important; font-size: 13.5px !important; }
+.Widget_FlagOverTime .gt_table tbody tr:hover > td.gt_row { background-color: #f6f9fd; }
+.Widget_FlagOverTime .gt_table th.gt_group_heading { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #dfe5ec !important; background-color: #f6f8fa !important; color: #24292f !important; font-size: 13.5px !important; font-weight: 500 !important; text-align: left; }
+.Widget_FlagOverTime > div:first-child:not(.flag-over-time-content) { font-size: 12px !important; color: #57606a !important; }
