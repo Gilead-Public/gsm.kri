@@ -43,36 +43,20 @@ steps:
     params:
       strThreshold: RiskScoreWeight
       bSort: false
-  # Numerator: pending visits only at sites with no IMV planned in the next
-  # six weeks, so a planned IMV scores 0 (always Green).
-  - output: Temp_SDR_NOIMV
-    name: workr::RunQuery
-    params:
-      df: Mapped_SDRWORKLOAD
-      strQuery: "SELECT * FROM df WHERE upcoming_imv_flag = 'No'"
-  # Denominator: sites with product coverage, i.e. a pending count and a
-  # Yes/No IMV flag. Counts arrive pre-aggregated per site, so a covered site's
-  # denominator is 1, as for Site Burden (kri0022). An uncovered site gets a
-  # 0 denominator and Transform_Rate() drops it, so it has no flag rather than
-  # counting as 0 pending visits, and (RiskScoreCoverageAware) kri0025 adds
-  # nothing to its Site Risk Score numerator or denominator.
-  - output: Temp_SDR_COVERED
-    name: workr::RunQuery
-    params:
-      df: Mapped_SDRWORKLOAD
-      strQuery: "SELECT * FROM df WHERE pending_sdr_visit_count IS NOT NULL AND upcoming_imv_flag IN ('Yes', 'No')"
+  # Counts arrive pre-aggregated per site, so Analysis_Input is one row per
+  # site (no participant-level SubjectID).
+  # Numerator: pending visits when no IMV is planned in the next six weeks,
+  # 0 when one is planned (always Green).
+  # Denominator: 1 for a site with product coverage (a pending count and a
+  # Yes/No IMV flag), 0 otherwise. Transform_Rate() drops a site with a 0
+  # denominator, so it has no flag rather than counting as 0 pending visits,
+  # and (RiskScoreCoverageAware) kri0025 adds nothing to its Site Risk Score
+  # numerator or denominator.
   - output: Analysis_Input
-    name: gsm.core::Input_Rate
+    name: workr::RunQuery
     params:
-      dfSubjects: Mapped_SDRWORKLOAD
-      dfNumerator: Temp_SDR_NOIMV
-      dfDenominator: Temp_SDR_COVERED
-      strSubjectCol: invid
-      strGroupCol: invid
-      strGroupLevel: GroupLevel
-      strNumeratorMethod: Sum
-      strDenominatorMethod: Count
-      strNumeratorCol: pending_sdr_visit_count
+      df: Mapped_SDRWORKLOAD
+      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CASE WHEN upcoming_imv_flag = 'No' AND pending_sdr_visit_count IS NOT NULL THEN CAST(pending_sdr_visit_count AS DOUBLE) ELSE 0.0 END AS Numerator, CASE WHEN pending_sdr_visit_count IS NOT NULL AND upcoming_imv_flag IN ('Yes', 'No') THEN 1.0 ELSE 0.0 END AS Denominator FROM df"
   - output: Analysis_Transformed
     name: gsm.core::Transform_Rate
     params:

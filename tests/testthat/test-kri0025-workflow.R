@@ -68,12 +68,13 @@ test_that("kri0025 flags match an independent derivation at each boundary (#408)
   expect_true(all(out$Flag[out$GroupID %in% sprintf("S%02d", 5:8)] == 0))
 })
 
-test_that("sites without product coverage get a 0 denominator and no flag, never 0 pending (#408)", {
+test_that("Analysis_Input is one row per site; uncovered sites get a 0 denominator and no flag (#408)", {
   TestAtLogLevel()
   res <- kri0025_run()
   input <- as.data.frame(res$Analysis_Input)
 
-  # Analysis_Input keeps one row per site.
+  # Analysis_Input is site-level: one row per site and no participant-level SubjectID.
+  expect_named(input, c("GroupID", "GroupLevel", "Numerator", "Denominator"))
   expect_setequal(input$GroupID, lData_kri0025$Mapped_SDRWORKLOAD$invid)
   expect_equal(nrow(input), nrow(lData_kri0025$Mapped_SDRWORKLOAD))
   expect_true(all(input$Denominator[input$GroupID %in% kri0025_uncovered] == 0))
