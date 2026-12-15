@@ -233,9 +233,9 @@ weights, but it changed the numerator relative to the original
 state-weighted score.
 
 The Site KRI Report example now explicitly previews
-`strActionPolicy = "disposition"` as **Adjusted Risk Score (Draft)**.
-Existing direct-call and workflow defaults are unchanged pending review
-of this proposal.
+`strActionPolicy = "disposition"` as **Adjusted Risk Score**. Existing
+direct-call and workflow defaults are unchanged pending review of this
+proposal.
 
 #### Proposed Formula
 
