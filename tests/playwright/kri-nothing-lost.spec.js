@@ -8,7 +8,7 @@ const { fixtureUrl } = require('./fingerprint');
 //
 // Fixtures: render-kri-redesign-fixtures.R (the three example pages) and
 // render-kri-fixture.R (Report_KRI.html, the only one built with delta data,
-// which Flag Over Time and the flag-change list need).
+// which Flag Over Time and the flag changes section need).
 
 // --- Controls that are replaced later: one helper each ---
 
@@ -216,12 +216,8 @@ test.describe('Report with delta data keeps its flag-change features', () => {
     await expect(page.locator('.gsm-widget.flagOverTime')).toHaveCount(1);
   });
 
-  test('flag-change list expands its details (#410)', async ({ page }) => {
-    expect(await page.locator('.flag-change-item').count()).toBeGreaterThan(0);
-    const details = page.locator('.flag-change-details');
-    await expect(details.first()).toBeHidden();
-    await page.locator('.change-expand-all').click();
-    await expect(details.first()).toBeVisible();
+  test('flag changes are listed (#410)', async ({ page }) => {
+    expect(await page.locator('.gsm-flag-changes .gfc-table tbody tr').count()).toBeGreaterThan(0);
   });
 });
 

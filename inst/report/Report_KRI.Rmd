@@ -158,7 +158,7 @@ Report_MetricCharts(overview_viz)
 
 # Add custom GroupLabel and MetricLabel values to dfResults
 dfResults_delta <- dfResults_current %>%         
-  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric), 
+  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric, dplyr::any_of("Abbreviation")), 
                    by = "MetricID") %>%
   dplyr::mutate(MetricLabel = dplyr::coalesce(MetricName, MetricID)) %>%
   add_Groups_metadata(
@@ -234,5 +234,5 @@ kri_layout <- system.file('report', 'lib', 'kriLayout.js', package = "gsm.kri")
 ```{js, file={kri_layout}, echo=FALSE}
 ```
 
-```{js, file=system.file('report', 'lib', 'toggleChanges.js', package = 'gsm.kri'), echo=FALSE}
+```{js, file=system.file('report', 'lib', 'flagChanges.js', package = 'gsm.kri'), echo=FALSE}
 ```
