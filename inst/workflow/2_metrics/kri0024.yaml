@@ -8,7 +8,7 @@ meta:
   Numerator: SAEs Entered in EDC More Than 1 Day After Awareness
   Denominator: SAEs Reported
   Model: Identity
-  Score: Site Status (0 Green, 1 Yellow, 2 Red)
+  Score: Site Status
   AnalysisType: identity
   # Score is the site status ordinal, so Flag() maps 0/1/2 straight to
   # Green/Yellow/Red with its [a, b) intervals.
