@@ -1,4 +1,4 @@
-// Flag changes section of the KRI report (#415): the was/now grid, the three
+// Flag changes tab of the KRI report (#415): the was/now grid, the three
 // counts and the table of changes. Expected numbers are worked out from the
 // section's own data, so the checks hold for any test data release.
 //
@@ -22,6 +22,7 @@ test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(fixtureUrl('Report_KRI.html'));
+  await page.locator('.gsm-overview-table').getByRole('tab', { name: /Flag changes/i }).click();
   await page.waitForSelector('.gsm-flag-changes .gfc-table');
   rows = await page.locator('.gsm-flag-changes script[type="application/json"]')
     .evaluate((el) => JSON.parse(el.textContent).rows);
@@ -31,6 +32,16 @@ test.afterEach(() => expect(errors).toEqual([]));
 
 const section = (page) => page.locator('.gsm-flag-changes');
 const bodyRows = (page) => section(page).locator('.gfc-table tbody tr');
+
+test('sits in a tab after the overview and Flags over Time, with no heading of its own (#415)', async ({ page }) => {
+  const tabs = page.locator('.gsm-overview-table .nav-tabs [role=tab]');
+  await expect(tabs).toHaveCount(3);
+  await expect(tabs.nth(1)).toHaveText(/Flags over Time/i);
+  await expect(tabs.nth(2)).toHaveText(/Flag changes/i);
+  await expect(page.locator('.gsm-overview-table .tab-pane.active .gsm-flag-changes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Flag changes' })).toHaveCount(0);
+  await expect(page.locator('#TOC li', { hasText: 'Flag changes' })).toHaveCount(0);
+});
 
 test('the summary and the table list every changed flag (#415)', async ({ page }) => {
   await expect(section(page).locator('.gfc-summary')).toContainText(`${rows.length} site and KRI pair`);

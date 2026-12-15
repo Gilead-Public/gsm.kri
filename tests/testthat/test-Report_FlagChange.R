@@ -105,7 +105,7 @@ test_that("output is a raw HTML block the page script can read (#415)", {
   output <- paste(capture.output(Report_FlagChange(df)), collapse = "\n")
   expect_match(output, "```{=html}", fixed = TRUE)
   expect_match(output, "\n```\n?$")
-  expect_match(output, "<h3>Flag changes</h3>", fixed = TRUE)
+  expect_no_match(output, "<h[1-6]")
   expect_match(output, 'class="gsm-flag-changes"', fixed = TRUE)
   expect_identical(lengths(regmatches(output, gregexpr("</script>", output, fixed = TRUE))), 1L)
 })

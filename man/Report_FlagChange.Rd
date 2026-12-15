@@ -15,7 +15,7 @@ Report_FlagChange(dfResults)
 }
 \description{
 Print the flags that changed since the previous snapshot as a filterable
-section of the KRI report.
+block of the KRI report. The block has no heading; the caller supplies one.
 }
 \details{
 The section shows a grid of previous flag by current flag with the number of

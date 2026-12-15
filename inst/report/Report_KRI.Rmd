@@ -149,16 +149,9 @@ if (any(grepl("_Change", names(params$dfResults))) &&
   )
 }
 
-Report_MetricCharts(overview_viz)
-```
-
-:::
-
-```{r flag-change-html, echo=FALSE, results='asis'}
-
-# Add custom GroupLabel and MetricLabel values to dfResults
-dfResults_delta <- dfResults_current %>%         
-  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric, dplyr::any_of("Abbreviation")), 
+# Flag changes get a tab when the results carry a previous snapshot.
+dfResults_delta <- dfResults_current %>%
+  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric, dplyr::any_of("Abbreviation")),
                    by = "MetricID") %>%
   dplyr::mutate(MetricLabel = dplyr::coalesce(MetricName, MetricID)) %>%
   add_Groups_metadata(
@@ -167,10 +160,22 @@ dfResults_delta <- dfResults_current %>%
     setup$GroupLabelKey
   ) %>%
   dplyr::mutate(GroupLabel = paste0(GroupID," (",.data[[setup$GroupLabelKey]],")"))
+strFlagChanges <- utils::capture.output(Report_FlagChange(dfResults = dfResults_delta))
+if (length(strFlagChanges) > 0) {
+  overview_viz$flagChanges <- structure(
+    # htmltools already passes this through as raw HTML, so the fence would show as text.
+    htmltools::HTML(grep("^```", strFlagChanges, invert = TRUE, value = TRUE)),
+    output_label = paste0(
+      fontawesome::fa("right-left", fill = "#337ab7"),
+      "  Flag changes"
+    )
+  )
+}
 
-# Render a list of newly changed flags if deltas are included in dfResults
-Report_FlagChange(dfResults = dfResults_delta)
+Report_MetricCharts(overview_viz)
 ```
+
+:::
 
 ## Results
 

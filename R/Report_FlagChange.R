@@ -1,7 +1,7 @@
 #' Report Flag Changes
 #'
 #' Print the flags that changed since the previous snapshot as a filterable
-#' section of the KRI report.
+#' block of the KRI report. The block has no heading; the caller supplies one.
 #'
 #' The section shows a grid of previous flag by current flag with the number of
 #' changes in each cell, counts of worsened, improved and first flags, and a
@@ -78,7 +78,6 @@ Report_FlagChange <- function(dfResults) {
   # Raw HTML block: pandoc's markdown reader stalls parsing large inline HTML
   cat("\n```{=html}\n")
   on.exit(cat("\n```\n"), add = TRUE)
-  cat("<h3>Flag changes</h3>")
   if (nrow(changed) == 0) {
     cat("<p>No flags changed since the previous snapshot.</p>")
     return(invisible(NULL))
