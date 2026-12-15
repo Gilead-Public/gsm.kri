@@ -62,7 +62,7 @@ Remotes:
     gsm.reporting=Gilead-Public/gsm.reporting@gsm-core-dev,
     gsm.vizr=Gilead-Public/gsm.vizr@dev,
     qcthat=Gilead-Public/qcthat@dev
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Config/testthat/parallel: false
 Encoding: UTF-8

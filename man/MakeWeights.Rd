@@ -22,7 +22,7 @@ is present, rows where `Active == FALSE` are excluded before processing. If a
     \item{WeightMax}{Maximum weight for the metric (numeric)}
     \item{CoverageAware}{Only when `dfMetrics` has `RiskScoreCoverageAware`: `TRUE` for
       metrics that count toward a group's risk score denominator only when the group has a
-      result for them (logical; `NA` is `FALSE`). See \code{\link[=CalculateRiskScore]{CalculateRiskScore()}}.}
+      result for them (logical; `NA` is `FALSE`). See [CalculateRiskScore()].}
   }
 }
 \description{
