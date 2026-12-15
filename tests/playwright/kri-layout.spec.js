@@ -267,3 +267,75 @@ test('Site: a zero flag count is plain grey text and a non-zero one keeps its pi
   styles.zero.forEach((s) => expect(s).toEqual({ color: 'rgb(140, 149, 159)', weight: '400', pill: false }));
   styles.positive.forEach((s) => expect(s.pill).toBe(true));
 });
+
+// Flags over Time: one heading row per site or country, its risk signals folded underneath.
+for (const [level, file] of PAGES) {
+  test.describe(`${level} Flags over Time groups`, () => {
+    const widget = (page) => page.locator('.Widget_FlagOverTime');
+    const headings = (page) => widget(page).locator('tr.gt_group_heading_row');
+    const signals = (page) => widget(page).locator('tbody tr:not(.gt_group_heading_row)');
+    const shown = (page) => signals(page).filter({ visible: true });
+
+    test.beforeEach(async ({ page }) => {
+      await load(page, file);
+      await page.getByRole('tab', { name: /Flags over Time/i }).click();
+    });
+
+    test('groups start collapsed and open one at a time (#410)', async ({ page }) => {
+      expect(await headings(page).count()).toBeGreaterThan(0);
+      await expect(shown(page)).toHaveCount(0);
+
+      const first = headings(page).first().getByRole('button');
+      await expect(first).toHaveAttribute('aria-expanded', 'false');
+      await first.click();
+      await expect(first).toHaveAttribute('aria-expanded', 'true');
+      const open = await shown(page).count();
+      expect(open).toBeGreaterThan(0);
+      expect(open).toBeLessThan(await signals(page).count());
+
+      await first.click();
+      await expect(shown(page)).toHaveCount(0);
+    });
+
+    test('Expand all and Collapse all act on every group (#410)', async ({ page }) => {
+      await widget(page).getByRole('button', { name: 'Expand all' }).click();
+      await expect(shown(page)).toHaveCount(await signals(page).count());
+      await widget(page).getByRole('button', { name: 'Collapse all' }).click();
+      await expect(shown(page)).toHaveCount(0);
+    });
+
+    test('a heading counts its latest flags and marks a new flag (#410)', async ({ page }) => {
+      const groups = await widget(page).evaluate((el) => {
+        const out = [];
+        for (const row of el.querySelectorAll('tbody tr')) {
+          if (row.matches('.gt_group_heading_row')) {
+            const count = (colour) => Number(row.querySelector(`.fot-count--${colour}`)?.textContent ?? 0);
+            out.push({
+              pills: { red: count('red'), amber: count('amber'), changed: !!row.querySelector('.fot-new') },
+              rows: { red: 0, amber: 0, changed: false },
+            });
+            continue;
+          }
+          const group = out[out.length - 1].rows;
+          const latest = row.querySelector('td:last-of-type > svg')?.style.fill;
+          if (latest === 'rgb(255, 88, 89)') group.red++;
+          if (latest === 'rgb(254, 170, 2)') group.amber++;
+          if (row.querySelector('td[headers$="FlagChange"]:not(:empty)')) group.changed = true;
+        }
+        return out;
+      });
+      expect(groups.some((group) => group.pills.red + group.pills.amber > 0)).toBe(true);
+      for (const group of groups) expect(group.pills).toEqual(group.rows);
+    });
+
+    test('the subset filter still applies inside opened groups (#410)', async ({ page }) => {
+      await widget(page).locator('select').selectOption('red');
+      await widget(page).getByRole('button', { name: 'Expand all' }).click();
+      const red = 'td:last-of-type > svg[style*="fill:#FF5859"]';
+      expect(await shown(page).count()).toBe(await signals(page).filter({ has: page.locator(red) }).count());
+      await widget(page).getByRole('button', { name: 'Collapse all' }).click();
+      await widget(page).locator('select').selectOption('all');
+      await expect(shown(page)).toHaveCount(0);
+    });
+  });
+}

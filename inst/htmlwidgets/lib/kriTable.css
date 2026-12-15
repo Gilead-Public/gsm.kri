@@ -41,6 +41,18 @@ table.group-overview td.gsm-count-zero::before { content: none; }
 .Widget_FlagOverTime .gt_table td.gt_row { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #eef0f2 !important; font-size: 13.5px !important; }
 .Widget_FlagOverTime .gt_table tbody tr:hover > td.gt_row { background-color: #f6f9fd; }
 .Widget_FlagOverTime .gt_table th.gt_group_heading { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #dfe5ec !important; background-color: #f6f8fa !important; color: #24292f !important; font-size: 13.5px !important; font-weight: 500 !important; text-align: left; }
+/* Collapsible groups. !important on the fold beats the subset filter's inline display. */
+.Widget_FlagOverTime .gt_table tr.fot-folded { display: none !important; }
+.Widget_FlagOverTime .gt_table tr.gt_group_heading_row { cursor: pointer; }
+.Widget_FlagOverTime .fot-toggle { padding: 0; margin-right: 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.Widget_FlagOverTime .fot-toggle::before { content: ""; display: inline-block; margin: 0 9px 2px 2px; border: solid #57606a; border-width: 0 1.5px 1.5px 0; padding: 2.5px; transform: rotate(-45deg); transition: transform 0.1s; }
+.Widget_FlagOverTime .fot-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+.Widget_FlagOverTime .fot-pill { display: inline-block; min-width: 30px; height: 20px; margin-left: 4px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.Widget_FlagOverTime .fot-count--red { background-color: #ffdfe0; color: #a11219; }
+.Widget_FlagOverTime .fot-count--amber { background-color: #ffecc2; color: #7a4d00; }
+.Widget_FlagOverTime .fot-new { background-color: #ddebf9; color: #1f5a96; font-weight: 500; }
+.Widget_FlagOverTime .fot-all { margin-left: 8px; padding: 2px 10px; border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff; color: #24292f; font: inherit; cursor: pointer; }
+.Widget_FlagOverTime .fot-all:hover { background: #f6f8fa; }
 .Widget_FlagOverTime > div:first-child:not(.flag-over-time-content) { font-size: 12px !important; color: #57606a !important; }
 /* Flag changes section: a was/now grid, three counts and a table of changes. */
 .gsm-flag-changes .gfc-summary { margin: 0 0 12px; color: #24292f; }
