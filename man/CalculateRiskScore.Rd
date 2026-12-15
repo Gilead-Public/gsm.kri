@@ -23,7 +23,7 @@ scores. Default is "Analysis_srs0001".}
 \value{
 `data.frame` with risk score data containing columns: `GroupLevel`, 
   `GroupID`, `MetricID`, `Numerator` (sum of weights), `Denominator` (sum of 
-  max weights across all metrics, see Details), `Metric` (risk score percentage), `Score` 
+  max weights across all metrics, see Details), `Metric` (risk score percentage), `Score`
   (same as Metric), and `Flag` (set to NA).
 }
 \description{
@@ -41,7 +41,7 @@ The function calculates risk scores by:
 }
 
 Metrics marked `CoverageAware = TRUE` in `dfWeights` (from a metric's
-`RiskScoreCoverageAware: true` metadata, via \code{\link[=MakeWeights]{MakeWeights()}}) are left out of the
+`RiskScoreCoverageAware: true` metadata, via [MakeWeights()]) are left out of the
 global denominator. Each adds its `WeightMax` only to the denominator of groups that
 have a result with a weight for it, so a group without data for the metric (for example,
 a site the data product does not cover) is scored only on the metrics it has.
