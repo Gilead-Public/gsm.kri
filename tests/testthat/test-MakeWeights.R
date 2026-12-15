@@ -275,7 +275,9 @@ test_that("MakeWeights works with gsm.core::reportingMetrics (#135)", {
 
   # Check basic structure
   expect_s3_class(dfWeights, "data.frame")
-  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax"))
+  # CoverageAware is added when the metrics carry RiskScoreCoverageAware (#408).
+  expect_contains(names(dfWeights), c("MetricID", "Flag", "Weight", "WeightMax"))
+  expect_in(names(dfWeights), c("MetricID", "Flag", "Weight", "WeightMax", "CoverageAware"))
 
   # Check that we have data
   expect_gt(nrow(dfWeights), 0)
