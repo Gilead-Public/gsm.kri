@@ -1,7 +1,8 @@
 # Report Flag Changes
 
 Print the flags that changed since the previous snapshot as a filterable
-section of the KRI report.
+block of the KRI report. The block has no heading; the caller supplies
+one.
 
 ## Usage
 
