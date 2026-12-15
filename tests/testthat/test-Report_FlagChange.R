@@ -87,6 +87,17 @@ test_that("each changed flag is passed to the page with both snapshots (#415)", 
   expect_setequal(names(p$icons), c("-2", "-1", "0", "1", "2", "NA"))
 })
 
+test_that("scores and rates reach the page unrounded (#415)", {
+  # The page works out the change between snapshots from these values.
+  df <- dfResults
+  df$Score_Previous <- 1.226
+  df$Score <- 1.234
+  df$Metric_Previous <- 0.12341
+  df$Metric <- 0.12349
+  row <- payload(df)$rows
+  expect_equal(c(row$sp, row$s, row$rp, row$r), c(1.226, 1.234, 0.12341, 0.12349))
+})
+
 test_that("output is a raw HTML block the page script can read (#415)", {
   # Pandoc's markdown reader stalls on large inline HTML (pkgdown build).
   df <- dfResults

@@ -1,23 +1,31 @@
 // Flag changes section of the KRI report: a grid of previous flag by current
-// flag, three counts, and a table of the changes by signal or by group. Grid
+// flag, a count per kind of change, and a table of the changes by signal or by group. Grid
 // cells and counts filter the table. Report_FlagChange() prints the data.
 (function () {
   const LEVELS = ['red', 'amber', 'green', 'none'];
   const NAME = { red: 'Red', amber: 'Amber', green: 'Green', none: 'Not reported' };
   const SAMPLE = { red: 2, amber: 1, green: 0, none: null };
-  const KIND = { worse: 'Worsened', first: 'First flag', better: 'Improved' };
+  const KIND = { worse: 'Worsened', first: 'First flag', better: 'Improved', other: 'Other change' };
   // Same shade steps as the points tiles in the overview table.
   const RAMP = ['#eef1f5', '#e2e7ee', '#d3dae4', '#c4cdd9', '#b6c0ce', '#a8b3c2'];
 
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const level = (flag) => (flag == null ? 'none' : ['green', 'amber', 'red'][Math.min(2, Math.abs(flag))]);
-  // A flag with no previous result is a first flag, not a worsening.
-  const kind = (r) => (r.fp == null ? 'first' : Math.abs(r.f) < Math.abs(r.fp) ? 'better' : 'worse');
+  // A flag with no previous result is a first flag, not a worsening. One that
+  // is no longer reported, or only switched direction, is neither better nor worse.
+  const kind = (r) => {
+    if (r.fp == null) return 'first';
+    if (r.f == null || Math.abs(r.f) === Math.abs(r.fp)) return 'other';
+    return Math.abs(r.f) < Math.abs(r.fp) ? 'better' : 'worse';
+  };
+  // Rounded for display only, so a change is worked out from the full values.
+  const ROUND = { score: (v) => +v.toFixed(2), rate: (v) => +v.toPrecision(3), count: (v) => +v.toFixed(3) };
   const fmt = (v) => (v == null ? '–' : Number.isInteger(v) ? String(v) : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : String(+v.toFixed(3)));
-  const delta = (now, prev) => {
+  const show = (v, round) => fmt(v == null ? v : round(v));
+  const delta = (now, prev, round) => {
     if (now == null || prev == null) return '<span class="gfc-delta"></span>';
-    const d = now - prev;
-    return `<span class="gfc-delta">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(+d.toFixed(3)))}</span>`;
+    const d = round(now - prev);
+    return `<span class="gfc-delta">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}</span>`;
   };
   const shade = (n) => (n ? RAMP[Math.min(5, Math.floor(Math.log2(n)))] : '#ffffff');
 
@@ -28,18 +36,19 @@
     const state = { view: 'signal', cell: null, kind: null };
     const icon = (flag) => `<span class="gfc-flag">${data.icons[flag == null ? 'NA' : String(flag)]}</span>`;
     const count = (list, k) => list.filter((r) => kind(r) === k).length;
+    const kindsShown = Object.keys(KIND).filter((k) => k !== 'other' || count(rows, k));
     const shown = () => rows.filter((r) =>
       (!state.cell || (level(r.fp) === state.cell[0] && level(r.f) === state.cell[1])) &&
       (!state.kind || kind(r) === state.kind));
 
     function grid() {
-      const to = LEVELS.slice(0, 3);
-      let html = `<table class="gfc-grid"><thead><tr><th class="gfc-corner"><span>was</span><span>now</span></th>${to.map((t) => `<th scope="col">${icon(SAMPLE[t])}${NAME[t]}</th>`).join('')}</tr></thead><tbody>`;
+      let html = `<table class="gfc-grid"><thead><tr><th class="gfc-corner"><span>was</span><span>now</span></th>${LEVELS.map((t) => `<th scope="col">${icon(SAMPLE[t])}${NAME[t]}</th>`).join('')}</tr></thead><tbody>`;
       for (const from of LEVELS) {
         html += `<tr><th scope="row">${icon(SAMPLE[from])}${NAME[from]}</th>`;
-        for (const t of to) {
-          if (from === t) { html += '<td class="gfc-same" title="Unchanged flags are not listed"></td>'; continue; }
+        for (const t of LEVELS) {
           const n = rows.filter((r) => level(r.fp) === from && level(r.f) === t).length;
+          // Same colour holds only a switch of direction; unchanged flags are not listed.
+          if (from === t && !n) { html += '<td class="gfc-same" title="Unchanged flags are not listed"></td>'; continue; }
           const on = !!state.cell && state.cell[0] === from && state.cell[1] === t;
           html += `<td><button type="button" class="gfc-cell" data-from="${from}" data-to="${t}" style="background-color:${shade(n)}" aria-pressed="${on}" aria-label="${NAME[from]} to ${NAME[t]}: ${n}"${n ? '' : ' disabled'}>${n || ''}</button></td>`;
         }
@@ -48,15 +57,15 @@
       return html + '</tbody></table>';
     }
 
-    const kinds = () => Object.keys(KIND).map((k) =>
+    const kinds = () => kindsShown.map((k) =>
       `<button type="button" class="gfc-kind gfc-kind--${k}" data-kind="${k}" aria-pressed="${state.kind === k}"><b>${count(rows, k)}</b><span>${KIND[k]}</span></button>`).join('');
 
     function bySignal(list) {
-      const order = { worse: 0, first: 1, better: 2 };
+      const order = { worse: 0, first: 1, better: 2, other: 3 };
       const sorted = [...list].sort((a, b) => Math.abs(b.f) - Math.abs(a.f) || order[kind(a)] - order[kind(b)] || a.g.localeCompare(b.g));
-      const num = (now, prev) => `<td class="gfc-r">${fmt(now)}${delta(now, prev)}</td>`;
+      const num = (now, prev, round) => `<td class="gfc-r">${show(now, round)}${delta(now, prev, round)}</td>`;
       return `<table class="gfc-table"><thead><tr><th class="gfc-l">${esc(who)}</th><th class="gfc-l">KRI</th><th>Was</th><th>Now</th><th class="gfc-r">Score</th><th class="gfc-r">Rate</th><th class="gfc-r">Numerator</th><th class="gfc-r">Denominator</th></tr></thead><tbody>` +
-        sorted.map((r) => `<tr class="gfc-row--${kind(r)}"><td class="gfc-l gfc-group">${esc(r.g)}</td><td class="gfc-l"><span class="gfc-abbr">${esc(r.a)}</span><span class="gfc-muted">${esc(r.m)}</span></td><td>${icon(r.fp)}</td><td>${icon(r.f)}</td>${num(r.s, r.sp)}${num(r.r, r.rp)}${num(r.n, r.np)}${num(r.d, r.dp)}</tr>`).join('') +
+        sorted.map((r) => `<tr class="gfc-row--${kind(r)}"><td class="gfc-l gfc-group">${esc(r.g)}</td><td class="gfc-l"><span class="gfc-abbr">${esc(r.a)}</span><span class="gfc-muted">${esc(r.m)}</span></td><td>${icon(r.fp)}</td><td>${icon(r.f)}</td>${num(r.s, r.sp, ROUND.score)}${num(r.r, r.rp, ROUND.rate)}${num(r.n, r.np, ROUND.count)}${num(r.d, r.dp, ROUND.count)}</tr>`).join('') +
         '</tbody></table>';
     }
 
@@ -64,10 +73,10 @@
       const groups = new Map();
       for (const r of list) { if (!groups.has(r.g)) groups.set(r.g, []); groups.get(r.g).push(r); }
       const sorted = [...groups].sort((a, b) => count(b[1], 'worse') - count(a[1], 'worse') || b[1].length - a[1].length || a[0].localeCompare(b[0]));
-      return `<table class="gfc-table"><thead><tr><th class="gfc-l">${esc(who)}</th>${Object.values(KIND).map((k) => `<th>${k}</th>`).join('')}<th class="gfc-l">Changed KRIs, was to now</th></tr></thead><tbody>` +
+      return `<table class="gfc-table"><thead><tr><th class="gfc-l">${esc(who)}</th>${kindsShown.map((k) => `<th>${KIND[k]}</th>`).join('')}<th class="gfc-l">Changed KRIs, was to now</th></tr></thead><tbody>` +
         sorted.map(([g, a]) => `<tr><td class="gfc-l gfc-group">${esc(g)}</td>` +
-          Object.keys(KIND).map((k) => `<td class="gfc-n${count(a, k) ? '' : ' gfc-zero'}">${count(a, k)}</td>`).join('') +
-          `<td class="gfc-l gfc-chips">${[...a].sort((x, y) => Math.abs(y.f) - Math.abs(x.f)).map((r) => `<span class="gfc-chip gfc-chip--${kind(r)}" title="${esc(r.m)}: score ${fmt(r.sp)} to ${fmt(r.s)}">${esc(r.a)}${icon(r.fp)}<i></i>${icon(r.f)}</span>`).join('')}</td></tr>`).join('') +
+          kindsShown.map((k) => `<td class="gfc-n${count(a, k) ? '' : ' gfc-zero'}">${count(a, k)}</td>`).join('') +
+          `<td class="gfc-l gfc-chips">${[...a].sort((x, y) => Math.abs(y.f) - Math.abs(x.f)).map((r) => `<span class="gfc-chip gfc-chip--${kind(r)}" title="${esc(r.m)}: score ${show(r.sp, ROUND.score)} to ${show(r.s, ROUND.score)}">${esc(r.a)}${icon(r.fp)}<i></i>${icon(r.f)}</span>`).join('')}</td></tr>`).join('') +
         '</tbody></table>';
     }
 
@@ -88,21 +97,28 @@
     el.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || !el.contains(b)) return;
+      // render() replaces the pressed button, so focus moves to its replacement.
+      let again;
       if (b.dataset.from) {
+        again = `.gfc-cell[data-from="${b.dataset.from}"][data-to="${b.dataset.to}"]`;
         const on = state.cell && state.cell[0] === b.dataset.from && state.cell[1] === b.dataset.to;
         state.cell = on ? null : [b.dataset.from, b.dataset.to];
         state.kind = null;
       } else if (b.dataset.kind) {
+        again = `.gfc-kind[data-kind="${b.dataset.kind}"]`;
         state.kind = state.kind === b.dataset.kind ? null : b.dataset.kind;
         state.cell = null;
       } else if (b.dataset.view) {
+        again = `[data-view="${b.dataset.view}"]`;
         state.view = b.dataset.view;
       } else if (b.classList.contains('gfc-clear')) {
+        again = `[data-view="${state.view}"]`;
         state.cell = state.kind = null;
       } else {
         return;
       }
       render();
+      el.querySelector(again).focus();
     });
     render();
   }

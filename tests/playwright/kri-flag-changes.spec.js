@@ -4,10 +4,17 @@
 //
 // Fixture: Report_KRI.html (render-kri-fixture.R).
 const { test, expect } = require('@playwright/test');
+const path = require('path');
 const { fixtureUrl } = require('./fingerprint');
 
+const SCRIPT = path.resolve(__dirname, '../../inst/report/lib/flagChanges.js');
+const LEVELS = ['red', 'amber', 'green', 'none'];
 const level = (flag) => (flag == null ? 'none' : ['green', 'amber', 'red'][Math.abs(flag)]);
-const kind = (r) => (r.fp == null ? 'first' : Math.abs(r.f) < Math.abs(r.fp) ? 'better' : 'worse');
+const kind = (r) => {
+  if (r.fp == null) return 'first';
+  if (r.f == null || Math.abs(r.f) === Math.abs(r.fp)) return 'other';
+  return Math.abs(r.f) < Math.abs(r.fp) ? 'better' : 'worse';
+};
 
 let errors;
 let rows;
@@ -40,8 +47,10 @@ test('each grid cell shows how many flags made that move (#415)', async ({ page 
     await expect(cell).toHaveText(n ? String(n) : '');
     if (!n) await expect(cell).toBeDisabled();
   }
-  // Unchanged flags are not listed, so the diagonal has no button.
-  await expect(section(page).locator('.gfc-same')).toHaveCount(3);
+  // Every was/now pair has a cell; one nothing can sit in has no button.
+  const moves = LEVELS.filter((l) => rows.some((r) => level(r.fp) === l && level(r.f) === l)).length;
+  await expect(section(page).locator('.gfc-same')).toHaveCount(4 - moves);
+  await expect(section(page).locator('.gfc-cell')).toHaveCount(12 + moves);
 });
 
 test('a grid cell filters the table and Show all clears it (#415)', async ({ page }) => {
@@ -57,8 +66,12 @@ test('a grid cell filters the table and Show all clears it (#415)', async ({ pag
 });
 
 test('the three counts match the data and filter the table (#415)', async ({ page }) => {
-  for (const k of ['worse', 'first', 'better']) {
+  for (const k of ['worse', 'first', 'better', 'other']) {
     const n = rows.filter((r) => kind(r) === k).length;
+    if (k === 'other' && !n) {
+      await expect(section(page).locator('.gfc-kind[data-kind="other"]')).toHaveCount(0);
+      continue;
+    }
     const button = section(page).locator(`.gfc-kind[data-kind="${k}"]`);
     await expect(button.locator('b')).toHaveText(String(n));
     await button.click();
@@ -89,4 +102,71 @@ test('the table uses the overview table look (#415)', async ({ page }) => {
     };
   });
   expect(style).toEqual({ head: '11px', headColor: 'rgb(87, 96, 106)', row: 30, radius: '8px', pressed: 'rgb(60, 88, 127)' });
+});
+
+// Moves the bundled data may not hold, run through the package's own script.
+test.describe('with flags that stop being reported or switch direction', () => {
+  const MOVES = [
+    { g: 'A', fp: 2, f: null },
+    { g: 'B', fp: 0, f: null },
+    { g: 'C', fp: -2, f: 2 },
+    { g: 'D', fp: 0, f: 2, sp: 1.226, s: 1.234 },
+    { g: 'E', fp: null, f: 1 },
+    { g: 'F', fp: 2, f: 0 },
+  ];
+  test.beforeEach(async ({ page }) => {
+    await section(page).evaluate((el, moves) => {
+      const data = JSON.parse(el.querySelector('script').textContent);
+      const fresh = document.createElement('div');
+      fresh.className = 'gsm-flag-changes';
+      const json = document.createElement('script');
+      json.type = 'application/json';
+      json.textContent = JSON.stringify({ ...data, rows: moves.map((r) => ({ ...data.rows[0], ...r })) });
+      fresh.append(json);
+      el.replaceWith(fresh);
+    }, MOVES);
+    await page.addScriptTag({ path: SCRIPT });
+  });
+  const count = (page, k) => section(page).locator(`.gfc-kind[data-kind="${k}"] b`);
+  const cell = (page, from, to) => section(page).locator(`.gfc-cell[data-from="${from}"][data-to="${to}"]`);
+
+  test('they are counted as other changes, not as better or worse (#415)', async ({ page }) => {
+    await expect(count(page, 'worse')).toHaveText('1');
+    await expect(count(page, 'first')).toHaveText('1');
+    await expect(count(page, 'better')).toHaveText('1');
+    await expect(count(page, 'other')).toHaveText('3');
+    await section(page).locator('.gfc-kind[data-kind="other"]').click();
+    await expect(bodyRows(page).locator('.gfc-group')).toHaveText(['C', 'A', 'B']);
+  });
+
+  test('the grid has a cell for each of them (#415)', async ({ page }) => {
+    await expect(cell(page, 'red', 'none')).toHaveText('1');
+    await expect(cell(page, 'green', 'none')).toHaveText('1');
+    await expect(cell(page, 'red', 'red')).toHaveText('1');
+    await expect(section(page).locator('.gfc-same')).toHaveCount(3);
+    await cell(page, 'red', 'none').click();
+    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(section(page).locator('.gfc-count')).toContainText('Red to Not reported');
+  });
+
+  test('a score change smaller than the shown precision still shows (#415)', async ({ page }) => {
+    const score = bodyRows(page).filter({ has: page.locator('.gfc-group', { hasText: 'D' }) }).locator('td').nth(4);
+    await expect(score).toHaveText('1.23+0.01');
+  });
+
+  test('keyboard focus stays on the control that was used (#415)', async ({ page }) => {
+    const focused = () => page.evaluate(() => {
+      const a = document.activeElement;
+      return a.dataset.kind || a.dataset.view || `${a.dataset.from}-${a.dataset.to}`;
+    });
+    await cell(page, 'red', 'none').focus();
+    await page.keyboard.press('Enter');
+    expect(await focused()).toBe('red-none');
+    await section(page).locator('.gfc-kind[data-kind="worse"]').focus();
+    await page.keyboard.press('Enter');
+    expect(await focused()).toBe('worse');
+    await section(page).locator('.gfc-clear').focus();
+    await page.keyboard.press('Enter');
+    expect(await focused()).toBe('signal');
+  });
 });
