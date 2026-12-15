@@ -10,7 +10,8 @@ MakeWeights(dfMetrics)
 \item{dfMetrics}{`data.frame` Metrics metadata containing at least `MetricID`, `Flag`,
 and `RiskScoreWeight` columns. The `Flag` and `RiskScoreWeight` columns should contain
 comma-separated values that will be parsed into individual rows. If an `Active` column
-is present, rows where `Active == FALSE` are excluded before processing.}
+is present, rows where `Active == FALSE` are excluded before processing. If a
+`RiskScoreCoverageAware` column is present, it is returned as `CoverageAware`.}
 }
 \value{
 `data.frame` Weight table with one row per MetricID-Flag combination, containing:
@@ -19,6 +20,9 @@ is present, rows where `Active == FALSE` are excluded before processing.}
     \item{Flag}{Individual flag value (numeric)}
     \item{Weight}{Weight associated with the flag (numeric)}
     \item{WeightMax}{Maximum weight for the metric (numeric)}
+    \item{CoverageAware}{Only when `dfMetrics` has `RiskScoreCoverageAware`: `TRUE` for
+      metrics that count toward a group's risk score denominator only when the group has a
+      result for them (logical; `NA` is `FALSE`). See \code{\link[=CalculateRiskScore]{CalculateRiskScore()}}.}
   }
 }
 \description{

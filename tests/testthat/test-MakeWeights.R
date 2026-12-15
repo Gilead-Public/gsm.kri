@@ -275,7 +275,9 @@ test_that("MakeWeights works with gsm.core::reportingMetrics (#135)", {
 
   # Check basic structure
   expect_s3_class(dfWeights, "data.frame")
-  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax"))
+  # CoverageAware is added when the metrics carry RiskScoreCoverageAware (#408).
+  expect_contains(names(dfWeights), c("MetricID", "Flag", "Weight", "WeightMax"))
+  expect_in(names(dfWeights), c("MetricID", "Flag", "Weight", "WeightMax", "CoverageAware"))
 
   # Check that we have data
   expect_gt(nrow(dfWeights), 0)
@@ -458,4 +460,25 @@ test_that("MakeWeights includes metrics with NA Active (#226)", {
 
   expect_true("Analysis_kri0001" %in% dfWeights$MetricID)
   expect_true("Analysis_kri0002" %in% dfWeights$MetricID)
+})
+
+test_that("MakeWeights carries RiskScoreCoverageAware as CoverageAware (#408)", {
+  dfMetrics <- data.frame(
+    MetricID = c("Analysis_kri0001", "Analysis_kri0025"),
+    Flag = c("0,1,2", "0,1,2"),
+    RiskScoreWeight = c("0,2,4", "0,2,4"),
+    RiskScoreCoverageAware = c(NA, TRUE),
+    stringsAsFactors = FALSE
+  )
+  dfWeights <- MakeWeights(dfMetrics)
+
+  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax", "CoverageAware"))
+  expect_type(dfWeights$CoverageAware, "logical")
+  expect_true(all(dfWeights$CoverageAware[dfWeights$MetricID == "Analysis_kri0025"]))
+  expect_false(any(dfWeights$CoverageAware[dfWeights$MetricID == "Analysis_kri0001"]))
+})
+
+test_that("MakeWeights adds no CoverageAware column without RiskScoreCoverageAware (#408)", {
+  dfWeights <- MakeWeights(create_sample_metrics())
+  expect_named(dfWeights, c("MetricID", "Flag", "Weight", "WeightMax"))
 })

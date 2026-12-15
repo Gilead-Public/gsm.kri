@@ -1,0 +1,88 @@
+meta:
+  Active: false
+  Type: Analysis
+  ID: kri0025
+  GroupLevel: Site
+  Abbreviation: SDR
+  Metric: SDR Workload
+  Numerator: Visits Pending SDR at Sites Without an IMV Planned in 6 Weeks
+  Denominator: Site with SDR Workload Data
+  Model: Identity
+  Score: Numerator
+  AnalysisType: identity
+  # Yellow > 15 and Red > 20 pending visits with Flag()'s [a, b) intervals;
+  # configurable per study, keeping Red = Yellow + 5 (gsm.roadmap#451).
+  Threshold: "16,21"
+  Flag: "0,1,2"
+  RiskScoreWeight: "0,2,4"
+  # Sites without SDR Workload coverage have no kri0025 result; leave the
+  # metric out of their Site Risk Score denominator rather than scoring them
+  # as Green (see CalculateRiskScore()).
+  RiskScoreCoverageAware: true
+  GenerateRiskSignal: false
+spec:
+  Mapped_SDRWORKLOAD:
+    invid:
+      type: character
+    pending_sdr_visit_count:
+      type: integer
+    upcoming_imv_flag:
+      type: character
+steps:
+  - output: vThreshold
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Threshold
+  - output: vFlag
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Flag
+      bSort: false
+  - output: vRiskScoreWeight
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: RiskScoreWeight
+      bSort: false
+  # Counts arrive pre-aggregated per site, so Analysis_Input is one row per
+  # site (no participant-level SubjectID).
+  # Numerator: pending visits when no IMV is planned in the next six weeks,
+  # 0 when one is planned (always Green).
+  # Denominator: 1 for a site with product coverage (a pending count and a
+  # Yes/No IMV flag), 0 otherwise. Transform_Rate() drops a site with a 0
+  # denominator, so it has no flag rather than counting as 0 pending visits,
+  # and (RiskScoreCoverageAware) kri0025 adds nothing to its Site Risk Score
+  # numerator or denominator.
+  - output: Analysis_Input
+    name: workr::RunQuery
+    params:
+      df: Mapped_SDRWORKLOAD
+      strQuery: "SELECT invid AS GroupID, 'Site' AS GroupLevel, CASE WHEN upcoming_imv_flag = 'No' AND pending_sdr_visit_count IS NOT NULL THEN CAST(pending_sdr_visit_count AS DOUBLE) ELSE 0.0 END AS Numerator, CASE WHEN pending_sdr_visit_count IS NOT NULL AND upcoming_imv_flag IN ('Yes', 'No') THEN 1.0 ELSE 0.0 END AS Denominator FROM df"
+  - output: Analysis_Transformed
+    name: gsm.core::Transform_Rate
+    params:
+      dfInput: Analysis_Input
+  - output: Analysis_Analyzed
+    name: gsm.core::Analyze_Identity
+    params:
+      dfTransformed: Analysis_Transformed
+      strValueCol: Score
+  - output: Analysis_Flagged
+    name: gsm.core::Flag
+    params:
+      dfAnalyzed: Analysis_Analyzed
+      vThreshold: vThreshold
+      vFlag: vFlag
+      vRiskScoreWeight: vRiskScoreWeight
+  - output: Analysis_Summary
+    name: gsm.core::Summarize
+    params:
+      dfFlagged: Analysis_Flagged
+  - output: lAnalysis
+    name: list
+    params:
+      ID: ID
+      Analysis_Input: Analysis_Input
+      Analysis_Transformed: Analysis_Transformed
+      Analysis_Analyzed: Analysis_Analyzed
+      Analysis_Flagged: Analysis_Flagged
+      Analysis_Summary: Analysis_Summary
