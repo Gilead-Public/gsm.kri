@@ -36,7 +36,7 @@ test('pkgdown site report displays the weighted disposition draft (#280)', async
   const headers = await overview.locator('th').allInnerTexts();
   const riskIndex = headers.indexOf('Risk Score');
   expect(riskIndex).toBeGreaterThan(-1);
-  expect(headers[riskIndex + 1]).toBe('Adjusted Risk Score (Draft)');
+  expect(headers[riskIndex + 1]).toBe('Adjusted Risk Score');
   await expect(overview.getByRole('spinbutton', { name: 'Action window (days)' })).toHaveCount(0);
   await expect(overview.getByRole('checkbox')).toHaveCount(2);
   await expect(overview.getByRole('checkbox', { name: 'Show actions within 90 days' })).toBeChecked();

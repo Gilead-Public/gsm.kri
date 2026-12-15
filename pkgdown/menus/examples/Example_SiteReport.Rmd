@@ -93,7 +93,7 @@ child_env <- list2env(
       dfGroups = gsm.core::reportingGroups,
         dfMetrics = dfMetrics,
       strComparisonRiskMetric = "Analysis_srs0002",
-      strComparisonRiskLabel = "Adjusted Risk Score (Draft)",
+      strComparisonRiskLabel = "Adjusted Risk Score",
       dfRiskScoreDetail = action_score_detail,
       strContext = sprintf(
         '<a href="https://gilead-public.github.io/gsm.kri">gsm.kri</a> example &middot; rendered %s &middot; <a href="#example-code">Example code &darr;</a>',
