@@ -54,11 +54,11 @@ The function calculates risk scores by:
 
 Metrics marked \`CoverageAware = TRUE\` in \`dfWeights\` (from a
 metric's \`RiskScoreCoverageAware: true\` metadata, via
-[`MakeWeights()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeWeights.md))
-are left out of the global denominator. Each adds its \`WeightMax\` only
-to the denominator of groups that have a result with a weight for it, so
-a group without data for the metric (for example, a site the data
-product does not cover) is scored only on the metrics it has.
+\[MakeWeights()\]) are left out of the global denominator. Each adds its
+\`WeightMax\` only to the denominator of groups that have a result with
+a weight for it, so a group without data for the metric (for example, a
+site the data product does not cover) is scored only on the metrics it
+has.
 
 Risk scores represent the percentage of total possible risk that each
 group exhibits, allowing for comparison across groups and identification

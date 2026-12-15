@@ -11,6 +11,7 @@ Listing in the Premature Deaths report.
   Red and Yellow weigh 4 and 2 in the Site Risk Score. It ships inactive
   with placeholder thresholds until they are signed off
   ([\#377](https://github.com/Gilead-Public/gsm.kri/issues/377)).
+
 - Add the Repeat Measurements report for the repeat-measure KRIs
   (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country
   distribution, participant and measure listings, and a data table, with
@@ -26,6 +27,7 @@ Listing in the Premature Deaths report.
   [\#346](https://github.com/Gilead-Public/gsm.kri/issues/346),
   [\#347](https://github.com/Gilead-Public/gsm.kri/issues/347),
   [\#348](https://github.com/Gilead-Public/gsm.kri/issues/348)).
+
 - [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/dev/reference/Detect_ConsecutiveRepeats.md)
   now shares its engine with the Repeat Measurements report. Output is
   unchanged for the bundled workflows, but records with a missing
@@ -33,16 +35,19 @@ Listing in the Premature Deaths report.
   character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other
   text dates error), and `strMeasureVal` must be a single non-missing
   value ([\#340](https://github.com/Gilead-Public/gsm.kri/issues/340)).
+
 - Metric workflows call
   [`gsm.core::Analyze_NormalApprox()`](https://gilead-public.github.io/gsm.core/reference/Analyze_NormalApprox.html)
   and
   [`gsm.core::Analyze_Identity()`](https://gilead-public.github.io/gsm.core/reference/Analyze_Identity.html)
   with an explicit namespace
   ([\#353](https://github.com/Gilead-Public/gsm.kri/issues/353)).
+
 - Added an explicit `Flag` attribute to the country-level Normal
   Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric
   workflow pairs `Threshold` with `Flag`. Flagging output is unchanged
   ([\#369](https://github.com/Gilead-Public/gsm.kri/issues/369)).
+
 - The Premature Deaths report adds a Fatal AE Listing: one row per fatal
   adverse event for premature-death participants, with the MedDRA term,
   outcome and relatedness, filtered with the patient listing by country
@@ -53,11 +58,60 @@ Listing in the Premature Deaths report.
   or death flag (`aesdth`), with relatedness from `aereldrv`. Treatment
   Related shows Unknown when a fatal AE lacks relatedness
   ([\#304](https://github.com/Gilead-Public/gsm.kri/issues/304)).
+
 - The Premature Deaths report is restyled: summary cards replace the
   overview table, including a new Treatment-Related Deaths card that
   counts the patient listing’s Treatment Related “Yes” rows; the filter
   strip is always shown, and the page uses the full window width
   ([\#304](https://github.com/Gilead-Public/gsm.kri/issues/304)).
+
+- Added
+  [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateActionRiskScore.md),
+  [`MakeActionRiskScoreDetail()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionRiskScoreDetail.md)
+  and
+  [`MakeActionSummary()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionSummary.md)
+  for action-aware Site Risk Scores and per-KRI review detail
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Added
+  [`Analyze_ActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Analyze_ActionRiskScore.md)
+  and the `srs0002` workflow to calculate adjusted scores and detail
+  from results and ActionLog inputs
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Added configurable recency windows, action-state weighting and
+  snapshot-date scoring
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Extended
+  [`Report_KRI()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_KRI.md)
+  with adjacent comparison scores, review detail and action highlighting
+  with a color legend
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Added configurable risk-score MetricIDs to cross-study summaries and
+  widgets
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Added the adjacent Adjusted Risk Score column, recent-action
+  highlighting and legend to
+  [`Widget_CrossStudyRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Widget_CrossStudyRiskScore.md)
+  and the cross-study example
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Added XLSX downloads to
+  [`Widget_CrossStudyRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Widget_CrossStudyRiskScore.md):
+  a site summary of the collapsed view and a long site/study/KRI detail
+  of the expanded rows, both following the current filters and sort
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- Updated the site report example to use core’s synthetic ActionLog
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
+
+- [`Report_FlagChange()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_FlagChange.md)
+  and the KRI report skip flag-change output when delta columns hold no
+  previous snapshot, instead of listing every flag as changed
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
 
 ## gsm.kri v1.8.0
 
@@ -190,6 +244,9 @@ Premature Deaths randomization-to-death scatters stay on Plotly
 This patch release removes the log4r package dependency, because the
 log4r package was archived on CRAN
 ([\#262](https://github.com/Gilead-Public/gsm.kri/issues/262)).
+
+- Add a reusable, interactive Site Risk Score overview to KRI reports
+  and the cross-study SRS widget.
 
 ## gsm.kri v1.6.0
 

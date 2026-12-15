@@ -2,6 +2,10 @@
 
 ## All functions
 
+- [`Analyze_ActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Analyze_ActionRiskScore.md)
+  : Calculate an action-aware score and its detail together
+- [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateActionRiskScore.md)
+  : Calculate an action-aware Site Risk or Review Priority Score
 - [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md)
   : Calculate Risk Score
 - [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/dev/reference/Detect_ConsecutiveRepeats.md)
@@ -12,6 +16,10 @@
   : Filter out non-flagged rows on FlagOverTime Widget
 - [`FilterByLatestSnapshotDate()`](https://gilead-public.github.io/gsm.kri/dev/reference/FilterByLatestSnapshotDate.md)
   : Filter by Latest Snapshot Date
+- [`MakeActionRiskScoreDetail()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionRiskScoreDetail.md)
+  : Per-KRI detail behind an action-status-weighted Site Risk Score
+- [`MakeActionSummary()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionSummary.md)
+  : Summarize dated monitoring decisions across KRI signal snapshots
 - [`MakeCharts()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeCharts.md)
   : Helper function to create charts for multiple metrics
 - [`MakeMetricTable()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeMetricTable.md)
@@ -58,6 +66,8 @@
   [`rep_Vitals()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_RepeatMeasurements.md)
   [`rep_FlagThresholds()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_RepeatMeasurements.md)
   : Report_RepeatMeasurements function
+- [`Report_SRSWeighting()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_SRSWeighting.md)
+  : Summarize Site Risk Score Weighting
 - [`Report_StudyInfo()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_StudyInfo.md)
   : Report Study Information
 - [`StackAnalysis()`](https://gilead-public.github.io/gsm.kri/dev/reference/StackAnalysis.md)

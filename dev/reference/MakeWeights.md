@@ -49,7 +49,7 @@ containing:
   Only when \`dfMetrics\` has \`RiskScoreCoverageAware\`: \`TRUE\` for
   metrics that count toward a group's risk score denominator only when
   the group has a result for them (logical; \`NA\` is \`FALSE\`). See
-  [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md).
+  \[CalculateRiskScore()\].
 
 ## Details
 

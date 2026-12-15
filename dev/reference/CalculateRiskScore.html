@@ -103,7 +103,7 @@ scores. Default is "Analysis_srs0001".</p></dd>
 <li><p>Calculating a global denominator as the sum of `WeightMax` values across all unique metrics</p></li>
 <li><p>Computing the risk score as (Numerator / Denominator) * 100</p></li>
 </ol><p>Metrics marked `CoverageAware = TRUE` in `dfWeights` (from a metric's
-`RiskScoreCoverageAware: true` metadata, via <code><a href="MakeWeights.html">MakeWeights()</a></code>) are left out of the
+`RiskScoreCoverageAware: true` metadata, via [MakeWeights()]) are left out of the
 global denominator. Each adds its `WeightMax` only to the denominator of groups that
 have a result with a weight for it, so a group without data for the metric (for example,
 a site the data product does not cover) is scored only on the metrics it has.</p>
