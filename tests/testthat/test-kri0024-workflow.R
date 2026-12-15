@@ -1,18 +1,20 @@
 # Each site's SAEs, as late ("Y") / on-time ("N") flags in EDC entry order,
 # cover the worked examples and boundaries of the SAE Timeliness analytics
-# specification (gsm.roadmap#451). S11's study has no SAE awareness date, so
-# its flags are all NA; S12 has only non-serious AEs.
+# specification (gsm.roadmap#451). An NA flag is an SAE whose lateness can't
+# be assessed (e.g. a missing awareness date): it counts in the denominator
+# (every SAE the site reported) but is neither late nor on time. S12 has only
+# non-serious AEs.
 kri0024_sequences <- list(
   S01 = c("N", "N", "N"), # always on time: Green
   S02 = c("N", "Y"), # single late SAE: Yellow
   S03 = c("Y", "N"), # partial recovery: Yellow
   S04 = c("Y", "N", "N"), # recovered: Green
-  S05 = c("Y", "Y", "Y", "N"), # recurring: Red
+  S05 = c("Y", "Y", "Y", "N", NA), # recurring; NA is not a recovery: Red
   S06 = c("Y", "Y", "Y", "N", "N"), # recovered from Red: Green
   S07 = c("Y", "Y", "N", "N", "Y"), # relapse, counting every late SAE: Red
   S08 = c("Y", "Y"), # 2 late SAEs is not "more than 2": Yellow
   S09 = c("Y", "Y", "Y"), # 3 late SAEs, none on time after: Red
-  S11 = c(NA, NA)
+  S11 = c(NA, NA) # no late SAEs: Green
 )
 
 kri0024_data <- function() {
@@ -97,17 +99,17 @@ kri0024_status_naive <- function(flags) {
 }
 
 kri0024_expected <- function(sequences = kri0024_sequences) {
-  sequences <- sequences[vapply(sequences, function(x) any(!is.na(x)), logical(1))]
   data.frame(
     GroupID = names(sequences),
     Numerator = vapply(sequences, function(x) sum(x %in% "Y"), numeric(1)),
-    Denominator = vapply(sequences, function(x) sum(!is.na(x)), numeric(1)),
+    # Every SAE the site reported, assessable or not.
+    Denominator = vapply(sequences, length, numeric(1)),
     Flag = vapply(sequences, kri0024_status_naive, numeric(1)),
     row.names = NULL
   )
 }
 
-test_that("kri0024 reports one row per site with flagged SAEs: late / flagged SAEs (#407)", {
+test_that("kri0024 reports one row per site with SAEs: late / total SAEs (#407)", {
   TestAtLogLevel()
   out <- kri0024_summary()
   expected <- kri0024_expected()
@@ -117,6 +119,9 @@ test_that("kri0024 reports one row per site with flagged SAEs: late / flagged SA
   expect_equal(out$Numerator, expected$Numerator)
   expect_equal(out$Denominator, expected$Denominator)
   expect_equal(out$Metric, expected$Numerator / expected$Denominator)
+  # SAEs whose lateness can't be assessed still count as reported SAEs.
+  expect_equal(out$Metric[out$GroupID == "S05"], 3 / 5)
+  expect_equal(out$Denominator[out$GroupID == "S11"], 2)
 })
 
 test_that("kri0024 status flags match an independent derivation at each boundary (#407)", {
@@ -130,7 +135,7 @@ test_that("kri0024 status flags match an independent derivation at each boundary
     stats::setNames(out$Flag, out$GroupID),
     c(
       S01 = 0, S02 = 1, S03 = 1, S04 = 0, S05 = 2,
-      S06 = 0, S07 = 2, S08 = 1, S09 = 2
+      S06 = 0, S07 = 2, S08 = 1, S09 = 2, S11 = 0
     )
   )
 })
@@ -156,20 +161,57 @@ test_that("kri0024 orders SAEs by EDC entry date, not awareness date (#407)", {
   expect_equal(out$Metric[out$GroupID == "S10"], 1 / 3)
 })
 
+test_that("SAEs tied on every ordering key get the same status in any row order (#407)", {
+  TestAtLogLevel()
+  # One participant's late and on-time SAEs share entry and start dates, then
+  # one more on-time SAE follows. Tied late SAEs count as reported last, so
+  # the site is Yellow (O, L, O), never Green (L, O, O).
+  tied <- tibble::tibble(
+    subjid = "S10-P1",
+    aeser = "Y",
+    aest_dt = as.Date(c("2026-03-01", "2026-03-01", "2026-03-05")),
+    mincreated_dts = as.POSIXct(c("2026-03-04", "2026-03-04", "2026-03-05"), tz = "UTC"),
+    drv_sae_late_flag = c("Y", "N", "N"),
+    studyid = "STUDY-A"
+  )
+  flags <- vapply(
+    list(1:3, c(2, 1, 3), c(3, 2, 1), c(3, 1, 2)),
+    function(rows) {
+      lData <- kri0024_data()
+      lData$Mapped_AE <- rbind(tied[rows, ], lData$Mapped_AE)
+      out <- kri0024_summary(lData = lData)
+      out$Flag[out$GroupID == "S10"]
+    },
+    numeric(1)
+  )
+
+  expect_equal(flags, rep(kri0024_status_naive(c("N", "Y", "N")), 4))
+  expect_equal(flags[[1]], 1)
+})
+
 test_that("studies without the flag and sites without SAEs get no kri0024 result (#407)", {
   TestAtLogLevel()
   res <- kri0024_run()
   summary <- as.data.frame(res$Analysis_Summary)
 
-  expect_false(any(c("S11", "S12") %in% summary$GroupID))
+  expect_false("S12" %in% summary$GroupID)
   # Non-serious AEs never count, whatever their flag says.
   lData <- kri0024_data()
   lData$Mapped_AE$drv_sae_late_flag[lData$Mapped_AE$aeser == "N"] <- "Y"
   expect_equal(kri0024_summary(lData = lData), kri0024_summary())
 
-  # A study with no flags at all produces no rows.
+  # A study with no flags at all (no SAE awareness date) produces no rows,
+  # rather than counting every site's SAEs as on time.
   lData$Mapped_AE$drv_sae_late_flag <- NA_character_
   expect_equal(nrow(kri0024_run(lData = lData)$Analysis_Summary), 0)
+
+  # Only that study drops out when studies are stacked.
+  other <- kri0024_data()$Mapped_AE
+  other$studyid <- "STUDY-B"
+  other$drv_sae_late_flag <- NA_character_
+  lData <- kri0024_data()
+  lData$Mapped_AE <- rbind(lData$Mapped_AE, other)
+  expect_equal(kri0024_summary(lData = lData), kri0024_summary())
 })
 
 test_that("kri0024 weights Yellow 2 and Red 4 in the Site Risk Score (#407)", {
@@ -188,7 +230,7 @@ test_that("kri0024 weights Yellow 2 and Red 4 in the Site Risk Score (#407)", {
   score <- CalculateRiskScore(out, weights)
   score <- score[order(score$GroupID), ]
   expect_equal(score$GroupID, kri0024_expected()$GroupID)
-  expect_equal(score$Numerator, c(0, 2, 2, 0, 4, 0, 4, 2, 4))
+  expect_equal(score$Numerator, c(0, 2, 2, 0, 4, 0, 4, 2, 4, 0))
 })
 
 test_that("kri0024 ships inactive as a coverage-aware Site Risk Score KRI distinct from kri0002 (#407)", {

@@ -6,7 +6,7 @@ meta:
   Abbreviation: SAET
   Metric: SAE Timeliness
   Numerator: SAEs Entered in EDC More Than 1 Day After Awareness
-  Denominator: SAEs with a Late Flag
+  Denominator: SAEs Reported
   Model: Identity
   Score: Site Status (0 Green, 1 Yellow, 2 Red)
   AnalysisType: identity
@@ -23,6 +23,8 @@ meta:
   GenerateRiskSignal: false
 spec:
   Mapped_AE:
+    studyid:
+      type: character
     subjid:
       type: character
     aeser:
@@ -55,31 +57,42 @@ steps:
     params:
       strThreshold: RiskScoreWeight
       bSort: false
-  # Denominator: SAEs with a Y/N late flag. The flag is NA for non-serious AEs
-  # and in studies without the SAE awareness date, which therefore drop out.
-  - output: Temp_SAE_FLAGGED
+  # Denominator: every SAE the site reported (business requirement, #451),
+  # including SAEs whose late flag is NA. A study with no Y/N flag at all
+  # doesn't capture the SAE awareness date, so its SAEs drop out and its sites
+  # get no result rather than counting as on time.
+  - output: Temp_SAE
     name: workr::RunQuery
     params:
       df: Mapped_AE
-      strQuery: "SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt FROM df WHERE aeser = 'Y' AND drv_sae_late_flag IN ('Y', 'N')"
+      strQuery: >-
+        SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt
+        FROM (
+          SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt,
+            SUM(CASE WHEN drv_sae_late_flag IN ('Y', 'N') THEN 1 ELSE 0 END)
+              OVER (PARTITION BY studyid) AS nStudyAssessed
+          FROM df
+          WHERE aeser = 'Y'
+        ) AS sae
+        WHERE nStudyAssessed > 0
   - output: Temp_SAE_LATE
     name: workr::RunQuery
     params:
-      df: Temp_SAE_FLAGGED
+      df: Temp_SAE
       strQuery: "SELECT * FROM df WHERE drv_sae_late_flag = 'Y'"
   - output: Analysis_Input
     name: gsm.core::Input_Rate
     params:
       dfSubjects: Mapped_SUBJ
       dfNumerator: Temp_SAE_LATE
-      dfDenominator: Temp_SAE_FLAGGED
+      dfDenominator: Temp_SAE
       strSubjectCol: subjid
       strGroupCol: invid
       strGroupLevel: GroupLevel
       strNumeratorMethod: Count
       strDenominatorMethod: Count
-  # Metric = late / flagged SAEs. Sites with no flagged SAEs have a 0
-  # denominator and Transform_Rate() drops them, so they get no result.
+  # Metric = late / total SAEs. Sites with no SAEs have a 0 denominator and
+  # Transform_Rate() drops them, so they get no result.
   - output: Temp_Transformed
     name: gsm.core::Transform_Rate
     params:
@@ -92,12 +105,14 @@ steps:
   - output: Temp_SAE_SITE
     name: dplyr::left_join
     params:
-      x: Temp_SAE_FLAGGED
+      x: Temp_SAE
       "y": Temp_SUBJ_SITE
       by: subjid
   # Site status from the order of reporting (gsm.roadmap#451): SAEs are
-  # numbered by EDC entry date, then awareness date. L counts every late SAE
-  # and k the on-time SAEs after the last late one. Red: L > 2 and k <= 1.
+  # numbered by EDC entry date, then awareness date, then participant. SAEs
+  # tied on all three count late ones last, so the status never depends on
+  # row order. L counts every late SAE and k the on-time SAEs after the last
+  # late one; an SAE with an NA flag is neither. Red: L > 2 and k <= 1.
   # Yellow: L >= 1 and k < 2. Green otherwise.
   - output: Temp_SAE_STATUS
     name: workr::RunQuery
@@ -119,7 +134,11 @@ steps:
               MAX(CASE WHEN drv_sae_late_flag = 'Y' THEN nSeq END) OVER (PARTITION BY invid) AS nLastLateSeq
             FROM (
               SELECT invid, drv_sae_late_flag,
-                ROW_NUMBER() OVER (PARTITION BY invid ORDER BY mincreated_dts, aest_dt, subjid) AS nSeq
+                ROW_NUMBER() OVER (
+                  PARTITION BY invid
+                  ORDER BY mincreated_dts, aest_dt, subjid,
+                    CASE WHEN drv_sae_late_flag = 'Y' THEN 1 ELSE 0 END
+                ) AS nSeq
               FROM df
               WHERE invid IS NOT NULL
             ) AS sequenced
