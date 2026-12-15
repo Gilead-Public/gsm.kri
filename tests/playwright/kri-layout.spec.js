@@ -3,8 +3,8 @@ const { fixtureUrl } = require('./fingerprint');
 
 // Layout of the Site and Country KRI reports: header card, sticky highlight
 // strip, contents list and the overview table's frame.
-// Fixtures: render-kri-redesign-fixtures.R (example pages) and
-// render-kri-fixture.R (standalone Report_KRI.html).
+// Fixtures: render-kri-redesign-fixtures.R (example pages and the
+// single-snapshot report) and render-kri-fixture.R (standalone Report_KRI.html).
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -18,24 +18,22 @@ const frame = (page) => page.locator('.group-overview--scroll');
 const strip = (page) => page.locator('#overall-group-select');
 const fits = (page) => frame(page).evaluate((el) => el.scrollWidth <= el.clientWidth);
 
+// The Site report has a controls row and a legend above its table, so its
+// header may start a little lower than the Country report's.
 const PAGES = [
-  ['Site', 'Example_SiteReport.html'],
-  ['Country', 'Example_CountryReport.html'],
+  ['Site', 'Example_SiteReport.html', 360],
+  ['Country', 'Example_CountryReport.html', 350],
 ];
 
-for (const [level, file] of PAGES) {
+for (const [level, file, maxTop] of PAGES) {
   test.describe(`${level} report layout`, () => {
     test.beforeEach(async ({ page }) => {
       await load(page, file);
     });
 
-    test('overview table header starts within the first 350 px (#410)', async ({ page }) => {
+    test(`overview table header starts within the first ${maxTop} px (#410)`, async ({ page }) => {
       const box = await page.locator('table.group-overview thead').boundingBox();
-      expect(box.y).toBeLessThan(350);
-    });
-
-    test('a lone overview tab shows no tab bar (#410)', async ({ page }) => {
-      await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeHidden();
+      expect(box.y).toBeLessThan(maxTop);
     });
 
     test('old headings and stray output are gone (#410)', async ({ page }) => {
@@ -232,6 +230,12 @@ test.describe('Cross-Study report layout', () => {
     expect(style.bg).not.toBe('rgb(187, 187, 187)');
     expect(style.top).toBe('1px');
   });
+});
+
+test('a lone overview tab shows no tab bar (#410)', async ({ page }) => {
+  await load(page, 'Report_KRI_SingleSnapshot.html');
+  await expect(page.locator('.gsm-overview-table .nav-tabs [role=tab]')).toHaveCount(1);
+  await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeHidden();
 });
 
 test('the overview tab bar stays when delta data adds a second tab (#410)', async ({ page }) => {
