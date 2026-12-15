@@ -75,6 +75,14 @@ if (!is.null(lSource$Raw_BURDEN)) {
     rename(invid = edc_site_id)
 }
 
+# Likewise, bundles built before gsm.datasim#231 have no Raw_SDRWORKLOAD.
+# Mirrors the gsm.mapping SDRWORKLOAD spec's study_id / site_id renames.
+if (!is.null(lSource$Raw_SDRWORKLOAD)) {
+  lData$Raw_SDRWORKLOAD <- lSource$Raw_SDRWORKLOAD %>%
+    rename(studyid = study_id) %>%
+    rename(invid = site_id)
+}
+
 ## Data with missing values (15% NA's)
 
 ## ONLY USED IN T2_2
