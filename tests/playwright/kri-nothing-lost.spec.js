@@ -194,6 +194,17 @@ test.describe('Country report only', () => {
   });
 });
 
+// The example data has several snapshots but empty previous-snapshot columns.
+for (const file of ['Example_SiteReport.html', 'Example_CountryReport.html']) {
+  test(`${file} keeps the Flags over Time tab across snapshots (#410)`, async ({ page }) => {
+    await page.goto(fixtureUrl(file));
+    await page.waitForSelector('table.group-overview');
+    await expect(page.locator('.gsm-overview-table .nav-tabs')).toBeVisible();
+    await page.getByRole('tab', { name: /Flags over Time/i }).click();
+    await expect(page.locator('.gsm-widget.flagOverTime')).toBeVisible();
+  });
+}
+
 test.describe('Report with delta data keeps its flag-change features', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(fixtureUrl('Report_KRI.html'));
