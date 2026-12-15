@@ -58,9 +58,9 @@ VignetteBuilder:
 Remotes:
     gsm.core=Gilead-Public/gsm.core@dev,
     gsm.mapping=Gilead-Public/gsm.mapping@gsm-core-dev,
-    gsm.qtl=Gilead-Public/gsm.qtl@issue-63-adjusted-risk-column,
+    gsm.qtl=Gilead-Public/gsm.qtl@dev,
     gsm.reporting=Gilead-Public/gsm.reporting@gsm-core-dev,
-    gsm.vizr=Gilead-Public/gsm.vizr@issue-63-adjusted-risk-column,
+    gsm.vizr=Gilead-Public/gsm.vizr@dev,
     qcthat=Gilead-Public/qcthat@dev
 Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
