@@ -15,7 +15,7 @@ unweighted results; unweighted rows have missing contribution fields."><meta nam
 
     <a class="navbar-brand me-2" href="../index.html">gsm.kri</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.9.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.9.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -181,6 +181,7 @@ retains full weight. Neither policy changes the denominator or raw SRS.</p></dd>
   `ActionFactor`, `EffectiveWeight`, `ActionExtractionDate`, `RiskSignalID`,
   `ActionID`, and `ActionCount`. States and identifiers from multiple rows
   are sorted and comma-separated; `ActionCount` counts distinct actions.
+  When `dfWeights` has a `CoverageAware` column, it is included too.
   Date-window mode additionally includes the [MakeActionSummary()] fields,
   including the last known event date, recency, coverage, reason, and
   `ActionPolicy`, identifying the chosen interpretation.</p>

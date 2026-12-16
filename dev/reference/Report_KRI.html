@@ -9,7 +9,7 @@ This function generates a KRI report based on the provided inputs."><meta name="
 
     <a class="navbar-brand me-2" href="../index.html">gsm.kri</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.9.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.9.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,9 @@ This function generates a KRI report based on the provided inputs."><meta name="
 <span>  strComparisonRiskLabel <span class="op">=</span> <span class="st">"Adjusted Risk Score"</span>,</span>
 <span>  strGroupSubset <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dfRiskScoreDetail <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  lData <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  lData <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  strContext <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  strHowToRead <span class="op">=</span> <span class="st">""</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -141,14 +143,29 @@ overview. `NULL` preserves the report default (`"red"` for site reports,
 <dd><p>Optional per-KRI detail behind the second risk
 score, from [MakeActionRiskScoreDetail()]. Clicking a score in that column
 lists each KRI's action evidence and whether it counts toward the score.
-Dated detail adds a border to each site/KRI cell with a recorded action
-within 90 days, without changing scores or flag colors. Ignored when the
+Dated detail adds a navy mark to each site/KRI cell with a recorded action
+within 90 days (Closed action, Open action, No action needed), and a dotted
+ring to flagged cells without one ("Not addressed in 90 days"), behind a
+"Show actions within 90 days" checkbox. With `Weight` and
+`EffectiveWeight`, flagged cells are also shaded by the points they add to
+the comparison score ("Show points in" checkbox naming the score column, Shading/Numbers
+switch; the tooltip states the points). Scores and flag colors never change. Ignored when the
 comparison metric is absent from `dfResults`. Default: `NULL`.</p></dd>
 
 
 <dt id="arg-ldata">lData<a class="anchor" aria-label="anchor" href="#arg-ldata"></a></dt>
 <dd><p>Optional workflow domain list. Used to obtain
 `Analysis_ActionRiskScoreDetail` when `dfRiskScoreDetail` is NULL.</p></dd>
+
+
+<dt id="arg-strcontext">strContext<a class="anchor" aria-label="anchor" href="#arg-strcontext"></a></dt>
+<dd><p>HTML for a line above the report title in the header
+card, e.g. where the report is embedded. Default: `""` (no line).</p></dd>
+
+
+<dt id="arg-strhowtoread">strHowToRead<a class="anchor" aria-label="anchor" href="#arg-strhowtoread"></a></dt>
+<dd><p>HTML for a "How to read" panel that opens from the
+header card. Default: `""` (no panel).</p></dd>
 
 </dl></div>
     <div class="section level2">

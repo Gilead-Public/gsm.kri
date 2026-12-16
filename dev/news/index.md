@@ -1,5 +1,139 @@
 # Changelog
 
+## gsm.kri (development version)
+
+- The Site KRI, Country KRI and Cross-Study reports open with a header
+  card and show the overview table on the first screen. The group
+  highlight and the Cross-Study filters sit in a strip that stays
+  visible while scrolling.
+  [`Report_KRI()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_KRI.md)
+  gains `strContext` and `strHowToRead`, and
+  [`kri_Header()`](https://gilead-public.github.io/gsm.kri/dev/reference/kri_Header.md)
+  is exported
+  ([\#410](https://github.com/Gilead-Public/gsm.kri/issues/410)).
+- The Site KRI and Cross-Study reports mark each KRI cell’s action
+  status with a small navy symbol instead of a coloured box. Flagged
+  cells with no action in 90 days get their own mark, and ‘No Action’
+  reads ‘No action needed’ in the legend
+  ([\#406](https://github.com/Gilead-Public/gsm.kri/issues/406)).
+- The Site KRI and Cross-Study reports shade each flagged KRI cell by
+  the points it adds to the Adjusted Risk Score and state the points in
+  the tooltip. A switch shows the number instead
+  ([\#409](https://github.com/Gilead-Public/gsm.kri/issues/409)).
+- The Site KRI and Country KRI reports show the Flags over Time tab
+  whenever the results span more than one snapshot, in the overview
+  table’s style
+  ([\#410](https://github.com/Gilead-Public/gsm.kri/issues/410)).
+- Flag changes in the KRI report is a tab beside the overview table: a
+  grid of previous flag by current flag and a table of the changes, by
+  signal or by group, instead of an expandable list. Grid cells and the
+  worsened, improved and first-flag counts filter the table
+  ([\#415](https://github.com/Gilead-Public/gsm.kri/issues/415)).
+- Added the site-level SDR Workload KRI `kri0025` (SDR): participant
+  visits pending source data review at sites with no interim monitoring
+  visit (IMV) planned in the next six weeks, from `Mapped_SDRWORKLOAD`.
+  `Analysis_Input` is one row per site (no participant-level
+  `SubjectID`), and its numerator is 0 when an IMV is planned, so a
+  planned IMV scores 0 (Green). Yellow is more than 15 pending visits
+  and Red more than 20 (`Threshold: "16,21"`, configurable per study),
+  weighted 2 and 4 in the Site Risk Score. Sites without product
+  coverage (no pending count, or an IMV flag other than “Yes”/“No”) get
+  a 0 denominator and are dropped by
+  [`gsm.core::Transform_Rate()`](https://gilead-public.github.io/gsm.core/reference/Transform_Rate.html),
+  so they get no flag. It ships inactive until the Redshift SDR Workload
+  product is available
+  ([\#408](https://github.com/Gilead-Public/gsm.kri/issues/408),
+  Gilead-BioStats/gsm.roadmap#451).
+- Metrics can set `RiskScoreCoverageAware: true` in their metadata.
+  [`MakeWeights()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeWeights.md)
+  returns it as a `CoverageAware` column, and
+  [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md)
+  then adds the metric’s maximum weight only to the denominators of
+  groups with a result for it, so a site without data for the metric is
+  not scored as if it were Green. `kri0025` uses it; other metrics’ Site
+  Risk Scores are unchanged
+  ([\#408](https://github.com/Gilead-Public/gsm.kri/issues/408)).
+- [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateActionRiskScore.md)
+  now uses the same coverage-aware denominators as
+  [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md),
+  so a site without data for a coverage-aware metric such as `kri0025`
+  is no longer scored as if it were Green.
+  [`MakeActionRiskScoreDetail()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionRiskScoreDetail.md)
+  returns the `CoverageAware` column when `dfWeights` has it
+  ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280),
+  [\#408](https://github.com/Gilead-Public/gsm.kri/issues/408)).
+- The Study Discontinuation Rate metric (`kri0006`) adds an
+  `Analysis_Distributions` output from
+  [`gsm.core::Input_Rate_Dist()`](https://gilead-public.github.io/gsm.core/reference/Input_Rate_Dist.html).
+  It breaks down both discontinued participants (numerator) and enrolled
+  participants (denominator) by the upstream `drv_study_disposition`
+  field on `Mapped_SUBJ`. The metric’s numerator, denominator, scores
+  and flags are unchanged
+  ([\#326](https://github.com/Gilead-Public/gsm.kri/issues/326)).
+- Seven more metrics add an `Analysis_Distributions` output from
+  [`gsm.core::Input_Rate_Dist()`](https://gilead-public.github.io/gsm.core/reference/Input_Rate_Dist.html)
+  for the CTQ Oversight Dashboard (Gilead-BioStats/gsm.roadmap#617).
+  Each workflow only selects category columns from gsm.mapping; the
+  metrics’ numerators, denominators, scores and flags are unchanged.
+  - Non-Important (`kri0003`) and Important (`kri0004`) Protocol
+    Deviation Rate: deviations by PD category (`dvdecod` on `Mapped_PD`)
+    ([\#364](https://github.com/Gilead-Public/gsm.kri/issues/364)).
+  - Premature Treatment Discontinuation Rate (`kri0007-2`): discontinued
+    participants by the comma-separated
+    `drv_premature_discontinuation_reason`, and dosed participants by
+    `drv_drg_completion`
+    ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
+  - Screen Failure Rate (`kri0012`): screen failures by `sf_reason`, and
+    screened participants by `drv_study_disposition`, both on
+    `Mapped_ENROLL` so they count the same participants as the metric
+    ([\#363](https://github.com/Gilead-Public/gsm.kri/issues/363)).
+  - Ineligibility (`kri0014`): violated criteria by `ietestcd` on
+    `Mapped_IE` (criteria, not participants, are counted), and enrolled
+    participants by `drv_eligibility_status` on `Mapped_SUBJ`
+    ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
+  - Premature Death Rate (`kri0015`): the deaths the metric counts
+    (`death_dy` within `WindowDays`) by `drv_premature_death_status`,
+    `drv_eligibility_status` and `drv_treatment_related_death` on
+    `Mapped_Death`, so each breakdown adds up to the numerator
+    ([\#362](https://github.com/Gilead-Public/gsm.kri/issues/362)).
+  - IP Non-Starter Rate (`kri0019`): enrolled participants by
+    `ip_treatment_status` on `Mapped_IPNS`
+    ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
+- `kri0012`, `kri0014`, `kri0015` and `kri0019` need gsm.mapping’s
+  `sf_reason` and `drv_study_disposition` on `Mapped_ENROLL`,
+  `drv_eligibility_status`, the premature death categories on
+  `Mapped_Death` and `ip_treatment_status`
+  (Gilead-Public/gsm.mapping#179, Gilead-Public/gsm.mapping#193,
+  Gilead-Public/gsm.mapping#195, Gilead-Public/gsm.mapping#196 and
+  Gilead-Public/gsm.mapping#197, delivered together in
+  Gilead-Public/gsm.mapping#198). gsm.mapping moves from Suggests to
+  Imports so its version floor is enforced; the floor will be raised to
+  the gsm.mapping release that ships Gilead-Public/gsm.mapping#198.
+  Custom mappings must supply these columns, which may be all `NA`.
+- [`ipm_ClassifyParticipants()`](https://gilead-public.github.io/gsm.kri/dev/reference/ipm_ClassifyParticipants.md)
+  no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already
+  carries. Since Gilead-Public/gsm.mapping#198 adds `drv_drg_completion`
+  to `Mapped_IPNS`, the duplicate join had left every dosed participant
+  as Treatment ongoing
+  ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
+- Redesigned Eligibility Overview with linked study, country and site
+  views, a criteria map, an exportable Ineligibility Listing, and
+  optional pilot status and trend reporting
+  ([\#371](https://github.com/Gilead-Public/gsm.kri/issues/371)). Added
+  study-level configuration via
+  [`elig_Setup()`](https://gilead-public.github.io/gsm.kri/dev/reference/elig_Setup.md)
+  ([\#390](https://github.com/Gilead-Public/gsm.kri/issues/390)) and
+  refined labels, EDC guidance, and chart layout
+  ([\#397](https://github.com/Gilead-Public/gsm.kri/issues/397)).
+- Added the site-level Enrollment KRI `kri0021` (ENR): the site’s share
+  of the study’s enrolled participants, flagged by rank within the study
+  (Red for the top 10% of sites, Yellow for the next 10%) and weighted 8
+  and 4 in the Site Risk Score. Sites are scored with
+  [`gsm.core::Analyze_PercentileRank()`](https://gilead-public.github.io/gsm.core/reference/Analyze_PercentileRank.html)
+  (Gilead-Public/gsm.core#235). The KRI is active but does not generate
+  risk signals
+  ([\#378](https://github.com/Gilead-Public/gsm.kri/issues/378)).
+
 ## gsm.kri v1.9.0
 
 This minor release adds the Repeat Measurements report and a Fatal AE

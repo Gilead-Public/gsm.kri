@@ -19,7 +19,9 @@ Report_KRI(
   strComparisonRiskLabel = "Adjusted Risk Score",
   strGroupSubset = NULL,
   dfRiskScoreDetail = NULL,
-  lData = NULL
+  lData = NULL,
+  strContext = "",
+  strHowToRead = ""
 )
 ```
 
@@ -89,15 +91,30 @@ Report_KRI(
   Optional per-KRI detail behind the second risk score, from
   \[MakeActionRiskScoreDetail()\]. Clicking a score in that column lists
   each KRI's action evidence and whether it counts toward the score.
-  Dated detail adds a border to each site/KRI cell with a recorded
-  action within 90 days, without changing scores or flag colors. Ignored
-  when the comparison metric is absent from \`dfResults\`. Default:
-  \`NULL\`.
+  Dated detail adds a navy mark to each site/KRI cell with a recorded
+  action within 90 days (Closed action, Open action, No action needed),
+  and a dotted ring to flagged cells without one ("Not addressed in 90
+  days"), behind a "Show actions within 90 days" checkbox. With
+  \`Weight\` and \`EffectiveWeight\`, flagged cells are also shaded by
+  the points they add to the comparison score ("Show points in" checkbox
+  naming the score column, Shading/Numbers switch; the tooltip states
+  the points). Scores and flag colors never change. Ignored when the
+  comparison metric is absent from \`dfResults\`. Default: \`NULL\`.
 
 - lData:
 
   Optional workflow domain list. Used to obtain
   \`Analysis_ActionRiskScoreDetail\` when \`dfRiskScoreDetail\` is NULL.
+
+- strContext:
+
+  HTML for a line above the report title in the header card, e.g. where
+  the report is embedded. Default: \`""\` (no line).
+
+- strHowToRead:
+
+  HTML for a "How to read" panel that opens from the header card.
+  Default: \`""\` (no panel).
 
 ## Value
 

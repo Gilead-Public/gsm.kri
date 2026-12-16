@@ -276,6 +276,8 @@ lCharts <- RunWorkflow(
   : Eligibility report settings
 - [`elig_StatusCounts()`](https://gilead-public.github.io/gsm.kri/dev/reference/elig_StatusCounts.md)
   : Eligibility status counts of a snapshot
+- [`kri_Header()`](https://gilead-public.github.io/gsm.kri/dev/reference/kri_Header.md)
+  : KRI report header card
 - [`pd_BucketBarSpec()`](https://gilead-public.github.io/gsm.kri/dev/reference/pd_BucketBarSpec.md)
   : Serializable gsm.viz \`bars\` spec for the premature-death bucket
   chart
