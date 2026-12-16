@@ -3,7 +3,7 @@
 // cells and counts filter the table. Report_FlagChange() prints the data.
 (function () {
   const LEVELS = ['red', 'amber', 'green', 'none'];
-  const NAME = { red: 'Red', amber: 'Amber', green: 'Green', none: 'Not reported' };
+  const NAME = { red: 'Red', amber: 'Amber', green: 'Green', none: 'No flag' };
   const SAMPLE = { red: 2, amber: 1, green: 0, none: null };
   const KIND = { worse: 'Worsened', first: 'First flag', better: 'Improved', other: 'Other change' };
   // Same shade steps as the points tiles in the overview table.

@@ -157,7 +157,7 @@ test.describe('with flags that stop being reported or switch direction', () => {
     await expect(section(page).locator('.gfc-same')).toHaveCount(3);
     await cell(page, 'red', 'none').click();
     await expect(bodyRows(page)).toHaveCount(1);
-    await expect(section(page).locator('.gfc-count')).toContainText('Red to Not reported');
+    await expect(section(page).locator('.gfc-count')).toContainText('Red to No flag');
   });
 
   test('a score change smaller than the shown precision still shows (#415)', async ({ page }) => {
