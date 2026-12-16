@@ -7,23 +7,17 @@ meta:
   Metric: SAE Timeliness
   Numerator: SAEs Entered in EDC More Than 1 Day After Awareness
   Denominator: SAEs Reported
-  Model: Identity
-  Score: Site Status
-  AnalysisType: identity
-  # Score is the site status ordinal, so Flag() maps 0/1/2 straight to
-  # Green/Yellow/Red with its [a, b) intervals.
-  Threshold: "1,2"
+  Model: Normal Approximation
+  Score: Adjusted Z-Score
+  AnalysisType: binary
+  # Provisional upper-tail thresholds and weights, pending sign-off.
+  Threshold: "2,3"
   Flag: "0,1,2"
-  # Status cut-offs (gsm.roadmap#451): Red needs more than RedLateCount late
-  # SAEs; RecoveryCount on-time SAEs after the last late one return a site to
-  # Green. Configurable per study.
-  RedLateCount: 2
-  RecoveryCount: 2
-  # Provisional, pending the gsm.roadmap#451 weights sign-off.
   RiskScoreWeight: "0,2,4"
-  # Studies that don't capture the SAE awareness date have no kri0024 result;
-  # leave the metric out of their Site Risk Score denominator rather than
-  # scoring them as Green (gsm.kri#408 adds the CalculateRiskScore() support).
+  # Provisional minimum number of reported SAEs.
+  AccrualThreshold: 3
+  AccrualMetric: Denominator
+  # Studies without any assessable flags have no result.
   RiskScoreCoverageAware: true
   GenerateRiskSignal: false
 spec:
@@ -34,10 +28,6 @@ spec:
       type: character
     aeser:
       type: character
-    aest_dt:
-      type: Date
-    mincreated_dts:
-      type: timestamp
     drv_sae_late_flag:
       type: character
   Mapped_SUBJ:
@@ -63,17 +53,16 @@ steps:
       strThreshold: RiskScoreWeight
       bSort: false
   # Denominator: every SAE the site reported (business requirement, #451),
-  # including SAEs whose late flag is NA. A study with no Y/N flag at all
-  # doesn't capture the SAE awareness date, so its SAEs drop out and its sites
-  # get no result rather than counting as on time.
+  # including SAEs whose late flag is NA. A study with no Y/N flags is
+  # excluded because its late reporting rate cannot be assessed.
   - output: Temp_SAE
     name: workr::RunQuery
     params:
       df: Mapped_AE
       strQuery: >-
-        SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt
+        SELECT subjid, drv_sae_late_flag
         FROM (
-          SELECT subjid, drv_sae_late_flag, mincreated_dts, aest_dt,
+          SELECT subjid, drv_sae_late_flag,
             SUM(CASE WHEN drv_sae_late_flag IN ('Y', 'N') THEN 1 ELSE 0 END)
               OVER (PARTITION BY studyid) AS nStudyAssessed
           FROM df
@@ -98,44 +87,24 @@ steps:
       strDenominatorMethod: Count
   # Metric = late / total SAEs. Sites with no SAEs have a 0 denominator and
   # Transform_Rate() drops them, so they get no result.
-  - output: Temp_Transformed
+  - output: Analysis_Transformed
     name: gsm.core::Transform_Rate
     params:
       dfInput: Analysis_Input
-  # Site status from the order of reporting (gsm.roadmap#451): SAEs in EDC
-  # entry date order, then awareness date, then participant, with late SAEs
-  # last among SAEs tied on all three. See ?Detect_LateReportingStatus.
-  - output: Temp_SAE_STATUS
-    name: gsm.kri::Detect_LateReportingStatus
-    params:
-      dfRecords: Temp_SAE
-      dfSubjects: Mapped_SUBJ
-      strFlagCol: drv_sae_late_flag
-      strSubjectCol: subjid
-      strGroupCol: invid
-      strOrderCol: [mincreated_dts, aest_dt, subjid]
-      strLateValue: "Y"
-      strOnTimeValue: "N"
-      nRedLateCount: RedLateCount
-      nRecoveryCount: RecoveryCount
-  - output: Analysis_Transformed
-    name: dplyr::left_join
-    params:
-      x: Temp_Transformed
-      "y": Temp_SAE_STATUS
-      by: GroupID
   - output: Analysis_Analyzed
-    name: gsm.core::Analyze_Identity
+    name: gsm.core::Analyze_NormalApprox
     params:
       dfTransformed: Analysis_Transformed
-      strValueCol: Status
+      strType: AnalysisType
   - output: Analysis_Flagged
-    name: gsm.core::Flag
+    name: gsm.core::Flag_NormalApprox
     params:
       dfAnalyzed: Analysis_Analyzed
       vThreshold: vThreshold
       vFlag: vFlag
       vRiskScoreWeight: vRiskScoreWeight
+      nAccrualThreshold: AccrualThreshold
+      strAccrualMetric: AccrualMetric
   - output: Analysis_Summary
     name: gsm.core::Summarize
     params:
