@@ -22,10 +22,6 @@ rates compared to other sites), a higher *weight* could be assigned to
 the AE KRI flag than the query rate KRI flag. The current default
 weights are generated from metric metadata below.
 
-    #> Installed gsm.qtl and gsm.reporting are newer than the snapshot at
-    #> /home/runner/work/_temp/testdata.
-    #> ℹ Using the snapshot anyway.
-
 #### Site Risk Score Overview
 
 Each metric assigns points according to the site's flag. The points for
