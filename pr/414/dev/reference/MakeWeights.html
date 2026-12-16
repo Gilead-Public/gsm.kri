@@ -72,7 +72,8 @@ weight information for risk score calculations.</p>
 <dd><p>`data.frame` Metrics metadata containing at least `MetricID`, `Flag`,
 and `RiskScoreWeight` columns. The `Flag` and `RiskScoreWeight` columns should contain
 comma-separated values that will be parsed into individual rows. If an `Active` column
-is present, rows where `Active == FALSE` are excluded before processing.</p></dd>
+is present, rows where `Active == FALSE` are excluded before processing. If a
+`RiskScoreCoverageAware` column is present, it is returned as `CoverageAware`.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -88,6 +89,11 @@ is present, rows where `Active == FALSE` are excluded before processing.</p></dd
 
     <dt>WeightMax</dt>
 <dd><p>Maximum weight for the metric (numeric)</p></dd>
+
+    <dt>CoverageAware</dt>
+<dd><p>Only when `dfMetrics` has `RiskScoreCoverageAware`: `TRUE` for
+      metrics that count toward a group's risk score denominator only when the group has a
+      result for them (logical; `NA` is `FALSE`). See [CalculateRiskScore()].</p></dd>
 
 
 </dl></div>

@@ -72,11 +72,11 @@ kri_Header(lSetup, gsm.core::reportingGroups)
 #>     </span>
 #>     <span class="rm-pill kri-pill-red">
 #>       <i aria-hidden="true"></i>
-#>       210 Red KRIs
+#>       220 Red KRIs
 #>     </span>
 #>     <span class="rm-pill kri-pill-amber">
 #>       <i aria-hidden="true"></i>
-#>       271 Amber KRIs
+#>       279 Amber KRIs
 #>     </span>
 #>   </div>
 #>   <div id="kri-study" class="rm-how" hidden>

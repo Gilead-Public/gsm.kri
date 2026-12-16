@@ -20,7 +20,8 @@ MakeWeights(dfMetrics)
   \`RiskScoreWeight\` columns should contain comma-separated values that
   will be parsed into individual rows. If an \`Active\` column is
   present, rows where \`Active == FALSE\` are excluded before
-  processing.
+  processing. If a \`RiskScoreCoverageAware\` column is present, it is
+  returned as \`CoverageAware\`.
 
 ## Value
 
@@ -42,6 +43,13 @@ containing:
 - WeightMax:
 
   Maximum weight for the metric (numeric)
+
+- CoverageAware:
+
+  Only when \`dfMetrics\` has \`RiskScoreCoverageAware\`: \`TRUE\` for
+  metrics that count toward a group's risk score denominator only when
+  the group has a result for them (logical; \`NA\` is \`FALSE\`). See
+  \[CalculateRiskScore()\].
 
 ## Details
 

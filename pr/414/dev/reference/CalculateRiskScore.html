@@ -81,7 +81,8 @@ columns `GroupLevel`, `GroupID`, `MetricID`, `Flag`.</p></dd>
 <dd><p>`data.frame` Dataframe with Risk score weight information,
 including `MetricID`, `Flag`, `Weight` and `WeightMax`. This data.frame can
 be created by stacking results from `gsm.core::Flag()` for all relevant
-KRIs, or by calling `MakeWeights(gsm.core::reportingMetrics)`.</p></dd>
+KRIs, or by calling `MakeWeights(gsm.core::reportingMetrics)`. An optional
+logical `CoverageAware` column marks coverage-aware metrics (see Details).</p></dd>
 
 
 <dt id="arg-strmetricid">strMetricID<a class="anchor" aria-label="anchor" href="#arg-strmetricid"></a></dt>
@@ -93,7 +94,7 @@ scores. Default is "Analysis_srs0001".</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>`data.frame` with risk score data containing columns: `GroupLevel`,
   `GroupID`, `MetricID`, `Numerator` (sum of weights), `Denominator` (sum of
-  max weights across all metrics), `Metric` (risk score percentage), `Score`
+  max weights across all metrics, see Details), `Metric` (risk score percentage), `Score`
   (same as Metric), and `Flag` (set to NA).</p>
     </div>
     <div class="section level2">
@@ -101,7 +102,12 @@ scores. Default is "Analysis_srs0001".</p></dd>
     <p>The function calculates risk scores by:</p><ol><li><p>Summing the `Weight` values for each group across all metrics</p></li>
 <li><p>Calculating a global denominator as the sum of `WeightMax` values across all unique metrics</p></li>
 <li><p>Computing the risk score as (Numerator / Denominator) * 100</p></li>
-</ol><p>Risk scores represent the percentage of total possible risk that each group
+</ol><p>Metrics marked `CoverageAware = TRUE` in `dfWeights` (from a metric's
+`RiskScoreCoverageAware: true` metadata, via [MakeWeights()]) are left out of the
+global denominator. Each adds its `WeightMax` only to the denominator of groups that
+have a result with a weight for it, so a group without data for the metric (for example,
+a site the data product does not cover) is scored only on the metrics it has.</p>
+<p>Risk scores represent the percentage of total possible risk that each group
 exhibits, allowing for comparison across groups and identification of
 high-risk sites or entities.</p>
     </div>
@@ -139,7 +145,8 @@ high-risk sites or entities.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020d</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020e</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0020f</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0022.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0022</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> - Analysis_kri0025.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
