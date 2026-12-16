@@ -15,7 +15,7 @@
   sequence-based status. Sites are scored using a binary normal
   approximation and adjusted z-scores. Sites without SAEs and studies
   without any assessable SAE flags get no result. The metric ships
-  inactive and coverage-aware, with provisional upper-tail thresholds
+  active and coverage-aware, with provisional upper-tail thresholds
   `"2,3"`, weights `"0,2,4"`, and a minimum of 3 reported SAEs pending
   sign-off.
 - The Site KRI, Country KRI and Cross-Study reports open with a header
