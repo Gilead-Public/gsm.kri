@@ -31,7 +31,7 @@ jobs:
   build:
     needs: check
     if: needs.check.outputs.needed == 'true'
-    uses: gilead-public/gsm.datasim/.github/workflows/build-pr-bundle.yaml@actions
+    uses: gilead-public/gsm.datasim/.github/workflows/build-pr-bundle.yaml@fix-238-upgrade_suggests
     with:
       # gsm.datasim branch or SHA that builds the bundle.
       datasim-ref: dev
