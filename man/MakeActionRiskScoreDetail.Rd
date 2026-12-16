@@ -89,6 +89,7 @@ A data frame with one row per `GroupLevel`, `GroupID`, and
   `ActionFactor`, `EffectiveWeight`, `ActionExtractionDate`, `RiskSignalID`,
   `ActionID`, and `ActionCount`. States and identifiers from multiple rows
   are sorted and comma-separated; `ActionCount` counts distinct actions.
+  When `dfWeights` has a `CoverageAware` column, it is included too.
   Date-window mode additionally includes the [MakeActionSummary()] fields,
   including the last known event date, recency, coverage, reason, and
   `ActionPolicy`, identifying the chosen interpretation.

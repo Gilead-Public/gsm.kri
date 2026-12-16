@@ -28,6 +28,7 @@ test_that("srs0002 workflow consumes persisted KRI and ActionLog domains (#280)"
 })
 
 test_that("srs0002 workflow produces canonical action-weighted rows (#280)", {
+  TestAtLogLevel()
   workflow <- yaml::read_yaml(system.file(
     "workflow",
     "2_metrics",

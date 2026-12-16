@@ -1,9 +1,10 @@
-# Conditionally load optional packages
+# Conditionally load optional packages. Masking notices (e.g. gsm.reporting's
+# FilterByLatestSnapshotDate) are expected, so keep them out of test output.
 if (requireNamespace("gsm.mapping", quietly = TRUE)) {
-  library(gsm.mapping)
+  suppressPackageStartupMessages(library(gsm.mapping))
 }
 if (requireNamespace("gsm.reporting", quietly = TRUE)) {
-  library(gsm.reporting)
+  suppressPackageStartupMessages(library(gsm.reporting))
 }
 
 # PERFORMANCE IMPROVEMENT: This file now uses cached test data to speed up load times.
