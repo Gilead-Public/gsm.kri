@@ -1,4 +1,4 @@
-# gsm.kri (in development)
+# gsm.kri (development version)
 
 - The Site KRI, Country KRI and Cross-Study reports open with a header card and show the overview table on the first screen. The group highlight and the Cross-Study filters sit in a strip that stays visible while scrolling. `Report_KRI()` gains `strContext` and `strHowToRead`, and `kri_Header()` is exported (#410).
 - The Site KRI and Cross-Study reports mark each KRI cell's action status with a small navy symbol instead of a coloured box. Flagged cells with no action in 90 days get their own mark, and 'No Action' reads 'No action needed' in the legend (#406).
