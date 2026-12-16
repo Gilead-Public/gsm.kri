@@ -173,10 +173,10 @@ test_that("unassessable studies and sites without SAEs have no result (#407)", {
   expect_equal(kri0024_sorted(kri0024_run(lData = data)$Analysis_Transformed), original)
 })
 
-test_that("kri0024 configuration is inactive, coverage-aware and internally consistent (#407)", {
+test_that("kri0024 configuration is active, coverage-aware and internally consistent (#407)", {
   wf <- kri0024_workflow()
   meta <- wf$meta
-  expect_false(meta$Active)
+  expect_true(meta$Active)
   expect_false(meta$GenerateRiskSignal)
   expect_true(meta$RiskScoreCoverageAware)
   expect_equal(meta$AnalysisType, "binary")
