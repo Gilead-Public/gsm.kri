@@ -393,8 +393,12 @@ test_that("bundled frozen core extractions score without historical leakage (#28
     expect_true(any(detail$ActionCount > 1, na.rm = TRUE))
     score <- CalculateActionRiskScore(results, weights, archive, strMissingState = "include")
     raw <- CalculateRiskScore(results, weights)
-    expect_equal(score$Denominator, raw$Denominator)
-    expect_true(all(score$Numerator <= raw$Numerator))
+    # Compare by site rather than row position, and keep coverage-aware
+    # metrics (e.g. kri0025) whose site coverage varies between data releases.
+    expect_setequal(score$GroupID, raw$GroupID)
+    compared <- merge(score, raw, by = c("GroupLevel", "GroupID"), suffixes = c(".action", ".raw"))
+    expect_equal(compared$Denominator.action, compared$Denominator.raw)
+    expect_true(all(compared$Numerator.action <= compared$Numerator.raw))
   }
 })
 
@@ -565,6 +569,30 @@ test_that("CalculateActionRiskScore preserves the raw SRS denominator (#280)", {
 
   expect_equal(action$Denominator, raw$Denominator)
   expect_true(all(action$Numerator <= raw$Numerator))
+})
+
+test_that("CalculateActionRiskScore keeps coverage-aware raw denominators (#280, #408)", {
+  # Site 1002 has no result for the coverage-aware metric kri0003, so its
+  # maximum weight must not enter that site's denominator.
+  results <- make_action_score_results()
+  results <- results[!(results$GroupID == "1002" & results$MetricID == "Analysis_kri0003"), ]
+  weights <- make_action_score_weights()
+  weights$CoverageAware <- weights$MetricID == "Analysis_kri0003"
+  raw <- CalculateRiskScore(results, weights)
+  expect_equal(raw$Denominator, c(16, 8))
+
+  legacy_log <- make_action_score_log()
+  legacy <- CalculateActionRiskScore(
+    results, weights, legacy_log[!(legacy_log$GroupID == "1002" &
+      legacy_log$MetricID == "Analysis_kri0003"), ]
+  )
+  expect_equal(legacy$Denominator, raw$Denominator)
+
+  dated <- CalculateActionRiskScore(
+    results, weights, make_dated_action_log(), intActionWindowDays = 90,
+    bActionHistoryComplete = TRUE
+  )
+  expect_equal(dated$Denominator, raw$Denominator)
 })
 
 test_that("ActionLog State does not conflict with result metadata (#280)", {

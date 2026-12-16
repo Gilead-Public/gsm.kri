@@ -23,7 +23,7 @@ test('cross-study widget renders the configured srs0002 metric (#280)', async ({
   expect(detailScores.length).toBeGreaterThan(0);
   expect(detailScores.every((score) => score.includes('5'))).toBe(true);
 });
-test('cross-study rows show the adjusted score and recent-action highlights (#280)', async ({ page }) => {
+test('cross-study rows show the adjusted score and action marks (#280, #406)', async ({ page }) => {
   const fixture = path.resolve(__dirname, 'fixture', 'CrossStudyActionHighlight');
   const [closed, open, expired] = require('fs')
     .readFileSync(`${fixture}.csv`, 'utf8').trim().split(/\r?\n/).slice(1)
@@ -39,30 +39,29 @@ test('cross-study rows show the adjusted score and recent-action highlights (#28
   expect(adjusted.length).toBeGreaterThan(0);
   expect(new Set(adjusted)).toEqual(new Set(['42']));
 
-  const legend = page.getByRole('list', { name: 'Highlighted KRI legend' });
+  const legend = page.getByRole('list', { name: 'KRI cell legend' });
   expect(await legend.getByRole('listitem').allTextContents())
-    .toEqual(['Closed Action', 'Open Action', 'No Action']);
+    .toEqual(['Closed action', 'Open action', 'No action needed', 'Not addressed in 90 days']);
 
-  const cellStyle = (row) => page.locator('td.group-overview--metric').evaluateAll((cells, [study, site, metric]) => {
+  const cellMark = (row) => page.locator('td.group-overview--metric').evaluateAll((cells, [study, site, metric]) => {
     const cell = cells.find((candidate) => candidate.__data__.GroupID === `${study} ${site}` &&
       candidate.__data__.MetricID === metric);
     return cell && {
-      highlighted: cell.classList.contains('group-overview--recent-action'),
-      fill: getComputedStyle(cell).backgroundColor,
-      border: getComputedStyle(cell).boxShadow,
+      state: cell.querySelector('svg.gsm-action-mark')?.dataset.actionState ?? null,
       action: cell.title.split('\n').at(-1)
     };
   }, row);
-  expect(await cellStyle(closed)).toMatchObject({ highlighted: true, fill: 'rgb(232, 245, 233)',
-    border: 'rgb(45, 164, 78) 0px 0px 0px 3px inset' });
-  expect(await cellStyle(open)).toMatchObject({ highlighted: true, fill: 'rgb(255, 235, 238)',
-    border: 'rgb(207, 34, 46) 0px 0px 0px 3px inset' });
-  expect(await cellStyle(expired)).toMatchObject({ highlighted: false,
+  expect(await cellMark(closed)).toMatchObject({ state: 'closed' });
+  expect(await cellMark(open)).toMatchObject({ state: 'open' });
+  expect(await cellMark(expired)).toMatchObject({ state: 'unaddressed',
     action: expect.stringMatching(/^Latest action: No Action\. .*Days ago: 120\.$/) });
-  await expect(page.locator('td.group-overview--recent-action')).toHaveCount(2);
-
-  await page.getByRole('checkbox', { name: 'Highlight actions within 90 days' }).uncheck();
   await expect(page.locator('td.group-overview--recent-action')).toHaveCount(0);
+  for (const state of ['closed', 'open']) {
+    await expect(page.locator(`svg.gsm-action-mark[data-action-state="${state}"]`)).toHaveCount(1);
+  }
+
+  await page.getByRole('checkbox', { name: 'Show actions within 90 days' }).uncheck();
+  await expect(page.locator('svg.gsm-action-mark')).toHaveCount(0);
   await expect(page.locator('td.group-overview--comparisonRiskScore').first()).toHaveText('42');
 });
 
@@ -88,6 +87,7 @@ test('cross-study XLSX downloads export the visible summary and long detail (#28
   };
   const download = async (name) => {
     const pending = page.waitForEvent('download');
+    await page.locator('#download-toggle').click();
     await page.getByRole('button', { name }).click();
     const file = await pending;
     const bytes = require('fs').readFileSync(await file.path());
@@ -116,8 +116,8 @@ test('cross-study XLSX downloads export the visible summary and long detail (#28
   const body = detail.rows.slice(1);
   expect(new Set(body.map((row) => row[columns.Site]))).toEqual(new Set(sites.map((site) => site.siteId)));
   expect(body.every((row) => row[columns['Adjusted Risk Score']] === '42')).toBe(true);
-  const highlighted = await page.locator('td.group-overview--recent-action').count();
-  expect(body.filter((row) => row[columns['Action Within 90 Days']] === 'Yes')).toHaveLength(highlighted);
+  const recent = await page.locator('svg.gsm-action-mark:not([data-action-state="unaddressed"])').count();
+  expect(body.filter((row) => row[columns['Action Within 90 Days']] === 'Yes')).toHaveLength(recent);
 
   await page.locator('#site-search').fill(sites[0].siteId);
   const filtered = await download('Download site summary (XLSX)');

@@ -16,6 +16,8 @@ params:
   strComparisonRiskLabel: "Adjusted Risk Score"
   strGroupSubset: null
   dfRiskScoreDetail: null
+  strContext: ""
+  strHowToRead: ""
 ---
 
 ```{r setup, include=FALSE} 
@@ -38,41 +40,60 @@ setup <- Report_Setup(
 vInactive <- params$dfMetrics$MetricID[params$dfMetrics[["Active"]] %in% FALSE]
 dfMetrics <- params$dfMetrics[order(params$dfMetrics$MetricID %in% vInactive), ]
 
+# subset data on latest snapshot date
+dfResults_current <- FilterByLatestSnapshotDate(params$dfResults)
+
 ```
 
 
 ---
-title: "`r setup$GroupLevel` KRI Overview"
-subtitle: "Study: `r setup$StudyLabel`"
-date: "Snapshot Date: `r setup$SnapshotDate`"
---- 
+pagetitle: "`r setup$GroupLevel` KRI Overview"
+---
 
-::: {#overall-group-select .overall-group-select title="Selected group will be highlighted in all charts for all KRIs."}
-:::
-
-```{r, echo=FALSE, results='asis', fig.height=2}
-Report_StudyInfo(params$dfGroups)
+```{r header, echo=FALSE}
+# Unset params arrive as NULL or NA.
+html_param <- function(x) if (is.character(x) && length(x) == 1 && !is.na(x)) x else ""
+kri_Header(
+  setup,
+  params$dfGroups,
+  strContext = html_param(params$strContext),
+  strHowToRead = html_param(params$strHowToRead)
+)
 ```
 
-## Study Overview
-
-::: flag-container
-::: {.flag .flag-red}
-<div> `r setup$red_kris` Red KRIs </div>
+::: {#overall-group-select .rm-filter-strip data-group-level="`r setup$GroupLevel`" title="Selected group will be highlighted in all charts for all KRIs."}
 :::
 
-::: {.flag .flag-amber}
-<div> `r setup$amber_kris` Amber KRIs </div>
-:::
+```{css, file=system.file("report", "lib", "rm.css", package = "gsm.kri"), echo=FALSE}
+```
+
+```{css, file=system.file("report", "lib", "kri.css", package = "gsm.kri"), echo=FALSE}
+```
+
+```{css, file=system.file("htmlwidgets", "lib", "kriTable.css", package = "gsm.kri"), echo=FALSE}
+```
+
+## `r setup$GroupLevel` overview {.kri-overview}
+
+::: kri-summary
+
+```{r, echo=FALSE, results = 'asis'}
+
+Report_OverviewText(
+  lSetup = setup,
+  dfResults = dfResults_current,
+  lStudy = setup$lStudy
+)
+
+
+```
+
 :::
 
 ::: gsm-overview-table
 
 
 ```{r echo=FALSE, warning=FALSE, results = 'asis'}
-# subset data on latest snapshot date
-dfResults_current <- FilterByLatestSnapshotDate(params$dfResults)
-
 GroupOverViz <- Widget_GroupOverview(
   dfResults = dfResults_current,
   dfMetrics = dfMetrics,
@@ -99,10 +120,10 @@ GroupOverViz <- Widget_GroupOverview(
 
 overview_viz <- list(groupOverview = GroupOverViz)
 
-# Add FlagOverTime Table if dfResults contains delta data. Delta columns that
-# are all NA (no previous snapshot) do not count.
+# Add FlagOverTime Table if dfResults contains delta data across snapshots.
+# The table reads snapshot history, so it does not need the delta values filled.
 if (any(grepl("_Change", names(params$dfResults))) &&
-    any(!is.na(params$dfResults$Flag_Previous))) {
+    dplyr::n_distinct(params$dfResults$SnapshotDate) > 1) {
   intSnapshots <- 12L # consider adding this as a parameter
   strSnapshotDates <- unique(params$dfResults$SnapshotDate) %>%
     sort(decreasing = TRUE) %>%
@@ -128,29 +149,9 @@ if (any(grepl("_Change", names(params$dfResults))) &&
   )
 }
 
-Report_MetricCharts(overview_viz)
-```
-
-:::
-
-```{r, echo=FALSE, results = 'asis'}
-
-Report_OverviewText(
-  lSetup = setup,
-  dfResults = dfResults_current,
-  lStudy = setup$lStudy
-)
-
-
-```
-
-
-
-```{r flag-change-html, echo=FALSE, results='asis'}
-
-# Add custom GroupLabel and MetricLabel values to dfResults
-dfResults_delta <- dfResults_current %>%         
-  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric), 
+# Flag changes get a tab when the results carry a previous snapshot.
+dfResults_delta <- dfResults_current %>%
+  dplyr::left_join(dfMetrics %>% dplyr::select(MetricID, MetricName=Metric, dplyr::any_of("Abbreviation")),
                    by = "MetricID") %>%
   dplyr::mutate(MetricLabel = dplyr::coalesce(MetricName, MetricID)) %>%
   add_Groups_metadata(
@@ -159,10 +160,22 @@ dfResults_delta <- dfResults_current %>%
     setup$GroupLabelKey
   ) %>%
   dplyr::mutate(GroupLabel = paste0(GroupID," (",.data[[setup$GroupLabelKey]],")"))
+strFlagChanges <- utils::capture.output(Report_FlagChange(dfResults = dfResults_delta))
+if (length(strFlagChanges) > 0) {
+  overview_viz$flagChanges <- structure(
+    # htmltools already passes this through as raw HTML, so the fence would show as text.
+    htmltools::HTML(grep("^```", strFlagChanges, invert = TRUE, value = TRUE)),
+    output_label = paste0(
+      fontawesome::fa("right-left", fill = "#337ab7"),
+      "  Flag changes"
+    )
+  )
+}
 
-# Render a list of newly changed flags if deltas are included in dfResults
-Report_FlagChange(dfResults = dfResults_delta)
+Report_MetricCharts(overview_viz)
 ```
+
+:::
 
 ## Results
 
@@ -217,18 +230,14 @@ if (
 
 ```{r echo=FALSE}
 group_dropdown <- system.file('report', 'lib', 'overallGroupDropdown.js', package = "gsm.kri")
-dropdown_drag <- system.file('report', 'lib', 'dragOverallGroupDropdown.js', package = "gsm.kri")
-toggle_toc <- system.file('report', 'lib', 'toggleTOC.js', package = "gsm.kri")
+kri_layout <- system.file('report', 'lib', 'kriLayout.js', package = "gsm.kri")
 ```
 
 ```{js, file={group_dropdown}, echo=FALSE}
 ```
 
-```{js, file={dropdown_drag}, echo=FALSE}
+```{js, file={kri_layout}, echo=FALSE}
 ```
 
-```{js, file={toggle_toc}, echo=FALSE}
-```
-
-```{js, file=system.file('report', 'lib', 'toggleChanges.js', package = 'gsm.kri'), echo=FALSE}
+```{js, file=system.file('report', 'lib', 'flagChanges.js', package = 'gsm.kri'), echo=FALSE}
 ```

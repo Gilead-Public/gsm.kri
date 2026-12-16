@@ -96,3 +96,16 @@ test_that("Handles different flag configurations", {
     "0 sites have neither red nor amber KRIs"
   )
 })
+
+test_that("Summary sentence points to the table below it (#410)", {
+  lSetup <- list(
+    GroupLevel = "Site",
+    SnapshotDate = "2012-09-30",
+    StudyID = "AA-AA-000-0000"
+  )
+  lStudy <- list(ParticipantCount = "1301", SiteCount = "176")
+  expect_output(
+    Report_OverviewText(lSetup, gsm.core::reportingResults, lStudy),
+    "overview table below"
+  )
+})

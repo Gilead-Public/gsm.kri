@@ -115,6 +115,7 @@ CalculateActionRiskScore <- function(
 #'   `ActionFactor`, `EffectiveWeight`, `ActionExtractionDate`, `RiskSignalID`,
 #'   `ActionID`, and `ActionCount`. States and identifiers from multiple rows
 #'   are sorted and comma-separated; `ActionCount` counts distinct actions.
+#'   When `dfWeights` has a `CoverageAware` column, it is included too.
 #'   Date-window mode additionally includes the [MakeActionSummary()] fields,
 #'   including the last known event date, recency, coverage, reason, and
 #'   `ActionPolicy`, identifying the chosen interpretation.
@@ -152,7 +153,10 @@ MakeActionRiskScoreDetail <- function(
       bActionHistoryComplete = bActionHistoryComplete
     )
     weighted <- JoinRiskScoreWeights(dfResults, dfWeights, strMetricID) %>%
-      dplyr::select(dplyr::all_of(.risk_score_action_key), "Flag", "Weight", "WeightMax")
+      dplyr::select(
+        dplyr::all_of(.risk_score_action_key), "Flag", "Weight", "WeightMax",
+        dplyr::any_of("CoverageAware")
+      )
     action_factors <- if (strActionPolicy == "disposition") .normalize_action_factors(lActionFactors) else NULL
     return(summary %>%
       dplyr::left_join(
@@ -351,7 +355,10 @@ MakeActionRiskScoreDetail <- function(
       "StudyID", "SnapshotDate", "GroupLevel", "GroupID", "MetricID",
       "Flag", "Weight", "WeightMax", "ActionState", "ActionSnapshotDate",
       "ActionSource", "ActionFactor", "EffectiveWeight", "ActionExtractionDate",
-      "RiskSignalID", "ActionID", "ActionCount"
+      "RiskSignalID", "ActionID", "ActionCount",
+      # Carried through so the summary keeps CalculateRiskScore()'s
+      # coverage-aware denominator.
+      dplyr::any_of("CoverageAware")
     )
 }
 

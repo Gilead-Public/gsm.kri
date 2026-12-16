@@ -18,7 +18,7 @@ Report_MetricCharts <- function(
   strMetricID = ""
 ) {
   #### charts tabset /
-  cat("#### Summary Charts {.tabset} \n")
+  cat("#### {.tabset} \n")
 
   for (i in seq_along(lCharts)) {
     lChart <- lCharts[[i]]

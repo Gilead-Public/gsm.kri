@@ -1,4 +1,5 @@
 test_that("metric workflows with a Threshold attribute also have a Flag attribute with one more value (#369)", {
+  TestAtLogLevel()
   strPaths <- list.files(
     system.file("workflow", "2_metrics", package = "gsm.kri"),
     pattern = "\\.ya?ml$",

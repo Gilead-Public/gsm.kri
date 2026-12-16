@@ -38,12 +38,15 @@ Default: `"Adjusted Risk Score"`.}
 
 \item{dfComparisonRiskDetail}{Optional per-KRI detail behind the comparison
 score, e.g. stacked `Analysis_ActionRiskScoreDetail` outputs of
-[Analyze_ActionRiskScore()] with `StudyID`, `GroupID`, `MetricID`,
-`ActionState`, `LastActionedDate`, `DaysSinceAction`, and
-`ActionWindowDays`. Each study/site/KRI cell with an action recorded
-0 through 90 days before its assessment date is highlighted with the same
-colors and legend as the site report. Scores and flag colors are never
-changed. Ignored when the comparison metric is absent. Default: `NULL`.}
+[Analyze_ActionRiskScore()]. `StudyID`, `GroupID` and `MetricID` are
+required. With `ActionState`, `LastActionedDate`, `DaysSinceAction` and
+`ActionWindowDays`, each study/site/KRI cell with an action recorded
+0 through 90 days before its assessment date gets the same status mark
+and legend as the site report; flagged cells without one are marked as
+not addressed. With `Weight` and `EffectiveWeight`, flagged cells are
+shaded by the points they add to the comparison score and the tooltip
+states them. Scores and flag colors are never changed. Ignored when the
+comparison metric is absent. Default: `NULL`.}
 }
 \value{
 An htmlwidget for cross-study risk score visualization.

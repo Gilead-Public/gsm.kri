@@ -249,7 +249,7 @@ test_that("Widget_CrossStudyRiskScore forwards the comparison score and action d
   expect_equal(jsonlite::fromJSON(widget$x$strComparisonRiskLabel), "Adjusted Risk Score")
   detail <- jsonlite::fromJSON(widget$x$dfComparisonRiskDetail)
   expect_named(detail, c("StudyID", "GroupID", "MetricID", "ActionState",
-    "LastActionedDate", "DaysSinceAction", "ActionWindowDays"))
+    "LastActionedDate", "DaysSinceAction", "ActionWindowDays", "Weight", "EffectiveWeight"))
   expect_equal(detail$LastActionedDate, "2025-05-01")
 })
 
@@ -271,16 +271,87 @@ test_that("Widget_CrossStudyRiskScore omits an absent or duplicate comparison sc
   expect_null(jsonlite::fromJSON(duplicate$x$strComparisonRiskMetric))
 })
 
-test_that("Widget_CrossStudyRiskScore requires the highlight fields in action detail (#280)", {
+test_that("Widget_CrossStudyRiskScore accepts action detail without the highlight fields (#280)", {
   local_cross_study_summary()
   results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
   detail <- make_cross_study_detail()
   detail$DaysSinceAction <- NULL
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = detail
+  )
+  expect_false("DaysSinceAction" %in% names(jsonlite::fromJSON(widget$x$dfComparisonRiskDetail)))
+})
+
+test_that("Cross-study widget loads the cell marks script it draws action status with (#406)", {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = make_cross_study_detail()
+  )
+  scripts <- unlist(lapply(widget$dependencies, `[[`, "script"))
+  expect_true("kriCellMarks.js" %in% scripts)
+})
+
+test_that("Cross-study widget sends the action state and dates the marks read (#406)", {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  detail <- rbind(make_cross_study_detail(), make_cross_study_detail())
+  detail$MetricID <- c("Analysis_kri0001", "Analysis_kri0002")
+  detail$ActionState <- c("Closed Action", "No Action")
+  detail$DaysSinceAction <- c(20L, 120L)
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = detail
+  )
+  sent <- jsonlite::fromJSON(widget$x$dfComparisonRiskDetail)
+  expect_equal(sent$ActionState, c("Closed Action", "No Action"))
+  expect_equal(sent$DaysSinceAction, c(20L, 120L))
+  expect_equal(sent$ActionWindowDays, c(90L, 90L))
+  expect_equal(sent$LastActionedDate, c("2025-05-01", "2025-05-01"))
+})
+
+detail_payload_names <- function(detail) {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  widget <- Widget_CrossStudyRiskScore(
+    results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
+    dfComparisonRiskDetail = detail
+  )
+  names(jsonlite::fromJSON(widget$x$dfComparisonRiskDetail))
+}
+
+test_that("Cross-study widget keeps Weight and EffectiveWeight in the detail it sends (#409)", {
+  detail <- make_cross_study_detail()
+  detail$ActionID <- "A1"
+  expect_equal(
+    detail_payload_names(detail),
+    c("StudyID", "GroupID", "MetricID", "ActionState", "LastActionedDate",
+      "DaysSinceAction", "ActionWindowDays", "Weight", "EffectiveWeight")
+  )
+})
+
+test_that("Cross-study widget accepts detail without weight columns (#409)", {
+  detail <- make_cross_study_detail()[, 1:7]
+  expect_equal(detail_payload_names(detail), names(detail))
+})
+
+test_that("Cross-study widget accepts points detail without action dates (#409)", {
+  detail <- make_cross_study_detail()[, c(1:3, 8:9)]
+  expect_equal(detail_payload_names(detail), names(detail))
+})
+
+test_that("Cross-study widget requires the key columns in the detail (#409)", {
+  local_cross_study_summary()
+  results <- data.frame(MetricID = c("Analysis_srs0001", "Analysis_srs0002"), Score = c(50, 25))
+  detail <- make_cross_study_detail()
+  detail$StudyID <- NULL
   expect_error(
     Widget_CrossStudyRiskScore(
       results, data.frame(MetricID = "Analysis_srs0001"), data.frame(GroupID = "SiteA"),
       dfComparisonRiskDetail = detail
     ),
-    "missing required columns: DaysSinceAction"
+    "missing required columns: StudyID"
   )
 })

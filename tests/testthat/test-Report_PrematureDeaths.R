@@ -344,14 +344,14 @@ test_that("Overview shows ineligible count and percent when eligibility data pre
 test_that("Overview death-window cards carry the bucket colours (#250)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   lv <- pd_CategoryLevels(90)
   vColors <- pd_CategoryColors(90)
@@ -598,14 +598,14 @@ test_that("inlined JSON data cannot terminate the report's script block (#288)",
 test_that("Overview Treatment-Related Deaths card counts the listing's Treatment Related Yes rows (#304)", {
   testthat::skip_if_not_installed("plotly")
   testthat::skip_if_not_installed("DT")
-  out <- Report_PrematureDeaths(
+  out <- quiet_render(Report_PrematureDeaths(
     dfResults = dfResults,
     dfMetrics = dfMetrics,
     dfGroups = dfGroups,
     lListings = lListings,
     nWindowDays = 90,
     strOutputDir = tempdir()
-  )
+  ))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # S1: AE death with a fatal related AE -> Yes; S2: disease progression -> No.
   expect_equal(pd_card_value(html, "Treatment-Related Deaths"), "1")

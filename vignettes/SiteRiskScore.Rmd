@@ -153,7 +153,7 @@ underlying risk. It did not reverse the numeric scale or change metric weights,
 but it changed the numerator relative to the original state-weighted score.
 
 The Site KRI Report example now explicitly previews `strActionPolicy =
-"disposition"` as **Adjusted Risk Score (Draft)**. Existing direct-call and
+"disposition"` as **Adjusted Risk Score**. Existing direct-call and
 workflow defaults are unchanged pending review of this proposal.
 
 ### Proposed Formula
@@ -190,8 +190,8 @@ This illustrates why equal absolute flags need not contribute equal amounts:
 their metric weights differ. Absolute flag severity remains a drilldown sort
 key, not a substitute for the weight lookup.
 
-The historical drilldown and grey borders are separate audit views. A now-green
-KRI can retain a recent review border while contributing zero from its current
+The historical drilldown and action marks are separate audit views. A now-green
+KRI can retain a recent action mark while contributing zero from its current
 flag. Repeated snapshots/actions never add the same metric's weight repeatedly.
 This draft deliberately avoids making historic red flags inflate today's score.
 
@@ -306,24 +306,32 @@ values and the selected extraction to reproduce a run.
 
 With dated detail, `Report_KRI()` labels the second measure **Review Priority
 Score** unless an explicit label is supplied. Each specific site/KRI cell with
-a documented action 0 through 90 days before the assessment date receives a
-pale background tint: light green for Closed Action, light red for Open Action,
-and light grey for No Action or previous/other states. Other cells for the same
-site or metric are unaffected. A 3px inset border uses bright green for Closed,
-bright red for Open, and dark grey otherwise, without changing cell dimensions.
-The original KRI hover content is preserved;
+a documented action 0 through 90 days before the assessment date gets a small
+navy mark at the upper right of its flag icon: a solid disc with a tick for
+Closed Action; a ring with a centre dot for Open Action or any other recent
+state that is not Closed or No Action, such as Awaiting Triage; and a ring
+with a diagonal strike for No action needed (an exact No Action). A flagged
+cell with no action in the last 90 days gets a dotted ring, labelled "Not
+addressed in 90 days". The legend uses these four labels. Other cells for the
+same site or metric are unaffected. The original KRI hover content is preserved;
 only its final line shows the latest action state, recorded date, and age as
 listed in the dropdown. Missing and future dates, and
-actions older than 90 days, are not highlighted. Zero-weight and green KRIs can
+actions older than 90 days, are not marked. Zero-weight and green KRIs can
 still have recent actions and are marked in the same way.
 
 This is a recency indicator, independent of whether the decision covers the
 current finding. It does not imply risk resolution or alter either reported
 score. All KRI cells remain visible and retain their original flag colors.
-The single **Highlight actions within 90 days** checkbox is on by default;
-turning it off removes the border and tint, restoring the original background. Its state survives sorting and redraws,
+The **Show actions within 90 days** checkbox is on by default;
+turning it off removes the marks. Its state survives sorting and redraws,
 and action dates, details, and reported scores stay unchanged. There are no
-window, hide, or score-exclusion controls.
+window or score-exclusion controls.
+
+Flagged cells are also shaded by the points they add to the Adjusted Risk
+Score, from light (1) to dark (32+). The **Show points in Adjusted Risk Score**
+checkbox and the **Shading** / **Numbers** switch control this display. The
+tooltip states "Adds N of M points", or "Excluded from ... (would add ...)" for
+a cell that does not count.
 
 Clicking a priority score opens a compact six-column breakdown: **KRI**,
 **Flag**, **Action state**, **Last Addressed**, **Days Ago**, and **Counted**.
@@ -340,16 +348,7 @@ rows contribute nothing. Rows sort by **Last Addressed** newest first, then
 come last. Assessment date, extraction, and provenance are
 available in the detail row's tooltip.
 
-**Download CSV** exports the review rows across all supplied sites, independent
-of the selected site, table filters, and highlight toggle. CSV schema version 1
-includes the visible fields plus stable study/site/KRI IDs, date and proxy
-provenance, weights, exclusion reasons, and full-precision reported
-scores with their numerators and denominators. Missing values are blank and
-dates use ISO `YYYY-MM-DD`. Text is quoted and formula-like spreadsheet values
-are apostrophe-prefixed; numerical flags and weights remain numerical. See
-the [gsm.vizr CSV contract](https://github.com/Gilead-Public/gsm.vizr#review-csv)
-for the ordered columns and encoding. The browser creates the download locally;
-no data is uploaded. Complete evidence stays in the widget's supplied data.
+Complete evidence stays in the widget's supplied data.
 Backend scoring remains configurable for scripted runs; the widget never
 recalculates scores or writes back to the source system.
 Direct widget callers

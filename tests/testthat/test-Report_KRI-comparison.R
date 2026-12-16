@@ -108,6 +108,7 @@ test_that("Report_KRI forwards risk score detail (#280)", {
 })
 
 test_that("dated action detail selects priority labels and is optional in workflows (#280)", {
+  TestAtLogLevel()
   captured <- NULL
   testthat::local_mocked_bindings(
     RenderRmd = function(...) {
@@ -147,6 +148,7 @@ test_that("dated action detail selects priority labels and is optional in workfl
 })
 
 test_that("site report demo uses the bundled snapshot-policy analysis (#280)", {
+  TestAtLogLevel()
   testthat::local_mocked_bindings(MakeCharts = function(...) list(), .package = "gsm.kri")
   testthat::local_mocked_bindings(knit_child = function(...) character(), .package = "knitr")
   source_path <- testthat::test_path("..", "..", "pkgdown", "menus", "examples", "Example_SiteReport.Rmd")
@@ -154,7 +156,8 @@ test_that("site report demo uses the bundled snapshot-policy analysis (#280)", {
   script <- tempfile(fileext = ".R")
   knitr::purl(source_path, output = script, quiet = TRUE)
   example <- new.env(parent = asNamespace("gsm.kri"))
-  expect_warning(sys.source(script, envir = example), "Rows with NA values in 'Weight' or 'WeightMax'")
+  # suppressMessages() drops the example's package-attach notices but keeps warnings.
+  expect_warning(suppressMessages(sys.source(script, envir = example)), "Rows with NA values in 'Weight' or 'WeightMax'")
   expect_identical(example$demo_action_log, gsm.core::reportingActionLog)
   detail <- example$action_score_detail
   expect_equal(nrow(detail), nrow(example$current_kri_results))
@@ -201,6 +204,7 @@ test_that("child report templates default optional comparison labels (#280)", {
 
 test_that("Report_KRI renders without an action-weighted score (#280)", {
   skip_if_not(rmarkdown::pandoc_available())
+  TestAtLogLevel()
 
   metric_ids <- c("Analysis_kri0001", "Analysis_kri0002", "Analysis_srs0001")
   results <- gsm.core::reportingResults %>%
@@ -229,7 +233,7 @@ test_that("Report_KRI renders without an action-weighted score (#280)", {
 
   output_dir <- withr::local_tempdir()
   for (report_detail in list(NULL, detail)) {
-    output_file <- Report_KRI(
+    output_file <- quiet_render(Report_KRI(
       lCharts = charts,
       dfResults = results,
       dfMetrics = metrics,
@@ -237,10 +241,36 @@ test_that("Report_KRI renders without an action-weighted score (#280)", {
       strOutputDir = output_dir,
       strOutputFile = "no_srs0002.html",
       dfRiskScoreDetail = report_detail
-    )
+    ))
     html <- paste(readLines(file.path(output_dir, "no_srs0002.html"), warn = FALSE), collapse = "\n")
     expect_true(grepl("Widget_GroupOverview", html, fixed = TRUE))
     # Detail for a score that is not displayed never reaches the widget.
     expect_false(grepl("Undisplayed-Detail-Marker", html, fixed = TRUE))
   }
+})
+
+test_that("Report_KRI forwards the header context and How to read text (#410)", {
+  captured <- NULL
+  testthat::local_mocked_bindings(
+    RenderRmd = function(...) {
+      captured <<- list(...)
+      invisible("report.html")
+    },
+    .package = "gsm.kri"
+  )
+  args <- list(
+    lCharts = list(),
+    dfResults = data.frame(),
+    dfMetrics = data.frame(),
+    dfGroups = data.frame(),
+    strOutputFile = "report.html"
+  )
+
+  do.call(Report_KRI, args)
+  expect_equal(captured$lParams$strContext, "")
+  expect_equal(captured$lParams$strHowToRead, "")
+
+  do.call(Report_KRI, c(args, strContext = "<a href='#code'>Code</a>", strHowToRead = "<p>Caveat</p>"))
+  expect_equal(captured$lParams$strContext, "<a href='#code'>Code</a>")
+  expect_equal(captured$lParams$strHowToRead, "<p>Caveat</p>")
 })
