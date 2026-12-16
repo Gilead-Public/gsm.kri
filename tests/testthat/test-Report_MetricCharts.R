@@ -15,7 +15,7 @@ test_that("Handles all supported chart types (#53)", {
 
   expect_output(
     Report_MetricCharts(lCharts),
-    "#### Summary Charts \\{.tabset\\}"
+    "#### {.tabset}", fixed = TRUE
   )
   expect_output(Report_MetricCharts(lCharts), "scatterPlot")
   expect_output(Report_MetricCharts(lCharts), "barChart")
@@ -36,7 +36,7 @@ test_that("Handles some missing chart types (#53)", {
 
   expect_output(
     Report_MetricCharts(lCharts),
-    "#### Summary Charts \\{.tabset\\}"
+    "#### {.tabset}", fixed = TRUE
   )
   expect_output(Report_MetricCharts(lCharts), "scatterPlot")
   expect_output(Report_MetricCharts(lCharts), "timeSeries")
@@ -47,7 +47,7 @@ test_that("Handles empty input (#53)", {
 
   expect_output(
     Report_MetricCharts(lCharts),
-    "#### Summary Charts \\{.tabset\\}"
+    "#### {.tabset}", fixed = TRUE
   )
   expect_output(Report_MetricCharts(lCharts), "#### {-}")
 })
@@ -78,7 +78,7 @@ test_that("Handles missing output_label (#53)", {
 
   expect_output(
     suppressMessages(Report_MetricCharts(lCharts)),
-    "#### Summary Charts \\{.tabset\\}"
+    "#### {.tabset}", fixed = TRUE
   )
   expect_output(suppressMessages(Report_MetricCharts(lCharts)), "scatterPlot")
 })

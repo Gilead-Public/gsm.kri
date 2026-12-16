@@ -93,12 +93,12 @@ test_that("report_eligibility workflow runs with minimal inputs and renders the 
   # Report_Eligibility writes to the working directory by default.
   withr::local_dir(withr::local_tempdir())
 
-  result <- workr::RunWorkflow(
+  result <- quiet_render(workr::RunWorkflow(
     wf,
     lData,
     bReturnResult = FALSE,
     bKeepInputData = TRUE
-  )
+  ))
 
   # Inputs are subset to the eligibility metric and study/site groups.
   expect_setequal(unique(result$lData$dfResults$MetricID), "Analysis_qtl0001")
@@ -146,12 +146,12 @@ test_that("report_eligibility workflow fills the investigator name from Site gro
 
   withr::local_dir(withr::local_tempdir())
 
-  result <- workr::RunWorkflow(
+  result <- quiet_render(workr::RunWorkflow(
     wf,
     lData,
     bReturnResult = FALSE,
     bKeepInputData = TRUE
-  )
+  ))
 
   dfElig <- elig_ClassifyParticipants(
     result$lData$lListings$IE_denom,
@@ -163,6 +163,7 @@ test_that("report_eligibility workflow fills the investigator name from Site gro
 
 test_that("report_eligibility spec keeps undeclared columns when a study loads Mapped_EXCLUSION (#371)", {
   skip_if_not_installed("gsm.mapping")
+  TestAtLogLevel()
 
   wf <- GetEligibilityWorkflow()
   df <- data.frame(

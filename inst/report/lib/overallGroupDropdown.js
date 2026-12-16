@@ -75,13 +75,17 @@ function overallGroupDropdown() {
     // add container for drop-down
     const overallGroupSelectContainer = document.getElementById('overall-group-select');
 
-    // add dropdown label
-    const overallGroupSelectLabel = document.createElement("span");
-    overallGroupSelectLabel.innerHTML = "Select Group ";
+    // add dropdown label, named for the report's group level
+    const level = overallGroupSelectContainer.dataset.groupLevel;
+    const overallGroupSelectLabel = document.createElement("label");
+    overallGroupSelectLabel.className = "rm-eyebrow";
+    overallGroupSelectLabel.htmlFor = "overall-group-select-input";
+    overallGroupSelectLabel.textContent = level ? "Highlight " + level.toLowerCase() : "Highlight group";
     overallGroupSelectContainer.appendChild(overallGroupSelectLabel);
 
     // add dropdown
     const overallGroupSelect = document.createElement("select");
+    overallGroupSelect.id = "overall-group-select-input";
     overallGroupSelect.onchange = overallClick
     overallGroupSelectContainer.appendChild(overallGroupSelect);
 
