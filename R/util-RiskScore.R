@@ -102,14 +102,31 @@ SummarizeRiskScore <- function(
     stop("'WeightMax' should be the same for each 'MetricID'.")
   }
 
-  GlobalDenominator <- sum(dfMaxWeights$max_WeightMax)
+  strCoverageMetricIDs <- if ("CoverageAware" %in% names(dfWeighted)) {
+    unique(dfWeighted$MetricID[dfWeighted$CoverageAware %in% TRUE])
+  } else {
+    character(0)
+  }
+
+  GlobalDenominator <- sum(
+    dfMaxWeights$max_WeightMax[
+      !dfMaxWeights$MetricID %in% strCoverageMetricIDs
+    ]
+  )
 
   dfWeighted %>%
+    dplyr::mutate(
+      CoverageWeightMax = ifelse(
+        .data$MetricID %in% strCoverageMetricIDs,
+        .data$WeightMax,
+        0
+      )
+    ) %>%
     dplyr::group_by(.data$GroupLevel, .data$GroupID) %>%
     dplyr::summarize(
       MetricID = strMetricID,
       Numerator = sum(.data[[strWeightColumn]], na.rm = TRUE),
-      Denominator = GlobalDenominator,
+      Denominator = GlobalDenominator + sum(.data$CoverageWeightMax),
       Metric = .data$Numerator / .data$Denominator * 100,
       Score = .data$Metric,
       .groups = "drop"
