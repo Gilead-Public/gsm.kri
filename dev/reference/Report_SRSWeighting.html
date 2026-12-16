@@ -89,7 +89,7 @@ When supplied, the summary includes only metrics present in these results.</p></
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">Report_SRSWeighting</span><span class="op">(</span><span class="fu">gsm.core</span><span class="fu">::</span><span class="va"><a href="https://gilead-public.github.io/gsm.core/reference/reportingMetrics.html" class="external-link">reportingMetrics</a></span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;style&gt;.srs-weighting-summary{--srs-example-bg:#e8eef5;color:#333}.srs-weighting-summary p{max-width:80rem} .srs-weighting-table-wrap{overflow-x:auto;margin:1rem 0} .srs-weighting-table{border-collapse:collapse;width:100%;font-size:0.95em} .srs-weighting-table caption{text-align:left;font-weight:bold;margin-bottom:.5rem} .srs-weighting-table th,.srs-weighting-table td{border:1px solid #d8d8d8;padding:.55rem .7rem;text-align:center} .srs-weighting-table thead th{background:#3c587f;color:white;vertical-align:bottom} .srs-weighting-table tbody th{text-align:left;background:#f5f5f5} .srs-weighting-table tbody tr:nth-child(even) td{background:#fafafa} .srs-weighting-maximum,.srs-weighting-share{font-weight:bold} .srs-weighting-not-configured{color:#666;font-style:italic} .srs-weighting-total-row th{background:var(--srs-example-bg)!important;color:#243b5a!important;font-size:1.1em;text-align:left!important} .srs-weighting-example-subhead,.srs-weighting-table thead th.srs-weighting-example-cell{background:var(--srs-example-bg)!important;color:#243b5a!important} .srs-weighting-table tbody tr td.srs-weighting-example-cell{background:var(--srs-example-bg)} .srs-weighting-total-score{font-size:1.25em} .srs-weighting-calculator-toggle{background:#3c587f;border:0;border-radius:3px;color:white;cursor:pointer;font-weight:bold;margin:.25rem 0 1rem;padding:.55rem .9rem} .srs-weighting-calculator-toggle:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 4px #005fcc} .srs-weighting-flag-select{min-width:10rem;padding:.35rem} .srs-weighting-metric-score{font-weight:bold;white-space:nowrap}&lt;/style&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;section class="srs-weighting-summary" data-total-possible="234"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;section class="srs-weighting-summary" data-total-possible="238"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;h3&gt;Site Risk Score Overview&lt;/h3&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;p&gt;Each metric assigns points according to the site's flag. The points for all metrics are added together, then divided by the total possible points and multiplied by 100 to produce the normalized SRS.&lt;/p&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;p&gt;Each metric's maximum contribution is the highest number of points that the metric can add to the SRS, based on its largest configured weight. The contribution percentage shows how much of the total possible SRS can come from that metric.&lt;/p&gt;</span>
@@ -106,7 +106,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>              = </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;span class="srs-weighting-selected-points"&gt;0&lt;/span&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              selected points / </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             238</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              total possible points x 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;/th&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;/tr&gt;</span>
@@ -136,7 +136,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;32 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.7%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.4%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Adverse Event Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="-2" data-weight="32"&gt;Low red (-2)&lt;/option&gt;</span>
@@ -180,7 +180,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;8&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;16 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.8%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.7%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Non-Important Protocol Deviation Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="-2" data-weight="8"&gt;Low red (-2)&lt;/option&gt;</span>
@@ -202,7 +202,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;32&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;32 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.7%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.4%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Important Protocol Deviation Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="-2" data-weight="0"&gt;Low red (-2)&lt;/option&gt;</span>
@@ -224,7 +224,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;2 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.9%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.8%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Grade 3+ Lab Abnormality Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -244,7 +244,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;32&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;32 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.7%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.4%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Study Discontinuation Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -264,7 +264,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;32&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;32 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.7%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;13.4%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Premature Treatment Discontinuation Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -284,7 +284,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;2 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.9%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.8%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Query Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -304,7 +304,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;2 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.9%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.8%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Delayed Query Resolution Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -324,7 +324,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;2 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.9%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.8%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Delayed Data Entry Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -344,7 +344,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;1&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;2 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.9%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;0.8%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Data Change Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -364,7 +364,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;8&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;16 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.8%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.7%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Screen Failure Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="-2" data-weight="0"&gt;Low red (-2)&lt;/option&gt;</span>
@@ -386,7 +386,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;8&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;16 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.8%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.7%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Ineligibility"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -406,7 +406,7 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;8&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;16&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;16 points&lt;/td&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.8%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;6.7%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Premature Death Rate"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
@@ -469,6 +469,26 @@ When supplied, the summary includes only metrics present in these results.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;1.7%&lt;/td&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for Site Burden"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="1" data-weight="2"&gt;High amber (+1)&lt;/option&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="2" data-weight="4"&gt;High red (+2)&lt;/option&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;/select&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;output class="srs-weighting-metric-score" aria-live="polite"&gt;0 points&lt;/output&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;/tr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;tr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;th scope="row"&gt;SAE Timeliness&lt;/th&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-not-configured"&gt;Not configured&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-not-configured"&gt;Not configured&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;0&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;2&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td&gt;4&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-maximum"&gt;4 points&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-share"&gt;1.7%&lt;/td&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;td class="srs-weighting-example-cell srs-weighting-calculator-content" hidden=""&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             &lt;select class="srs-weighting-flag-select" aria-label="Select flag for SAE Timeliness"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="0" data-weight="0" selected=""&gt;Not flagged (0)&lt;/option&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="1" data-weight="2"&gt;High amber (+1)&lt;/option&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;option value="2" data-weight="4"&gt;High red (+2)&lt;/option&gt;</span>
