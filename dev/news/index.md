@@ -2,6 +2,12 @@
 
 ## gsm.kri (development version)
 
+- The Site KRI, Country KRI and Cross-Study overview tables no longer
+  show the Red Flags and Amber Flags count columns. The Site KRI and
+  Cross-Study reports open with action marks and score points turned
+  off, each behind its own switch, and the points switch gains a Both
+  option. Cross-Study site rows sit on a tinted band
+  ([\#416](https://github.com/Gilead-Public/gsm.kri/issues/416)).
 - The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen
   failures whether `enrollyn` arrives as `N` or `No`, matching
   gsm.mapping (Gilead-Public/gsm.mapping#207).

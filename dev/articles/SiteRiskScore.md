@@ -22,6 +22,10 @@ rates compared to other sites), a higher *weight* could be assigned to
 the AE KRI flag than the query rate KRI flag. The current default
 weights are generated from metric metadata below.
 
+    #> Installed gsm.core is newer than the snapshot at
+    #> /home/runner/work/_temp/testdata.
+    #> ℹ Using the snapshot anyway.
+
 #### Site Risk Score Overview
 
 Each metric assigns points according to the site's flag. The points for
@@ -417,16 +421,17 @@ in the same way.
 This is a recency indicator, independent of whether the decision covers
 the current finding. It does not imply risk resolution or alter either
 reported score. All KRI cells remain visible and retain their original
-flag colors. The **Show actions within 90 days** checkbox is on by
-default; turning it off removes the marks. Its state survives sorting
-and redraws, and action dates, details, and reported scores stay
+flag colors. The report opens with the marks hidden; set the **Actions
+within 90 days** switch to **On** to show them. Its state survives
+sorting and redraws, and action dates, details, and reported scores stay
 unchanged. There are no window or score-exclusion controls.
 
-Flagged cells are also shaded by the points they add to the Adjusted
-Risk Score, from light (1) to dark (32+). The **Show points in Adjusted
-Risk Score** checkbox and the **Shading** / **Numbers** switch control
-this display. The tooltip states “Adds N of M points”, or “Excluded from
-… (would add …)” for a cell that does not count.
+Flagged cells can also show the points they add to the Adjusted Risk
+Score. The **Points in Adjusted Risk Score** switch starts at **Off**;
+**Shading** shades each cell from light (1) to dark (32+), **Numbers**
+prints the points, and **Both** does both. The tooltip states “Adds N of
+M points”, or “Excluded from … (would add …)” for a cell that does not
+count.
 
 Clicking a priority score opens a compact six-column breakdown: **KRI**,
 **Flag**, **Action state**, **Last Addressed**, **Days Ago**, and
