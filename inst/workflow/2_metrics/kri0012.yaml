@@ -47,7 +47,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Mapped_ENROLL
-      strQuery: "SELECT * FROM df WHERE enrollyn ILIKE 'N%'"
+      strQuery: "SELECT * FROM df WHERE UPPER(TRIM(enrollyn)) IN ('N', 'NO')"
   - output: Analysis_Input
     name: gsm.core::Input_Rate
     params:
