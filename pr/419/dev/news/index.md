@@ -11,25 +11,20 @@ category distributions to eight metrics for the CTQ Oversight Dashboard.
   their rank within the study; it is active but does not generate risk
   signals
   ([\#378](https://github.com/Gilead-Public/gsm.kri/issues/378)).
-
 - Added the site-level Site Burden KRI `kri0022` (SB), counting the
   active studies the site’s PI is running; it ships inactive with
   placeholder thresholds
   ([\#377](https://github.com/Gilead-Public/gsm.kri/issues/377)).
-
 - Added the site-level SAE Timeliness KRI `kri0024` (SAET), the share of
   a site’s SAEs reported late, with provisional thresholds
   ([\#407](https://github.com/Gilead-Public/gsm.kri/issues/407)).
-
 - Added the site-level SDR Workload KRI `kri0025` (SDR), counting visits
   pending source data review at sites with no upcoming IMV; it ships
   inactive until its data product is available
   ([\#408](https://github.com/Gilead-Public/gsm.kri/issues/408)).
-
 - Metrics can set `RiskScoreCoverageAware: true` so sites without data
   for the metric are not scored as if they were Green
   ([\#408](https://github.com/Gilead-Public/gsm.kri/issues/408)).
-
 - Added an action-aware Adjusted Risk Score:
   [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateActionRiskScore.md),
   [`MakeActionRiskScoreDetail()`](https://gilead-public.github.io/gsm.kri/dev/reference/MakeActionRiskScoreDetail.md),
@@ -38,13 +33,11 @@ category distributions to eight metrics for the CTQ Oversight Dashboard.
   and the `srs0002` workflow, with configurable recency windows and
   action-state weighting
   ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
-
 - [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateActionRiskScore.md)
   uses the same coverage-aware denominators as
   [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/CalculateRiskScore.md)
   ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280),
   [\#408](https://github.com/Gilead-Public/gsm.kri/issues/408)).
-
 - [`Report_KRI()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_KRI.md)
   and
   [`Widget_CrossStudyRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Widget_CrossStudyRiskScore.md)
@@ -52,16 +45,13 @@ category distributions to eight metrics for the CTQ Oversight Dashboard.
   recent-action highlighting, review detail and configurable risk-score
   MetricIDs
   ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
-
 - [`Widget_CrossStudyRiskScore()`](https://gilead-public.github.io/gsm.kri/dev/reference/Widget_CrossStudyRiskScore.md)
   adds XLSX downloads of the site summary and the site/study/KRI detail
   ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
-
 - [`Report_FlagChange()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_FlagChange.md)
   and the KRI report skip flag-change output when there is no previous
   snapshot, instead of listing every flag as changed
   ([\#280](https://github.com/Gilead-Public/gsm.kri/issues/280)).
-
 - The Site KRI, Country KRI and Cross-Study reports open with a header
   card and the overview table, and keep filters in a sticky strip;
   [`Report_KRI()`](https://gilead-public.github.io/gsm.kri/dev/reference/Report_KRI.md)
@@ -69,77 +59,61 @@ category distributions to eight metrics for the CTQ Oversight Dashboard.
   [`kri_Header()`](https://gilead-public.github.io/gsm.kri/dev/reference/kri_Header.md)
   is exported
   ([\#410](https://github.com/Gilead-Public/gsm.kri/issues/410)).
-
 - The Site KRI and Country KRI reports show the Flags over Time tab
   whenever results span more than one snapshot
   ([\#410](https://github.com/Gilead-Public/gsm.kri/issues/410)).
-
 - The Site KRI and Cross-Study reports mark each KRI cell’s action
   status with a small symbol instead of a coloured box
   ([\#406](https://github.com/Gilead-Public/gsm.kri/issues/406)).
-
 - The Site KRI and Cross-Study reports can shade flagged KRI cells by
   the points they add to the Adjusted Risk Score
   ([\#409](https://github.com/Gilead-Public/gsm.kri/issues/409)).
-
 - The KRI overview tables drop the Red and Amber Flags count columns,
   and action marks and score points start switched off
   ([\#416](https://github.com/Gilead-Public/gsm.kri/issues/416)).
-
 - Flag changes in the KRI report are now a tab with a
   previous-by-current flag grid and a filterable table of changes
   ([\#415](https://github.com/Gilead-Public/gsm.kri/issues/415)).
-
 - Redesigned the Eligibility Overview with linked study, country and
   site views, a criteria map, an exportable Ineligibility Listing and
   optional pilot reporting
   ([\#371](https://github.com/Gilead-Public/gsm.kri/issues/371),
   [\#397](https://github.com/Gilead-Public/gsm.kri/issues/397)).
-
 - Added
   [`elig_Setup()`](https://gilead-public.github.io/gsm.kri/dev/reference/elig_Setup.md)
   for study-level Eligibility Overview configuration
   ([\#390](https://github.com/Gilead-Public/gsm.kri/issues/390)).
-
 - The Study Discontinuation Rate metric (`kri0006`) adds an
   `Analysis_Distributions` output by study disposition
   ([\#326](https://github.com/Gilead-Public/gsm.kri/issues/326)).
-
 - The Protocol Deviation Rate metrics (`kri0003`, `kri0004`) add an
   `Analysis_Distributions` output by PD category
   ([\#364](https://github.com/Gilead-Public/gsm.kri/issues/364)).
-
 - The Premature Treatment Discontinuation (`kri0007-2`), Ineligibility
   (`kri0014`) and IP Non-Starter (`kri0019`) metrics add
   `Analysis_Distributions` outputs
   ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
-
 - The Premature Death Rate metric (`kri0015`) adds an
   `Analysis_Distributions` output by premature death, eligibility and
   treatment-related death categories
   ([\#362](https://github.com/Gilead-Public/gsm.kri/issues/362)).
-
 - The Screen Failure Rate metric (`kri0012`) adds an
   `Analysis_Distributions` output by screen-failure reason and study
   disposition
   ([\#363](https://github.com/Gilead-Public/gsm.kri/issues/363)).
-
 - [`ipm_ClassifyParticipants()`](https://gilead-public.github.io/gsm.kri/dev/reference/ipm_ClassifyParticipants.md)
   no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already
   carries, which had left every dosed participant as Treatment ongoing
   ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361)).
-
 - Requires gsm.core v1.4.1
   ([\#326](https://github.com/Gilead-Public/gsm.kri/issues/326),
   [\#378](https://github.com/Gilead-Public/gsm.kri/issues/378)).
-
 - gsm.mapping moves from Suggests to Imports, and gsm.kri now requires
   gsm.mapping v1.4.0; custom mappings must supply the new category
   columns, which may be all `NA`
   ([\#361](https://github.com/Gilead-Public/gsm.kri/issues/361),
   [\#362](https://github.com/Gilead-Public/gsm.kri/issues/362),
   [\#363](https://github.com/Gilead-Public/gsm.kri/issues/363)).
-
 - The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen
   failures whether `enrollyn` is `N` or `No`.
 
