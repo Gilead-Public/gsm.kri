@@ -245,27 +245,45 @@ test('the overview tab bar stays when delta data adds a second tab (#410)', asyn
   await expect(page.locator('.gsm-widget.flagOverTime')).toBeVisible();
 });
 
-test('Site: a zero flag count is plain grey text and a non-zero one keeps its pill (#410)', async ({ page }) => {
-  await load(page, 'Example_SiteReport.html');
-  const styles = await page.evaluate(() => {
-    const read = (cell) => {
-      const style = getComputedStyle(cell);
-      const pill = getComputedStyle(cell, '::before');
+// The red and amber counts stay in the DOM (gsm.viz sorts and the subset
+// filter reads them) but are not shown.
+for (const [name, file] of [['Site', 'Example_SiteReport.html'], ['Country', 'Example_CountryReport.html'],
+  ['Cross-Study', 'Example_CrossStudySRS.html']]) {
+  test(`${name} overview hides the red and amber count columns (#416)`, async ({ page }) => {
+    await page.goto(fixtureUrl(file));
+    await page.waitForSelector('table.group-overview tbody tr td', { timeout: 20000 });
+    const out = await page.evaluate(() => {
+      const visible = (cell) => getComputedStyle(cell).display !== 'none';
+      const counts = [...document.querySelectorAll(
+        'table.group-overview .group-overview--nRedFlags, table.group-overview .group-overview--nAmberFlags')];
+      const head = [...document.querySelector('table.group-overview thead tr:last-child').children].filter(visible);
+      const rows = [...document.querySelectorAll('table.group-overview tbody tr')]
+        .filter((row) => !row.querySelector('td[colspan]'));
       return {
-        color: style.color, weight: style.fontWeight,
-        pill: pill.content !== 'none' && pill.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        counts: counts.length, shown: counts.filter(visible).length,
+        headers: head.map((th) => th.textContent.trim()),
+        aligned: rows.every((row) => [...row.children].filter(visible).length === head.length),
+        rows: rows.length
       };
-    };
-    const cells = [...document.querySelectorAll('table.group-overview td.group-overview--nAmberFlags')];
-    return {
-      zero: cells.filter((cell) => cell.textContent.trim() === '0').map(read),
-      positive: cells.filter((cell) => cell.textContent.trim() !== '0').map(read)
-    };
+    });
+    expect(out.counts).toBeGreaterThan(0);
+    expect(out.shown).toBe(0);
+    expect(out.headers).not.toContain('Red Flags');
+    expect(out.headers).not.toContain('Amber Flags');
+    expect(out.rows).toBeGreaterThan(0);
+    expect(out.aligned).toBe(true);
   });
-  expect(styles.zero.length).toBeGreaterThan(0);
-  expect(styles.positive.length).toBeGreaterThan(0);
-  styles.zero.forEach((s) => expect(s).toEqual({ color: 'rgb(140, 149, 159)', weight: '400', pill: false }));
-  styles.positive.forEach((s) => expect(s.pill).toBe(true));
+}
+
+test('Site subset filter still filters by the hidden amber count (#416)', async ({ page }) => {
+  await load(page, 'Example_SiteReport.html');
+  const rows = page.locator('.Widget_GroupOverview table.group-overview tbody tr');
+  const select = page.locator('.Widget_GroupOverview .group-overview--action-controls select, .Widget_GroupOverview select').first();
+  await select.selectOption('all');
+  const all = await rows.count();
+  await select.selectOption('amber');
+  await expect.poll(() => rows.count()).toBeLessThan(all);
+  expect(await rows.count()).toBeGreaterThan(0);
 });
 
 // Flags over Time: one heading row per site or country, its risk signals folded underneath.
