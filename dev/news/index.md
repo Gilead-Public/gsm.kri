@@ -2,6 +2,9 @@
 
 ## gsm.kri (development version)
 
+- The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen
+  failures whether `enrollyn` arrives as `N` or `No`, matching
+  gsm.mapping (Gilead-Public/gsm.mapping#207).
 - The `kri0024` workflow now declares subject-level
   `drv_sae_exposure_period` from `Mapped_SUBJ`, exposing the updated SAE
   exposure-period contract without changing the timeliness metric
