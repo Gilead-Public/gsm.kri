@@ -1,0 +1,41 @@
+/* Site and Country KRI report layout, inlined by Report_KRI.Rmd after rm.css.
+   Literal hex rather than var(--...) tokens: the pkgdown embed loads neither
+   styles.css nor its tokens. */
+/* Wide tables get the page width; the contents list keeps its own column. */
+div.main-container { max-width: 1760px; }
+/* styles.css hides the first contents entry, a heading this report no longer has. */
+#TOC #tocify-header0 { display: block; }
+.kri-pill-red { border-color: #f3b0b0; background-color: #fff1f1; }
+.kri-pill-amber { border-color: #f2d28a; background-color: #fff7e3; }
+.kri-pill-red i, .kri-pill-amber i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.kri-pill-red i { background-color: #FF5859; }
+.kri-pill-amber i { background-color: #FEAA02; }
+/* The pills carry the short study table, so the card shows only the full one,
+   whose display: none is inline. */
+#kri-study #study_table, #kri-study .toggle { display: none; }
+#kri-study #study_table_hide { display: block !important; }
+#kri-study table { width: auto; }
+/* Highlight strip */
+#overall-group-select { margin: 12px 0 8px; font-size: 13px; }
+#overall-group-select select { border: 1px solid #3C587F; border-radius: 16px; background-color: #ffffff; color: #3C587F; padding: 3px 10px; font-size: 13px; max-width: 320px; }
+#overall-group-select .kri-sp { flex: 1; }
+/* The overview table starts high on the page: a short section head, the
+   summary as one paragraph, compact tabs and the table controls on one row. */
+.kri-overview > h2 { margin: 4px 0 4px; font-size: 26px; }
+.kri-summary { margin: 0 0 6px; }
+.kri-summary > div, .kri-summary ul, .kri-summary li, .kri-summary li > div { display: inline; margin: 0; padding: 0; }
+.kri-summary ul::before { content: " "; }
+.kri-summary li + li::before { content: "\00B7  "; color: #8c959f; }
+.gsm-overview-table .nav-tabs > li > a { padding: 6px 12px; }
+.gsm-overview-table .nav-tabs.kri-single-tab { display: none; }
+.gsm-overview-table .tab-pane { padding-top: 4px; }
+.gsm-overview-table .Widget_GroupOverview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.gsm-overview-table .Widget_GroupOverview > .group-overview--scroll { flex: 0 0 100%; min-width: 0; }
+/* Chart tabsets have no heading text. */
+.section.tabset > h4:empty { display: none; }
+.group-overview--scroll { overflow-x: auto; border: 1px solid #dfe5ec; border-radius: 8px; }
+.Widget_GroupOverview { height: auto !important; }
+/* KRI sections fold under Results in the contents list. */
+#TOC .kri-toc-fold { display: none !important; }
+#TOC .kri-toc-exp { float: right; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #6e7781; font-size: 12px; line-height: 1.2; padding: 0 4px; cursor: pointer; }
+#TOC .kri-toc-exp:hover, #TOC .kri-toc-exp:focus-visible { border-color: #d0d7de; background-color: #f6f8fa; color: #3C587F; }

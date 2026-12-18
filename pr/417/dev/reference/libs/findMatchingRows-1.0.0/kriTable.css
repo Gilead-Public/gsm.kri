@@ -1,0 +1,114 @@
+/* Group overview table style for the KRI reports: white header, hairline rows,
+   red and amber counts as tinted pills, group column pinned for sideways scroll.
+   CSS only, over the gsm.viz markup. Literal hex rather than var(--...) tokens:
+   the pkgdown embed loads neither styles.css nor its tokens. */
+table.group-overview { border-collapse: separate; border-spacing: 0; font-size: 13.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+table.group-overview > thead > tr > th { background-color: #ffffff; color: #57606a; font-weight: 500; font-size: 11px; letter-spacing: 0.02em; padding: 9px 3px 8px; vertical-align: bottom; border-bottom: 1px solid #8c959f; }
+table.group-overview > thead > tr > th.group-overview--group { font-size: 12px; padding: 9px 6px 8px; }
+table.group-overview > tbody > tr > td { height: 30px; padding: 0 6px; border-top: 1px solid #eef0f2; }
+table.group-overview > tbody > tr:first-child > td { border-top: 0; }
+table.group-overview > tbody > tr > td.group-overview--metric { width: auto; min-width: 27px; padding: 0 3px; }
+table.group-overview > tbody > tr:hover { background-color: #f6f9fd !important; }
+/* The group column stays in view while the table scrolls sideways. Metric
+   cells can be positioned, and a positioned cell paints over a sticky column
+   without a z-index. A full-width detail row (colspan) is not pinned. */
+table.group-overview > thead > tr > th:first-child,
+table.group-overview > tbody > tr > td:first-child:not([colspan]) { position: sticky; left: 0; background-color: #ffffff; box-shadow: 1px 0 0 #dfe5ec; text-align: left; white-space: nowrap; padding: 0 14px 0 12px; }
+table.group-overview > tbody > tr > td:first-child:not([colspan]) { z-index: 1; color: #24292f; font-weight: 500; }
+table.group-overview > thead > tr > th:first-child { z-index: 2; padding: 9px 14px 8px 12px; }
+table.group-overview > tbody > tr:hover > td:first-child:not([colspan]) { background-color: #e7eef8; }
+/* Flag counts: a tinted pill behind the number instead of a saturated cell. */
+table.group-overview td.group-overview--nRedFlags,
+table.group-overview td.group-overview--nAmberFlags { position: relative; z-index: 0; background-color: transparent; font-weight: 700; }
+table.group-overview td.group-overview--nRedFlags::before,
+table.group-overview td.group-overview--nAmberFlags::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; width: 30px; height: 20px; margin: -10px 0 0 -15px; border-radius: 10px; }
+table.group-overview td.group-overview--nRedFlags { color: #a11219; }
+table.group-overview td.group-overview--nRedFlags::before { background-color: #ffdfe0; }
+table.group-overview td.group-overview--nAmberFlags { color: #7a4d00; }
+table.group-overview td.group-overview--nAmberFlags::before { background-color: #ffecc2; }
+/* A zero count reads as quiet text, not a pill (class set by the widget script). */
+table.group-overview td.gsm-count-zero { color: #8c959f; font-weight: 400; }
+table.group-overview td.gsm-count-zero::before { content: none; }
+/* Flags over Time uses the overview table's look. gt scopes its own rules to
+   a generated id, so these need !important to win. */
+.Widget_FlagOverTime .flag-over-time-content > div { display: inline-block; margin-top: 6px; border: 1px solid #dfe5ec; border-radius: 8px; overflow: hidden; }
+.Widget_FlagOverTime .gt_table { margin: 0 !important; border: 0 !important; border-collapse: separate !important; border-spacing: 0; font-family: inherit !important; font-size: 13.5px !important; line-height: 1.3 !important; font-variant-numeric: tabular-nums; color: #24292f !important; }
+/* The tab already names the table. */
+.Widget_FlagOverTime .gt_table tr.gt_heading { display: none; }
+.Widget_FlagOverTime .gt_table thead th { background-color: #ffffff !important; color: #57606a !important; font-weight: 500 !important; font-size: 11px !important; letter-spacing: 0.02em; padding: 9px 12px 8px !important; vertical-align: bottom !important; border: 0 !important; border-bottom: 1px solid #8c959f !important; }
+.Widget_FlagOverTime .gt_table thead th.gt_column_spanner_outer { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.Widget_FlagOverTime .gt_table .gt_column_spanner { border-bottom: 1px solid #dfe5ec !important; padding-bottom: 3px !important; }
+.Widget_FlagOverTime .gt_table td.gt_row { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #eef0f2 !important; font-size: 13.5px !important; }
+.Widget_FlagOverTime .gt_table tbody tr:hover > td.gt_row { background-color: #f6f9fd; }
+.Widget_FlagOverTime .gt_table th.gt_group_heading { height: 30px; padding: 0 12px !important; border: 0 !important; border-top: 1px solid #dfe5ec !important; background-color: #f6f8fa !important; color: #24292f !important; font-size: 13.5px !important; font-weight: 500 !important; text-align: left; }
+/* Collapsible groups. !important on the fold beats the subset filter's inline display. */
+.Widget_FlagOverTime .gt_table tr.fot-folded { display: none !important; }
+.Widget_FlagOverTime .gt_table tr.gt_group_heading_row { cursor: pointer; }
+.Widget_FlagOverTime .fot-toggle { padding: 0; margin-right: 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.Widget_FlagOverTime .fot-toggle::before { content: ""; display: inline-block; margin: 0 9px 2px 2px; border: solid #57606a; border-width: 0 1.5px 1.5px 0; padding: 2.5px; transform: rotate(-45deg); transition: transform 0.1s; }
+.Widget_FlagOverTime .fot-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+.Widget_FlagOverTime .fot-pill { display: inline-block; min-width: 30px; height: 20px; margin-left: 4px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.Widget_FlagOverTime .fot-count--red { background-color: #ffdfe0; color: #a11219; }
+.Widget_FlagOverTime .fot-count--amber { background-color: #ffecc2; color: #7a4d00; }
+.Widget_FlagOverTime .fot-new { background-color: #ddebf9; color: #1f5a96; font-weight: 500; }
+.Widget_FlagOverTime .fot-all { margin-left: 8px; padding: 2px 10px; border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff; color: #24292f; font: inherit; cursor: pointer; }
+.Widget_FlagOverTime .fot-all:hover { background: #f6f8fa; }
+.Widget_FlagOverTime > div:first-child:not(.flag-over-time-content) { font-size: 12px !important; color: #57606a !important; }
+/* Flag changes section: a was/now grid, three counts and a table of changes. */
+.gsm-flag-changes .gfc-summary { margin: 0 0 12px; color: #24292f; }
+.gsm-flag-changes .gfc-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; margin-bottom: 14px; }
+.gsm-flag-changes .gfc-flag { display: inline-flex; justify-content: center; width: 16px; }
+.gsm-flag-changes button:focus-visible { outline: 2px solid #3C587F; outline-offset: 2px; }
+.gsm-flag-changes .gfc-grid { width: auto; margin: 0; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.gsm-flag-changes .gfc-grid th { padding: 0 8px 0 0; border: 0; background: none; color: #57606a; font-size: 11px; font-weight: 500; letter-spacing: 0.02em; text-align: left; white-space: nowrap; }
+.gsm-flag-changes .gfc-grid thead th { padding: 0 0 3px; text-align: center; }
+.gsm-flag-changes .gfc-grid th .gfc-flag { margin-right: 4px; }
+.gsm-flag-changes .gfc-grid td { padding: 0; border: 0; }
+.gsm-flag-changes .gfc-corner { position: relative; width: 104px; height: 30px; }
+.gsm-flag-changes .gfc-corner span { position: absolute; color: #8c959f; }
+.gsm-flag-changes .gfc-corner span:first-child { left: 0; bottom: 2px; }
+.gsm-flag-changes .gfc-corner span:last-child { right: 8px; top: 0; }
+.gsm-flag-changes .gfc-cell { width: 76px; height: 34px; border: 1px solid transparent; border-radius: 6px; color: #24292f; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.gsm-flag-changes .gfc-cell:hover:not(:disabled) { border-color: #3C587F; }
+.gsm-flag-changes .gfc-cell[aria-pressed="true"] { border-color: #3C587F; box-shadow: 0 0 0 2px #3C587F; }
+.gsm-flag-changes .gfc-cell:disabled { border-color: #eef0f2; cursor: default; }
+/* The diagonal is hatched: an unchanged flag is not a change. */
+.gsm-flag-changes .gfc-same { width: 76px; height: 34px; border-radius: 6px; background: repeating-linear-gradient(135deg, #ffffff 0 5px, #f1f3f5 5px 6px); }
+.gsm-flag-changes .gfc-kinds { display: flex; flex-direction: column; gap: 6px; padding-top: 30px; }
+.gsm-flag-changes .gfc-kind { display: flex; align-items: baseline; gap: 8px; min-width: 170px; padding: 5px 12px; border: 1px solid #dfe5ec; border-left-width: 3px; border-radius: 8px; background-color: #ffffff; color: #24292f; font: inherit; text-align: left; cursor: pointer; }
+.gsm-flag-changes .gfc-kind b { min-width: 34px; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.gsm-flag-changes .gfc-kind span { color: #57606a; font-size: 13px; }
+.gsm-flag-changes .gfc-kind:hover { border-color: #3C587F; }
+.gsm-flag-changes .gfc-kind[aria-pressed="true"] { border-color: #3C587F; background-color: #f6f9fd; box-shadow: 0 0 0 1px #3C587F; }
+.gsm-flag-changes .gfc-kind--worse { border-left-color: #a11219; }
+.gsm-flag-changes .gfc-kind--first { border-left-color: #3C587F; }
+.gsm-flag-changes .gfc-kind--better { border-left-color: #2e7d32; }
+.gsm-flag-changes .gfc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 8px; color: #57606a; font-size: 13px; }
+/* Same look as the Shading/Numbers switch above the overview table. */
+.gsm-flag-changes .gfc-switch { display: inline-flex; border: 1px solid #3C587F; border-radius: 16px; overflow: hidden; }
+.gsm-flag-changes .gfc-switch button { border: none; background-color: #ffffff; color: #3C587F; font: inherit; font-size: 13px; padding: 3px 12px; cursor: pointer; }
+.gsm-flag-changes .gfc-switch button + button { border-left: 1px solid #3C587F; }
+.gsm-flag-changes .gfc-switch button[aria-pressed="true"] { background-color: #3C587F; color: #ffffff; }
+.gsm-flag-changes .gfc-clear { padding: 0 0 0 6px; border: 0; background: none; color: #3C587F; font: inherit; text-decoration: underline; cursor: pointer; }
+.gsm-flag-changes .gfc-frame { max-height: 470px; overflow: auto; border: 1px solid #dfe5ec; border-radius: 8px; }
+.gsm-flag-changes .gfc-table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 13.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.gsm-flag-changes .gfc-table th { position: sticky; top: 0; z-index: 1; padding: 9px 10px 8px; border: 0; border-bottom: 1px solid #8c959f; background-color: #ffffff; color: #57606a; font-size: 11px; font-weight: 500; letter-spacing: 0.02em; text-align: center; vertical-align: bottom; white-space: nowrap; }
+.gsm-flag-changes .gfc-table td { height: 30px; padding: 0 10px; border: 0; border-top: 1px solid #eef0f2; text-align: center; white-space: nowrap; }
+.gsm-flag-changes .gfc-table tbody tr:first-child td { border-top: 0; }
+.gsm-flag-changes .gfc-table tbody tr:hover { background-color: #f6f9fd; }
+.gsm-flag-changes .gfc-table .gfc-l { text-align: left; }
+.gsm-flag-changes .gfc-table .gfc-r { text-align: right; }
+.gsm-flag-changes .gfc-group { font-weight: 500; }
+.gsm-flag-changes .gfc-row--worse .gfc-group { box-shadow: inset 3px 0 0 #a11219; }
+.gsm-flag-changes .gfc-row--first .gfc-group { box-shadow: inset 3px 0 0 #3C587F; }
+.gsm-flag-changes .gfc-row--better .gfc-group { box-shadow: inset 3px 0 0 #2e7d32; }
+.gsm-flag-changes .gfc-abbr { display: inline-block; min-width: 52px; font-weight: 500; }
+.gsm-flag-changes .gfc-muted { color: #57606a; }
+.gsm-flag-changes .gfc-delta { display: inline-block; min-width: 48px; margin-left: 6px; color: #8c959f; font-size: 12px; text-align: left; }
+.gsm-flag-changes .gfc-n { font-weight: 700; }
+.gsm-flag-changes .gfc-zero { color: #8c959f; font-weight: 400; }
+.gsm-flag-changes .gfc-table td.gfc-chips { padding: 4px 10px; white-space: normal; }
+.gsm-flag-changes .gfc-chip { display: inline-flex; align-items: center; gap: 2px; margin: 2px 6px 2px 0; padding: 1px 6px 1px 8px; border: 1px solid #eef0f2; border-radius: 10px; background-color: #f6f8fa; font-size: 12px; font-weight: 500; }
+.gsm-flag-changes .gfc-chip i { width: 8px; height: 1px; background-color: #8c959f; }
+.gsm-flag-changes .gfc-chip--worse { border-color: #ffdfe0; background-color: #fff5f5; }
+.gsm-flag-changes .gfc-chip--better { border-color: #d7ebd8; background-color: #f3faf3; }
