@@ -275,6 +275,42 @@ for (const [name, file] of [['Site', 'Example_SiteReport.html'], ['Country', 'Ex
   });
 }
 
+test('Cross-Study site rows sit on a tinted band above indented study rows (#416)', async ({ page }) => {
+  await page.goto(fixtureUrl('Example_CrossStudySRS.html'));
+  await page.waitForSelector('.site-summary', { timeout: 20000 });
+  await page.locator('#expand-all').click();
+  const style = () => page.evaluate(() => {
+    const read = (el) => {
+      const s = getComputedStyle(el);
+      return { background: s.backgroundColor, color: s.color, size: s.fontSize, weight: s.fontWeight,
+        ruleWidth: parseFloat(s.borderTopWidth), ruleColor: s.borderTopColor, indent: s.paddingLeft };
+    };
+    const bodies = [...document.querySelectorAll('tbody[id^="site-tbody-"]')]
+      .filter((body) => body.style.display !== 'none');
+    return {
+      first: read(bodies[0].querySelector('tr.site-summary > td')),
+      second: read(bodies[1].querySelector('tr.site-summary > td')),
+      label: read(bodies[0].querySelector('tr[data-study-id] > td.group-overview--GroupLabel')),
+      selected: [...document.querySelectorAll('tr.study-row-selected > td:first-child')].map(read)
+    };
+  });
+  const out = await style();
+  expect(out.second).toMatchObject({ background: 'rgb(233, 238, 245)', color: 'rgb(27, 45, 74)',
+    size: '14.5px', weight: '700', ruleColor: 'rgb(140, 149, 159)' });
+  expect(out.second.ruleWidth).toBeGreaterThan(0);
+  expect(out.first.background).toBe('rgb(233, 238, 245)');
+  expect(out.first.ruleWidth).toBe(0);
+  expect(out.label).toMatchObject({ color: 'rgb(87, 96, 106)', indent: '36px' });
+
+  // A selected study keeps its highlight over the new study-label style.
+  await page.locator('#study-filter-toggle').click();
+  await page.locator('#study-filter input[type="checkbox"]').first().click();
+  await page.locator('#study-filter-toggle').click();
+  const selected = (await style()).selected;
+  expect(selected.length).toBeGreaterThan(0);
+  selected.forEach((cell) => expect(cell.background).toBe('rgb(255, 243, 205)'));
+});
+
 test('Site subset filter still filters by the hidden amber count (#416)', async ({ page }) => {
   await load(page, 'Example_SiteReport.html');
   const rows = page.locator('.Widget_GroupOverview table.group-overview tbody tr');
