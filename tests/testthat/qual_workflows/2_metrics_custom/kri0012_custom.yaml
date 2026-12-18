@@ -35,7 +35,7 @@ steps:
     name: RunQuery
     params:
       df: Mapped_ENROLL
-      strQuery: "SELECT * FROM df WHERE enrollyn = 'N'"
+      strQuery: "SELECT * FROM df WHERE enrollyn ILIKE 'N%'"
   - output: Analysis_Input
     name: Input_Rate
     params:

@@ -1,5 +1,6 @@
 # gsm.kri (development version)
 
+- The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen failures whether `enrollyn` arrives as `N` or `No`, matching gsm.mapping (Gilead-Public/gsm.mapping#207).
 - The `kri0024` workflow now declares subject-level `drv_sae_exposure_period` from `Mapped_SUBJ`, exposing the updated SAE exposure-period contract without changing the timeliness metric calculation.
 - New site-level SAE Timeliness metric `kri0024` (SAET) for the Site Risk Score (#407, Gilead-BioStats/gsm.roadmap#451). The numerator counts late SAEs (`drv_sae_late_flag = "Y"`); the denominator counts all reported SAEs, including those with missing flags. There is no 90-day lookback or sequence-based status. Sites are scored using a binary normal approximation and adjusted z-scores. Sites without SAEs and studies without any assessable SAE flags get no result. The metric ships active and coverage-aware, with provisional upper-tail thresholds `"2,3"`, weights `"0,2,4"`, and a minimum of 3 reported SAEs pending sign-off.
 - The Site KRI, Country KRI and Cross-Study reports open with a header card and show the overview table on the first screen. The group highlight and the Cross-Study filters sit in a strip that stays visible while scrolling. `Report_KRI()` gains `strContext` and `strHowToRead`, and `kri_Header()` is exported (#410).

@@ -72,6 +72,18 @@ test_that("kri0012 breaks screened participants down by drv_study_disposition (#
   expect_dist_counts(dist, "Denominator", enroll, "drv_study_disposition")
 })
 
+test_that("kri0012 counts Yes/No enrollyn like Y/N (Gilead-Public/gsm.mapping#207)", {
+  lYesNo <- kri0012_fixture()
+  lYesNo$Mapped_ENROLL$enrollyn <- unname(
+    c(Y = "Yes", N = "No")[lYesNo$Mapped_ENROLL$enrollyn]
+  )
+
+  expect_equal(
+    run_kri0012(lYesNo)$Analysis_Summary,
+    run_kri0012()$Analysis_Summary
+  )
+})
+
 test_that("kri0012 distribution totals reconcile with the KRI (#363)", {
   res <- run_kri0012()
   dist <- res$Analysis_Distributions
