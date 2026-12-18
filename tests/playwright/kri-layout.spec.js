@@ -311,6 +311,20 @@ test('Cross-Study site rows sit on a tinted band above indented study rows (#416
   selected.forEach((cell) => expect(cell.background).toBe('rgb(255, 243, 205)'));
 });
 
+test('the Cross-Study study-label style stays inside its own table (#416)', async ({ page }) => {
+  await page.goto(fixtureUrl('Example_CrossStudySRS.html'));
+  await page.waitForSelector('.site-summary', { timeout: 20000 });
+  // A group overview table from another widget on the same page.
+  const other = await page.evaluate(() => {
+    const table = document.createElement('table');
+    table.className = 'group-overview';
+    table.innerHTML = '<tbody><tr><td class="group-overview--GroupLabel">0X1 (Doe)</td></tr></tbody>';
+    document.body.appendChild(table);
+    return getComputedStyle(table.querySelector('td')).paddingLeft;
+  });
+  expect(other).not.toBe('36px');
+});
+
 test('Site subset filter still filters by the hidden amber count (#416)', async ({ page }) => {
   await load(page, 'Example_SiteReport.html');
   const rows = page.locator('.Widget_GroupOverview table.group-overview tbody tr');

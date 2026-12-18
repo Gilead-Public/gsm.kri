@@ -93,7 +93,7 @@ function renderCrossStudyRiskScoreTable(el, input) {
             .cross-study-frame table { margin-bottom: 0; }
             /* A tinted band and an indented study label let reviewers see at a glance where one site ends and the next begins. */
             table.group-overview > tbody > tr.site-summary:first-child > td { border-top: 1px solid #8c959f; background-color: #e9eef5; color: #1b2d4a; font-size: 14.5px; font-weight: 700; padding: 8px 12px; text-align: left; }
-            table.group-overview > tbody > tr:not(.site-summary) > td.group-overview--GroupLabel { padding-left: 36px; color: #57606a; }
+            table.cross-study-unified-table > tbody > tr:not(.site-summary) > td.group-overview--GroupLabel { padding-left: 36px; color: #57606a; }
             table.group-overview > tbody:first-of-type > tr.site-summary:first-child > td { border-top: 0; }
         </style>
         <div class="cross-study-container">`;

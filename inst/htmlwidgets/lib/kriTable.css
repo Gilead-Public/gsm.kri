@@ -76,7 +76,7 @@ table.group-overview .group-overview--nAmberFlags { display: none; }
 .gsm-flag-changes .gfc-kind--first { border-left-color: #3C587F; }
 .gsm-flag-changes .gfc-kind--better { border-left-color: #2e7d32; }
 .gsm-flag-changes .gfc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 8px; color: #57606a; font-size: 13px; }
-/* Same look as the Shading/Numbers switch above the overview table. */
+/* Same look as the points switch above the overview table. */
 .gsm-flag-changes .gfc-switch { display: inline-flex; border: 1px solid #3C587F; border-radius: 16px; overflow: hidden; }
 .gsm-flag-changes .gfc-switch button { border: none; background-color: #ffffff; color: #3C587F; font: inherit; font-size: 13px; padding: 3px 12px; cursor: pointer; }
 .gsm-flag-changes .gfc-switch button + button { border-left: 1px solid #3C587F; }
