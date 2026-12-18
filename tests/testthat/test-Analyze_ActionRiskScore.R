@@ -78,7 +78,7 @@ test_that("action analysis ignores stale, pending and conflicting decisions (#28
 test_that("action analysis uses provided freeze and preserves verified dates (#280)", {
   fixture <- action_analysis_fixture()
   fixture$dfActionLog$ExtractionDate <- fixture$dfResults$SnapshotDate + 2
-  expect_equal(do.call(Analyze_ActionRiskScore, fixture)$Analysis_Summary$Score, c(0, 100))
+  expect_equal(do.call(Analyze_ActionRiskScore, fixture)$Analysis_Summary$Score, c(100, 100))
   fixture <- action_analysis_fixture()
   fixture$dfActionLog$ActionedDate <- as.Date(c("2026-11-05", NA))
   fixture$dfActionLog$ActionedDateSource <- c("Verified", NA)

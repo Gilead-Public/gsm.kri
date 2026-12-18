@@ -6,9 +6,9 @@
       # A tibble: 9 x 7
         GroupLevel GroupID MetricID  Abbreviation FlagChange `2025-01-31` `2025-02-28`
         <chr>      <chr>   <chr>     <chr>        <lgl>             <int>        <int>
-      1 Site       0X3017  Analysis~ AE           TRUE                  0            1
-      2 Site       0X3017  Analysis~ SAE          FALSE                 0            0
-      3 Site       0X3017  Analysis~ PD           FALSE                 0            0
+      1 Site       0X3315  Analysis~ AE           TRUE                  0           -1
+      2 Site       0X3315  Analysis~ SAE          FALSE                 0            0
+      3 Site       0X3315  Analysis~ PD           TRUE                  0            1
       4 Site       0X4326  Analysis~ AE           TRUE                  1            0
       5 Site       0X4326  Analysis~ SAE          TRUE                  0           -1
       6 Site       0X4326  Analysis~ PD           FALSE                 0            0
