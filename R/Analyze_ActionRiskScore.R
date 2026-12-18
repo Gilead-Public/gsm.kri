@@ -32,8 +32,6 @@ Analyze_ActionRiskScore <- function(
   is_blank <- function(x) length(x) == 1L && (is.na(x) || identical(x, ""))
   if (is_blank(dActionExtractionDate)) dActionExtractionDate <- NULL
   if (is_blank(dActionAsOfDate)) dActionAsOfDate <- NULL
-  if (is.null(dActionExtractionDate) && is.data.frame(dfActionLog) && nrow(dfActionLog) > 0L &&
-      inherits(dfActionLog$ExtractionDate, "Date")) dActionExtractionDate <- max(dfActionLog$ExtractionDate)
   detail <- MakeActionRiskScoreDetail(
     dfResults, dfWeights, dfActionLog, intActionWindowDays = intActionWindowDays,
     strActionPolicy = strActionPolicy, bActionHistoryComplete = bActionHistoryComplete,
