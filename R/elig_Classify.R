@@ -122,7 +122,9 @@ elig_ClassifyParticipants <- function(dfExclusion, dfGroups = NULL, strMode = c(
     pd_dates = col("dvdtm"),
     pd_terms = col("eligibility_criteria")
   )
-  if (all(c("pd_important", "pd_nonimportant") %in% names(dfExclusion))) {
+  if (all(c("pd_important", "pd_nonimportant") %in% names(dfExclusion)) &&
+      any(!is.na(dfExclusion$pd_important)) &&
+      any(!is.na(dfExclusion$pd_nonimportant))) {
     df$flag_pd_important <- yn(col("pd_important"))
     df$flag_pd_nonimportant <- yn(col("pd_nonimportant"))
   }
