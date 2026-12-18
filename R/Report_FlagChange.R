@@ -50,10 +50,13 @@ Report_FlagChange <- function(dfResults) {
   if (length(setdiff(required_cols, colnames(dfResults))) > 0) {
     return(invisible(NULL))
   }
-  # Results without history (e.g. a single snapshot) can still carry the delta
-  # columns, all NA. Without a previous flag every current flag would read as a
-  # new change, so treat these like missing delta columns.
-  if (all(is.na(dfResults$Flag_Previous))) {
+  # Unscored previous results still establish snapshot history.
+  previous_cols <- intersect(
+    c("SnapshotDate_Previous", "Flag_Previous", "Score_Previous",
+      "Numerator_Previous", "Denominator_Previous", "Metric_Previous"),
+    names(dfResults)
+  )
+  if (all(vapply(dfResults[previous_cols], function(x) all(is.na(x)), logical(1)))) {
     return(invisible(NULL))
   }
   # if GroupLabel/MetricLabel columns are missing use GroupID/MetricID
