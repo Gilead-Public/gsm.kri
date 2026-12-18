@@ -1,49 +1,12 @@
-# gsm.kri (development version)
+# gsm.kri v1.10.0
 
-- The Site KRI, Country KRI and Cross-Study overview tables no longer show the Red Flags and Amber Flags count columns. The Site KRI and Cross-Study reports open with action marks and score points turned off, each behind its own switch, and the points switch gains a Both option. Cross-Study site rows sit on a tinted band (#416).
-- The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen failures whether `enrollyn` arrives as `N` or `No`, matching gsm.mapping (Gilead-Public/gsm.mapping#207).
-- The `kri0024` workflow now declares subject-level `drv_sae_exposure_period` from `Mapped_SUBJ`, exposing the updated SAE exposure-period contract without changing the timeliness metric calculation.
-- New site-level SAE Timeliness metric `kri0024` (SAET) for the Site Risk Score (#407, Gilead-BioStats/gsm.roadmap#451). The numerator counts late SAEs (`drv_sae_late_flag = "Y"`); the denominator counts all reported SAEs, including those with missing flags. There is no 90-day lookback or sequence-based status. Sites are scored using a binary normal approximation and adjusted z-scores. Sites without SAEs and studies without any assessable SAE flags get no result. The metric ships active and coverage-aware, with provisional upper-tail thresholds `"2,3"`, weights `"0,2,4"`, and a minimum of 3 reported SAEs pending sign-off.
-- The Site KRI, Country KRI and Cross-Study reports open with a header card and show the overview table on the first screen. The group highlight and the Cross-Study filters sit in a strip that stays visible while scrolling. `Report_KRI()` gains `strContext` and `strHowToRead`, and `kri_Header()` is exported (#410).
-- The Site KRI and Cross-Study reports mark each KRI cell's action status with a small navy symbol instead of a coloured box. Flagged cells with no action in 90 days get their own mark, and 'No Action' reads 'No action needed' in the legend (#406).
-- The Site KRI and Cross-Study reports shade each flagged KRI cell by the points it adds to the Adjusted Risk Score and state the points in the tooltip. A switch shows the number instead (#409).
-- The Site KRI and Country KRI reports show the Flags over Time tab whenever the results span more than one snapshot, in the overview table's style (#410).
-- Flag changes in the KRI report is a tab beside the overview table: a grid of previous flag by current flag and a table of the changes, by signal or by group, instead of an expandable list. Grid cells and the worsened, improved and first-flag counts filter the table (#415).
+This minor release adds the Enrollment, Site Burden, SAE Timeliness and SDR Workload site KRIs and an action-weighted Adjusted Risk Score, redesigns the KRI reports and the Eligibility Overview, and adds category distributions to eight metrics for the CTQ Oversight Dashboard.
+
+- Added the site-level Enrollment KRI `kri0021` (ENR): the site's share of the study's enrolled participants, flagged by rank within the study (Red for the top 10% of sites, Yellow for the next 10%) and weighted 8 and 4 in the Site Risk Score. Sites are scored with `gsm.core::Analyze_PercentileRank()` (Gilead-Public/gsm.core#235). The KRI is active but does not generate risk signals (#378).
+- Added the site-level Site Burden KRI `kri0022` (SB): the number of active studies the site's PI is running across sponsors, from `Mapped_BURDEN`. Sites without DQS coverage count as 0 active studies. Red and Yellow weigh 4 and 2 in the Site Risk Score. It ships inactive with placeholder thresholds until they are signed off (#377).
+- New site-level SAE Timeliness metric `kri0024` (SAET) for the Site Risk Score (#407, Gilead-BioStats/gsm.roadmap#451). The numerator counts late SAEs (`drv_sae_late_flag = "Y"`); the denominator counts all reported SAEs, including those with missing flags. There is no 90-day lookback or sequence-based status. Sites are scored using a binary normal approximation and adjusted z-scores. Sites without SAEs and studies without any assessable SAE flags get no result. The metric ships active and coverage-aware, with provisional upper-tail thresholds `"2,3"`, weights `"0,2,4"`, and a minimum of 3 reported SAEs pending sign-off. The workflow also declares the subject-level `drv_sae_exposure_period` from `Mapped_SUBJ` for downstream use; the metric calculation does not use it.
 - Added the site-level SDR Workload KRI `kri0025` (SDR): participant visits pending source data review at sites with no interim monitoring visit (IMV) planned in the next six weeks, from `Mapped_SDRWORKLOAD`. `Analysis_Input` is one row per site (no participant-level `SubjectID`), and its numerator is 0 when an IMV is planned, so a planned IMV scores 0 (Green). Yellow is more than 15 pending visits and Red more than 20 (`Threshold: "16,21"`, configurable per study), weighted 2 and 4 in the Site Risk Score. Sites without product coverage (no pending count, or an IMV flag other than "Yes"/"No") get a 0 denominator and are dropped by `gsm.core::Transform_Rate()`, so they get no flag. It ships inactive until the Redshift SDR Workload product is available (#408, Gilead-BioStats/gsm.roadmap#451).
 - Metrics can set `RiskScoreCoverageAware: true` in their metadata. `MakeWeights()` returns it as a `CoverageAware` column, and `CalculateRiskScore()` then adds the metric's maximum weight only to the denominators of groups with a result for it, so a site without data for the metric is not scored as if it were Green. `kri0025` uses it; other metrics' Site Risk Scores are unchanged (#408).
-- `CalculateActionRiskScore()` now uses the same coverage-aware denominators as `CalculateRiskScore()`, so a site without data for a coverage-aware metric such as `kri0025` is no longer scored as if it were Green. `MakeActionRiskScoreDetail()` returns the `CoverageAware` column when `dfWeights` has it (#280, #408).
-- The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
-- Seven more metrics add an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()` for the CTQ Oversight Dashboard (Gilead-BioStats/gsm.roadmap#617). Each workflow only selects category columns from gsm.mapping; the metrics' numerators, denominators, scores and flags are unchanged.
-  - Non-Important (`kri0003`) and Important (`kri0004`) Protocol Deviation Rate: deviations by PD category (`dvdecod` on `Mapped_PD`) (#364).
-  - Premature Treatment Discontinuation Rate (`kri0007-2`): discontinued participants by the comma-separated `drv_premature_discontinuation_reason`, and dosed participants by `drv_drg_completion` (#361).
-  - Screen Failure Rate (`kri0012`): screen failures by `sf_reason`, and screened participants by `drv_study_disposition`, both on `Mapped_ENROLL` so they count the same participants as the metric (#363).
-  - Ineligibility (`kri0014`): violated criteria by `ietestcd` on `Mapped_IE` (criteria, not participants, are counted), and enrolled participants by `drv_eligibility_status` on `Mapped_SUBJ` (#361).
-  - Premature Death Rate (`kri0015`): the deaths the metric counts (`death_dy` within `WindowDays`) by `drv_premature_death_status`, `drv_eligibility_status` and `drv_treatment_related_death` on `Mapped_Death`, so each breakdown adds up to the numerator (#362).
-  - IP Non-Starter Rate (`kri0019`): enrolled participants by `ip_treatment_status` on `Mapped_IPNS` (#361).
-- `kri0012`, `kri0014`, `kri0015` and `kri0019` need gsm.mapping's `sf_reason` and `drv_study_disposition` on `Mapped_ENROLL`, `drv_eligibility_status`, the premature death categories on `Mapped_Death` and `ip_treatment_status` (Gilead-Public/gsm.mapping#179, Gilead-Public/gsm.mapping#193, Gilead-Public/gsm.mapping#195, Gilead-Public/gsm.mapping#196 and Gilead-Public/gsm.mapping#197, delivered together in Gilead-Public/gsm.mapping#198). gsm.mapping moves from Suggests to Imports so its version floor is enforced; the floor will be raised to the gsm.mapping release that ships Gilead-Public/gsm.mapping#198. Custom mappings must supply these columns, which may be all `NA`.
-- `ipm_ClassifyParticipants()` no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already carries. Since Gilead-Public/gsm.mapping#198 adds `drv_drg_completion` to `Mapped_IPNS`, the duplicate join had left every dosed participant as Treatment ongoing (#361).
-- Redesigned Eligibility Overview with linked study, country and site views, a criteria map, an exportable Ineligibility Listing, and optional pilot status and trend reporting (#371). Added study-level configuration via `elig_Setup()` (#390) and refined labels, EDC guidance, and chart layout (#397).
-- Added the site-level Enrollment KRI `kri0021` (ENR): the site's share of the study's enrolled participants, flagged by rank within the study (Red for the top 10% of sites, Yellow for the next 10%) and weighted 8 and 4 in the Site Risk Score. Sites are scored with `gsm.core::Analyze_PercentileRank()` (Gilead-Public/gsm.core#235). The KRI is active but does not generate risk signals (#378).
-
-# gsm.kri v1.9.0
-
-This minor release adds the Repeat Measurements report and a Fatal AE Listing in the Premature Deaths report.
-
-- Added the site-level Site Burden KRI `kri0022` (SB): the number of active studies the site's PI is running across sponsors, from `Mapped_BURDEN`. Sites without DQS coverage count as 0 active studies. Red and Yellow weigh 4 and 2 in the Site Risk Score. It ships inactive with placeholder thresholds until they are signed off (#377).
-- Add the Repeat Measurements report for the repeat-measure KRIs (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country distribution, participant and measure listings, and a data table, with filters and adjustable participant flag rules. `Report_RepeatMeasurements()` renders it, and `workflow/4_modules/report_repeatmeasurements.yaml` is available as a workflow module (#340, #342, #343, #344, #345, #346, #347, #348).
-- `Detect_ConsecutiveRepeats()` now shares its engine with the Repeat Measurements report. Output is unchanged for the bundled workflows, but records with a missing subject are dropped with a warning instead of erroring, character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other text dates error), and `strMeasureVal` must be a single non-missing value (#340).
-- Metric workflows call `gsm.core::Analyze_NormalApprox()` and `gsm.core::Analyze_Identity()` with an explicit namespace (#353).
-- Added an explicit `Flag` attribute to the country-level Normal Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric workflow pairs `Threshold` with `Flag`. Flagging output is unchanged (#369).
-- The Premature Deaths report adds a Fatal AE Listing: one row per fatal adverse event
-  for premature-death participants, with the MedDRA term, outcome and relatedness,
-  filtered with the patient listing by country and site (`pd_FatalAEListing()`,
-  `pd_FatalAEListingData()`). Fatal AEs are now identified by outcome (`aeout`),
-  grade 5 (`aetoxgr`) or death flag (`aesdth`), with relatedness from `aereldrv`.
-  Treatment Related shows Unknown when a fatal AE lacks relatedness (#304).
-- The Premature Deaths report is restyled: summary cards replace the overview table, including a new
-  Treatment-Related Deaths card that counts the patient listing's Treatment Related "Yes" rows; the
-  filter strip is always shown, and the page uses the full window width (#304).
-
 - Added `CalculateActionRiskScore()`, `MakeActionRiskScoreDetail()` and
   `MakeActionSummary()` for action-aware Site Risk Scores and per-KRI review
   detail (#280).
@@ -64,6 +27,44 @@ This minor release adds the Repeat Measurements report and a Fatal AE Listing in
 - `Report_FlagChange()` and the KRI report skip flag-change output when delta
   columns hold no previous snapshot, instead of listing every flag as changed
   (#280).
+- `CalculateActionRiskScore()` now uses the same coverage-aware denominators as `CalculateRiskScore()`, so a site without data for a coverage-aware metric such as `kri0025` is no longer scored as if it were Green. `MakeActionRiskScoreDetail()` returns the `CoverageAware` column when `dfWeights` has it (#280, #408).
+- The Site KRI, Country KRI and Cross-Study reports open with a header card and show the overview table on the first screen. The group highlight and the Cross-Study filters sit in a strip that stays visible while scrolling. `Report_KRI()` gains `strContext` and `strHowToRead`, and `kri_Header()` is exported (#410).
+- The Site KRI and Cross-Study reports mark each KRI cell's action status with a small navy symbol instead of a coloured box. Flagged cells with no action in 90 days get their own mark, and 'No Action' reads 'No action needed' in the legend (#406).
+- The Site KRI and Cross-Study reports shade each flagged KRI cell by the points it adds to the Adjusted Risk Score and state the points in the tooltip. A switch shows the number instead (#409).
+- The Site KRI, Country KRI and Cross-Study overview tables no longer show the Red Flags and Amber Flags count columns. The Site KRI and Cross-Study reports open with action marks and score points turned off, each behind its own switch, and the points switch gains a Both option. Cross-Study site rows sit on a tinted band (#416).
+- The Site KRI and Country KRI reports show the Flags over Time tab whenever the results span more than one snapshot, in the overview table's style (#410).
+- Flag changes in the KRI report is a tab beside the overview table: a grid of previous flag by current flag and a table of the changes, by signal or by group, instead of an expandable list. Grid cells and the worsened, improved and first-flag counts filter the table (#415).
+- Redesigned Eligibility Overview with linked study, country and site views, a criteria map, an exportable Ineligibility Listing, and optional pilot status and trend reporting (#371). Added study-level configuration via `elig_Setup()` (#390) and refined labels, EDC guidance, and chart layout (#397).
+- The Study Discontinuation Rate metric (`kri0006`) adds an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()`. It breaks down both discontinued participants (numerator) and enrolled participants (denominator) by the upstream `drv_study_disposition` field on `Mapped_SUBJ`. The metric's numerator, denominator, scores and flags are unchanged (#326).
+- Seven more metrics add an `Analysis_Distributions` output from `gsm.core::Input_Rate_Dist()` for the CTQ Oversight Dashboard (Gilead-BioStats/gsm.roadmap#617). Each workflow only selects category columns from gsm.mapping; the metrics' numerators, denominators, scores and flags are unchanged.
+  - Non-Important (`kri0003`) and Important (`kri0004`) Protocol Deviation Rate: deviations by PD category (`dvdecod` on `Mapped_PD`) (#364).
+  - Premature Treatment Discontinuation Rate (`kri0007-2`): discontinued participants by the comma-separated `drv_premature_discontinuation_reason`, and dosed participants by `drv_drg_completion` (#361).
+  - Screen Failure Rate (`kri0012`): screen failures by `sf_reason`, and screened participants by `drv_study_disposition`, both on `Mapped_ENROLL` so they count the same participants as the metric (#363).
+  - Ineligibility (`kri0014`): violated criteria by `ietestcd` on `Mapped_IE` (criteria, not participants, are counted), and enrolled participants by `drv_eligibility_status` on `Mapped_SUBJ` (#361).
+  - Premature Death Rate (`kri0015`): the deaths the metric counts (`death_dy` within `WindowDays`) by `drv_premature_death_status`, `drv_eligibility_status` and `drv_treatment_related_death` on `Mapped_Death`, so each breakdown adds up to the numerator (#362).
+  - IP Non-Starter Rate (`kri0019`): enrolled participants by `ip_treatment_status` on `Mapped_IPNS` (#361).
+- `kri0012`, `kri0014`, `kri0015` and `kri0019` need gsm.mapping's `sf_reason` and `drv_study_disposition` on `Mapped_ENROLL`, `drv_eligibility_status`, the premature death categories on `Mapped_Death` and `ip_treatment_status` (Gilead-Public/gsm.mapping#179, Gilead-Public/gsm.mapping#193, Gilead-Public/gsm.mapping#195, Gilead-Public/gsm.mapping#196 and Gilead-Public/gsm.mapping#197, delivered together in Gilead-Public/gsm.mapping#198). gsm.mapping moves from Suggests to Imports so its version floor is enforced, and gsm.kri now requires gsm.mapping v1.4.0, which ships Gilead-Public/gsm.mapping#198. Custom mappings must supply these columns, which may be all `NA`.
+- Requires gsm.core v1.4.1 for `gsm.core::Analyze_PercentileRank()` (`kri0021`) and `gsm.core::Input_Rate_Dist()` (`Analysis_Distributions`), and gsm.mapping v1.4.0.
+- The Screen Failure Rate metrics (`kri0012`, `cou0012`) count screen failures whether `enrollyn` arrives as `N` or `No`, matching gsm.mapping (Gilead-Public/gsm.mapping#207).
+- `ipm_ClassifyParticipants()` no longer re-joins `Mapped_SUBJ` columns that `Mapped_IPNS` already carries. Since Gilead-Public/gsm.mapping#198 adds `drv_drg_completion` to `Mapped_IPNS`, the duplicate join had left every dosed participant as Treatment ongoing (#361).
+
+# gsm.kri v1.9.0
+
+This minor release adds the Repeat Measurements report and a Fatal AE Listing in the Premature Deaths report.
+
+- Add the Repeat Measurements report for the repeat-measure KRIs (`kri0020a`-`f`, `cou0020a`-`f`): a study overview, site/country distribution, participant and measure listings, and a data table, with filters and adjustable participant flag rules. `Report_RepeatMeasurements()` renders it, and `workflow/4_modules/report_repeatmeasurements.yaml` is available as a workflow module (#340, #342, #343, #344, #345, #346, #347, #348).
+- `Detect_ConsecutiveRepeats()` now shares its engine with the Repeat Measurements report. Output is unchanged for the bundled workflows, but records with a missing subject are dropped with a warning instead of erroring, character/factor dates are parsed as ISO dates (`YYYY-MM-DD`; other text dates error), and `strMeasureVal` must be a single non-missing value (#340).
+- Metric workflows call `gsm.core::Analyze_NormalApprox()` and `gsm.core::Analyze_Identity()` with an explicit namespace (#353).
+- Added an explicit `Flag` attribute to the country-level Normal Approximation metrics (`cou0001`-`cou0004`, `cou0012`) so every metric workflow pairs `Threshold` with `Flag`. Flagging output is unchanged (#369).
+- The Premature Deaths report adds a Fatal AE Listing: one row per fatal adverse event
+  for premature-death participants, with the MedDRA term, outcome and relatedness,
+  filtered with the patient listing by country and site (`pd_FatalAEListing()`,
+  `pd_FatalAEListingData()`). Fatal AEs are now identified by outcome (`aeout`),
+  grade 5 (`aetoxgr`) or death flag (`aesdth`), with relatedness from `aereldrv`.
+  Treatment Related shows Unknown when a fatal AE lacks relatedness (#304).
+- The Premature Deaths report is restyled: summary cards replace the overview table, including a new
+  Treatment-Related Deaths card that counts the patient listing's Treatment Related "Yes" rows; the
+  filter strip is always shown, and the page uses the full window width (#304).
 
 # gsm.kri v1.8.0
 
