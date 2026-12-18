@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { fixtureUrl } = require('./fingerprint');
+const { actionsSwitch, pick, isPicked, showMarksAndShading } = require('./switches');
 
 // Presence-and-behaviour checks for the KRI report pages, meant to survive a
 // layout change: selectors use roles, visible text and ids that stay. Controls
@@ -41,7 +42,6 @@ const actionMarks = (page) => page.locator('svg.gsm-action-mark');
 // The Site report's cell legend, by role so it survives a rename.
 const actionLegend = (page) => page.locator('.Widget_GroupOverview').getByRole('list');
 
-const actionCheckbox = (page) => page.getByRole('checkbox', { name: /actions within 90 days/i });
 
 // --- Shared helpers ---
 
@@ -178,19 +178,21 @@ test.describe('Site report only', () => {
     await expect(detail).toHaveCount(0);
   });
 
-  test('action checkbox and legend control the highlights (#410)', async ({ page }) => {
+  test('action switch and legend control the highlights (#410)', async ({ page }) => {
+    await expect(isPicked(actionsSwitch(page), 'Off')).toHaveAttribute('aria-pressed', 'true');
+    await expect(actionMarks(page)).toHaveCount(0);
+    await showMarksAndShading(page);
     await expect(actionLegend(page)).toBeVisible();
-    await expect(actionCheckbox(page)).toBeChecked();
     expect(await actionMarks(page).count()).toBeGreaterThan(0);
-    await actionCheckbox(page).uncheck();
+    await pick(actionsSwitch(page), 'Off');
     await expect(actionMarks(page)).toHaveCount(0);
   });
 });
 
 test.describe('Country report only', () => {
-  test('has no action checkbox (#410)', async ({ page }) => {
+  test('has no action switch (#410)', async ({ page }) => {
     await loadReport(page, 'Example_CountryReport.html');
-    await expect(page.getByRole('checkbox', { name: /actions within/i })).toHaveCount(0);
+    await expect(actionsSwitch(page)).toHaveCount(0);
   });
 });
 
@@ -308,15 +310,16 @@ test.describe('Cross-Study report keeps its features', () => {
     expect(await download(page, 'detail')).toMatch(/\.xlsx$/);
   });
 
-  test('action checkbox toggles highlights whose tooltip names the latest action (#410)', async ({ page }) => {
-    await expect(actionCheckbox(page)).toBeChecked();
+  test('action switch toggles highlights whose tooltip names the latest action (#410)', async ({ page }) => {
+    await expect(isPicked(actionsSwitch(page), 'Off')).toHaveAttribute('aria-pressed', 'true');
+    await showMarksAndShading(page);
     const marks = actionMarks(page);
     expect(await marks.count()).toBeGreaterThan(0);
     const recent = page.locator('td:has(svg.gsm-action-mark:not([data-action-state="unaddressed"]))');
     expect(await recent.first().getAttribute('title')).toContain('Latest action:');
-    await actionCheckbox(page).uncheck();
+    await pick(actionsSwitch(page), 'Off');
     await expect(marks).toHaveCount(0);
-    await actionCheckbox(page).check();
+    await pick(actionsSwitch(page), 'On');
     expect(await marks.count()).toBeGreaterThan(0);
   });
 

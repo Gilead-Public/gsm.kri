@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
+const { actionsSwitch, pick, showMarksAndShading } = require('./switches');
 
 const fileUrl = 'file://' + path.resolve(
   __dirname,
@@ -30,6 +31,7 @@ test('cross-study rows show the adjusted score and action marks (#280, #406)', a
     .map((line) => line.split(',').map((value) => value.replace(/^"|"$/g, '')));
   await page.goto('file://' + `${fixture}.html`);
   await page.waitForSelector('.site-summary', { timeout: 20000 });
+  await showMarksAndShading(page);
 
   const headers = await page.locator('#unified-thead th').allTextContents();
   const riskScore = headers.indexOf('Risk Score');
@@ -60,7 +62,7 @@ test('cross-study rows show the adjusted score and action marks (#280, #406)', a
     await expect(page.locator(`svg.gsm-action-mark[data-action-state="${state}"]`)).toHaveCount(1);
   }
 
-  await page.getByRole('checkbox', { name: 'Show actions within 90 days' }).uncheck();
+  await pick(actionsSwitch(page), 'Off');
   await expect(page.locator('svg.gsm-action-mark')).toHaveCount(0);
   await expect(page.locator('td.group-overview--comparisonRiskScore').first()).toHaveText('42');
 });
@@ -69,6 +71,8 @@ test('cross-study XLSX downloads export the visible summary and long detail (#28
   const fixture = path.resolve(__dirname, 'fixture', 'CrossStudyActionHighlight');
   await page.goto('file://' + `${fixture}.html`);
   await page.waitForSelector('.site-summary', { timeout: 20000 });
+  // The export does not depend on the switch; marks are only the count to compare with.
+  await showMarksAndShading(page);
   await expect(page.getByRole('button', { name: /CSV/ })).toHaveCount(0);
   // Workbook parts are stored uncompressed, so the sheet XML is read as text.
   const readXlsx = (bytes) => {
