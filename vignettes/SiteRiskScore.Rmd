@@ -322,14 +322,15 @@ still have recent actions and are marked in the same way.
 This is a recency indicator, independent of whether the decision covers the
 current finding. It does not imply risk resolution or alter either reported
 score. All KRI cells remain visible and retain their original flag colors.
-The **Show actions within 90 days** checkbox is on by default;
-turning it off removes the marks. Its state survives sorting and redraws,
+The report opens with the marks hidden; set the **Actions within 90 days**
+switch to **On** to show them. Its state survives sorting and redraws,
 and action dates, details, and reported scores stay unchanged. There are no
 window or score-exclusion controls.
 
-Flagged cells are also shaded by the points they add to the Adjusted Risk
-Score, from light (1) to dark (32+). The **Show points in Adjusted Risk Score**
-checkbox and the **Shading** / **Numbers** switch control this display. The
+Flagged cells can also show the points they add to the Adjusted Risk Score.
+The **Points in Adjusted Risk Score** switch starts at **Off**; **Shading**
+shades each cell from light (1) to dark (32+), **Numbers** prints the points,
+and **Both** does both. The
 tooltip states "Adds N of M points", or "Excluded from ... (would add ...)" for
 a cell that does not count.
 

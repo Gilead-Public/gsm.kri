@@ -245,27 +245,95 @@ test('the overview tab bar stays when delta data adds a second tab (#410)', asyn
   await expect(page.locator('.gsm-widget.flagOverTime')).toBeVisible();
 });
 
-test('Site: a zero flag count is plain grey text and a non-zero one keeps its pill (#410)', async ({ page }) => {
-  await load(page, 'Example_SiteReport.html');
-  const styles = await page.evaluate(() => {
-    const read = (cell) => {
-      const style = getComputedStyle(cell);
-      const pill = getComputedStyle(cell, '::before');
+// The red and amber counts stay in the DOM (gsm.viz sorts and the subset
+// filter reads them) but are not shown.
+for (const [name, file] of [['Site', 'Example_SiteReport.html'], ['Country', 'Example_CountryReport.html'],
+  ['Cross-Study', 'Example_CrossStudySRS.html']]) {
+  test(`${name} overview hides the red and amber count columns (#416)`, async ({ page }) => {
+    await page.goto(fixtureUrl(file));
+    await page.waitForSelector('table.group-overview tbody tr td', { timeout: 20000 });
+    const out = await page.evaluate(() => {
+      const visible = (cell) => getComputedStyle(cell).display !== 'none';
+      const counts = [...document.querySelectorAll(
+        'table.group-overview .group-overview--nRedFlags, table.group-overview .group-overview--nAmberFlags')];
+      const head = [...document.querySelector('table.group-overview thead tr:last-child').children].filter(visible);
+      const rows = [...document.querySelectorAll('table.group-overview tbody tr')]
+        .filter((row) => !row.querySelector('td[colspan]'));
       return {
-        color: style.color, weight: style.fontWeight,
-        pill: pill.content !== 'none' && pill.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        counts: counts.length, shown: counts.filter(visible).length,
+        headers: head.map((th) => th.textContent.trim()),
+        aligned: rows.every((row) => [...row.children].filter(visible).length === head.length),
+        rows: rows.length
       };
+    });
+    expect(out.counts).toBeGreaterThan(0);
+    expect(out.shown).toBe(0);
+    expect(out.headers).not.toContain('Red Flags');
+    expect(out.headers).not.toContain('Amber Flags');
+    expect(out.rows).toBeGreaterThan(0);
+    expect(out.aligned).toBe(true);
+  });
+}
+
+test('Cross-Study site rows sit on a tinted band above indented study rows (#416)', async ({ page }) => {
+  await page.goto(fixtureUrl('Example_CrossStudySRS.html'));
+  await page.waitForSelector('.site-summary', { timeout: 20000 });
+  await page.locator('#expand-all').click();
+  const style = () => page.evaluate(() => {
+    const read = (el) => {
+      const s = getComputedStyle(el);
+      return { background: s.backgroundColor, color: s.color, size: s.fontSize, weight: s.fontWeight,
+        ruleWidth: parseFloat(s.borderTopWidth), ruleColor: s.borderTopColor, indent: s.paddingLeft };
     };
-    const cells = [...document.querySelectorAll('table.group-overview td.group-overview--nAmberFlags')];
+    const bodies = [...document.querySelectorAll('tbody[id^="site-tbody-"]')]
+      .filter((body) => body.style.display !== 'none');
     return {
-      zero: cells.filter((cell) => cell.textContent.trim() === '0').map(read),
-      positive: cells.filter((cell) => cell.textContent.trim() !== '0').map(read)
+      first: read(bodies[0].querySelector('tr.site-summary > td')),
+      second: read(bodies[1].querySelector('tr.site-summary > td')),
+      label: read(bodies[0].querySelector('tr[data-study-id] > td.group-overview--GroupLabel')),
+      selected: [...document.querySelectorAll('tr.study-row-selected > td:first-child')].map(read)
     };
   });
-  expect(styles.zero.length).toBeGreaterThan(0);
-  expect(styles.positive.length).toBeGreaterThan(0);
-  styles.zero.forEach((s) => expect(s).toEqual({ color: 'rgb(140, 149, 159)', weight: '400', pill: false }));
-  styles.positive.forEach((s) => expect(s.pill).toBe(true));
+  const out = await style();
+  expect(out.second).toMatchObject({ background: 'rgb(233, 238, 245)', color: 'rgb(27, 45, 74)',
+    size: '14.5px', weight: '700', ruleColor: 'rgb(140, 149, 159)' });
+  expect(out.second.ruleWidth).toBeGreaterThan(0);
+  expect(out.first.background).toBe('rgb(233, 238, 245)');
+  expect(out.first.ruleWidth).toBe(0);
+  expect(out.label).toMatchObject({ color: 'rgb(87, 96, 106)', indent: '36px' });
+
+  // A selected study keeps its highlight over the new study-label style.
+  await page.locator('#study-filter-toggle').click();
+  await page.locator('#study-filter input[type="checkbox"]').first().click();
+  await page.locator('#study-filter-toggle').click();
+  const selected = (await style()).selected;
+  expect(selected.length).toBeGreaterThan(0);
+  selected.forEach((cell) => expect(cell.background).toBe('rgb(255, 243, 205)'));
+});
+
+test('the Cross-Study study-label style stays inside its own table (#416)', async ({ page }) => {
+  await page.goto(fixtureUrl('Example_CrossStudySRS.html'));
+  await page.waitForSelector('.site-summary', { timeout: 20000 });
+  // A group overview table from another widget on the same page.
+  const other = await page.evaluate(() => {
+    const table = document.createElement('table');
+    table.className = 'group-overview';
+    table.innerHTML = '<tbody><tr><td class="group-overview--GroupLabel">0X1 (Doe)</td></tr></tbody>';
+    document.body.appendChild(table);
+    return getComputedStyle(table.querySelector('td')).paddingLeft;
+  });
+  expect(other).not.toBe('36px');
+});
+
+test('Site subset filter still filters by the hidden amber count (#416)', async ({ page }) => {
+  await load(page, 'Example_SiteReport.html');
+  const rows = page.locator('.Widget_GroupOverview table.group-overview tbody tr');
+  const select = page.locator('.Widget_GroupOverview .group-overview--action-controls select, .Widget_GroupOverview select').first();
+  await select.selectOption('all');
+  const all = await rows.count();
+  await select.selectOption('amber');
+  await expect.poll(() => rows.count()).toBeLessThan(all);
+  expect(await rows.count()).toBeGreaterThan(0);
 });
 
 // Flags over Time: one heading row per site or country, its risk signals folded underneath.

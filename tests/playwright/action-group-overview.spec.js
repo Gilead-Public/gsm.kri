@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { fixtureUrl } = require('./fingerprint');
+const { actionsSwitch, pointsSwitch, isPicked, showMarksAndShading } = require('./switches');
 
 test('GroupOverview shows adjusted SRS beside existing Risk Score (#280)', async ({ page }) => {
   await page.goto(fixtureUrl('GroupOverviewAction.html'));
@@ -38,8 +39,10 @@ test('pkgdown site report displays the weighted disposition draft (#280)', async
   expect(riskIndex).toBeGreaterThan(-1);
   expect(headers[riskIndex + 1]).toBe('Adjusted Risk Score');
   await expect(overview.getByRole('spinbutton', { name: 'Action window (days)' })).toHaveCount(0);
-  await expect(overview.getByRole('checkbox')).toHaveCount(2);
-  await expect(overview.getByRole('checkbox', { name: 'Show actions within 90 days' })).toBeChecked();
+  await expect(overview.getByRole('checkbox')).toHaveCount(0);
+  await expect(isPicked(actionsSwitch(overview), 'Off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(isPicked(pointsSwitch(overview), 'Off')).toHaveAttribute('aria-pressed', 'true');
+  await showMarksAndShading(overview);
   expect(await overview.locator('svg.gsm-action-mark').count()).toBeGreaterThan(0);
 
   const rows = overview.locator('tbody tr');
