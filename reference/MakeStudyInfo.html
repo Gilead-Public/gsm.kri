@@ -9,7 +9,7 @@ Generate a study info table summarizing study metadata."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gsm.kri</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,10 +29,8 @@ Generate a study info table summarizing study metadata."></head><body>
   <ul class="dropdown-menu" aria-labelledby="dropdown-examples"><li><a class="dropdown-item" href="../examples/Example_SiteReport.html">Site KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CountryReport.html">Country KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_Eligibility.html">Eligibility Report</a></li>
+    <li><a class="dropdown-item" href="../examples/Example_Eligibility_Pilot.html">Eligibility Report (pilot data)</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CrossStudySRS.html">Cross-Study KRI Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_IPMonitoring.html">IP Monitoring Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_PrematureDeaths.html">Premature Deaths Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_RepeatMeasurements.html">Repeat Measurements Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventKRI.html">Cookbook - Adverse Event KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventWorkflow.html">Cookbook - Adverse Event Workflow Examples</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_ReportingWorkflow.html">Cookbook - Reporting Workflow Examples</a></li>
@@ -96,11 +94,11 @@ passing CTMS site and study data to [MakeLongMeta()]. Expected columns:
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                       status                Active</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5                num_plan_site                   150</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                num_plan_subj                  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                     act_fpfv            2012-02-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                     est_fpfv            2012-02-22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                     est_lplv            2012-05-29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                    est_lpfv            2012-04-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                  db_lock_dt            2012-04-28</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                     act_fpfv            2025-01-15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                     est_fpfv            2025-01-26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                     est_lplv            2025-05-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                    est_lpfv            2025-03-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                  db_lock_dt            2025-04-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12            therapeutic_area              Virology</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13         protocol_indication Cardiovascular Health</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14                       phase                    P4</span>
@@ -108,9 +106,9 @@ passing CTMS site and study data to [MakeLongMeta()]. Expected columns:
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                  SiteTarget                   150</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17           ParticipantTarget                  1000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18            ParticipantCount                   760</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19                   SiteCount                   145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20       PercentSitesActivated                  96.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21              SiteActivation     145 / 150 (96.7%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19                   SiteCount                   143</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20       PercentSitesActivated                  95.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21              SiteActivation     143 / 150 (95.3%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22 PercentParticipantsEnrolled                    76</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23       ParticipantEnrollment      760 / 1000 (76%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      Description</span>
@@ -145,11 +143,11 @@ passing CTMS site and study data to [MakeLongMeta()]. Expected columns:
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                       status                Active</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5                num_plan_site                   150</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                num_plan_subj                  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                     act_fpfv            2012-02-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                     est_fpfv            2012-02-22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                     est_lplv            2012-05-29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                    est_lpfv            2012-04-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                  db_lock_dt            2012-04-28</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                     act_fpfv            2025-01-15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                     est_fpfv            2025-01-26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                     est_lplv            2025-05-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                    est_lpfv            2025-03-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                  db_lock_dt            2025-04-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12            therapeutic_area              Virology</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13         protocol_indication Cardiovascular Health</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14                       phase                    P4</span>
@@ -157,9 +155,9 @@ passing CTMS site and study data to [MakeLongMeta()]. Expected columns:
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                  SiteTarget                   150</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17           ParticipantTarget                  1000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18            ParticipantCount                   760</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19                   SiteCount                   145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20       PercentSitesActivated                  96.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21              SiteActivation     145 / 150 (96.7%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19                   SiteCount                   143</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20       PercentSitesActivated                  95.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21              SiteActivation     143 / 150 (95.3%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22 PercentParticipantsEnrolled                    76</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23       ParticipantEnrollment      760 / 1000 (76%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      Description</span>
@@ -194,7 +192,7 @@ passing CTMS site and study data to [MakeLongMeta()]. Expected columns:
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jeremy Wildfire, Laura Maxwell, Spencer Childress.</p>
+  <p>Developed by Jeremy Wildfire, Laura Maxwell, Spencer Childress, Jon Harmon.</p>
 </div>
 
 <div class="pkgdown-footer-right">

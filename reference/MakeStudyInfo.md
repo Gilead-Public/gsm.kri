@@ -41,11 +41,11 @@ MakeStudyInfo(gsm.core::reportingGroups)
 #> 4                       status                Active
 #> 5                num_plan_site                   150
 #> 6                num_plan_subj                  1000
-#> 7                     act_fpfv            2012-02-11
-#> 8                     est_fpfv            2012-02-22
-#> 9                     est_lplv            2012-05-29
-#> 10                    est_lpfv            2012-04-05
-#> 11                  db_lock_dt            2012-04-28
+#> 7                     act_fpfv            2025-01-15
+#> 8                     est_fpfv            2025-01-26
+#> 9                     est_lplv            2025-05-02
+#> 10                    est_lpfv            2025-03-09
+#> 11                  db_lock_dt            2025-04-01
 #> 12            therapeutic_area              Virology
 #> 13         protocol_indication Cardiovascular Health
 #> 14                       phase                    P4
@@ -53,9 +53,9 @@ MakeStudyInfo(gsm.core::reportingGroups)
 #> 16                  SiteTarget                   150
 #> 17           ParticipantTarget                  1000
 #> 18            ParticipantCount                   760
-#> 19                   SiteCount                   145
-#> 20       PercentSitesActivated                  96.7
-#> 21              SiteActivation     145 / 150 (96.7%)
+#> 19                   SiteCount                   143
+#> 20       PercentSitesActivated                  95.3
+#> 21              SiteActivation     143 / 150 (95.3%)
 #> 22 PercentParticipantsEnrolled                    76
 #> 23       ParticipantEnrollment      760 / 1000 (76%)
 #>                      Description
@@ -90,11 +90,11 @@ MakeStudyInfo(gsm.core::reportingGroups, list(SiteCount = "# Sites"))
 #> 4                       status                Active
 #> 5                num_plan_site                   150
 #> 6                num_plan_subj                  1000
-#> 7                     act_fpfv            2012-02-11
-#> 8                     est_fpfv            2012-02-22
-#> 9                     est_lplv            2012-05-29
-#> 10                    est_lpfv            2012-04-05
-#> 11                  db_lock_dt            2012-04-28
+#> 7                     act_fpfv            2025-01-15
+#> 8                     est_fpfv            2025-01-26
+#> 9                     est_lplv            2025-05-02
+#> 10                    est_lpfv            2025-03-09
+#> 11                  db_lock_dt            2025-04-01
 #> 12            therapeutic_area              Virology
 #> 13         protocol_indication Cardiovascular Health
 #> 14                       phase                    P4
@@ -102,9 +102,9 @@ MakeStudyInfo(gsm.core::reportingGroups, list(SiteCount = "# Sites"))
 #> 16                  SiteTarget                   150
 #> 17           ParticipantTarget                  1000
 #> 18            ParticipantCount                   760
-#> 19                   SiteCount                   145
-#> 20       PercentSitesActivated                  96.7
-#> 21              SiteActivation     145 / 150 (96.7%)
+#> 19                   SiteCount                   143
+#> 20       PercentSitesActivated                  95.3
+#> 21              SiteActivation     143 / 150 (95.3%)
 #> 22 PercentParticipantsEnrolled                    76
 #> 23       ParticipantEnrollment      760 / 1000 (76%)
 #>                      Description

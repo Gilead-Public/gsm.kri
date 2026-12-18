@@ -2,6 +2,10 @@
 
 ## All functions
 
+- [`Analyze_ActionRiskScore()`](https://gilead-public.github.io/gsm.kri/reference/Analyze_ActionRiskScore.md)
+  : Calculate an action-aware score and its detail together
+- [`CalculateActionRiskScore()`](https://gilead-public.github.io/gsm.kri/reference/CalculateActionRiskScore.md)
+  : Calculate an action-aware Site Risk or Review Priority Score
 - [`CalculateRiskScore()`](https://gilead-public.github.io/gsm.kri/reference/CalculateRiskScore.md)
   : Calculate Risk Score
 - [`Detect_ConsecutiveRepeats()`](https://gilead-public.github.io/gsm.kri/reference/Detect_ConsecutiveRepeats.md)
@@ -12,6 +16,10 @@
   : Filter out non-flagged rows on FlagOverTime Widget
 - [`FilterByLatestSnapshotDate()`](https://gilead-public.github.io/gsm.kri/reference/FilterByLatestSnapshotDate.md)
   : Filter by Latest Snapshot Date
+- [`MakeActionRiskScoreDetail()`](https://gilead-public.github.io/gsm.kri/reference/MakeActionRiskScoreDetail.md)
+  : Per-KRI detail behind an action-status-weighted Site Risk Score
+- [`MakeActionSummary()`](https://gilead-public.github.io/gsm.kri/reference/MakeActionSummary.md)
+  : Summarize dated monitoring decisions across KRI signal snapshots
 - [`MakeCharts()`](https://gilead-public.github.io/gsm.kri/reference/MakeCharts.md)
   : Helper function to create charts for multiple metrics
 - [`MakeMetricTable()`](https://gilead-public.github.io/gsm.kri/reference/MakeMetricTable.md)
@@ -58,6 +66,8 @@
   [`rep_Vitals()`](https://gilead-public.github.io/gsm.kri/reference/Report_RepeatMeasurements.md)
   [`rep_FlagThresholds()`](https://gilead-public.github.io/gsm.kri/reference/Report_RepeatMeasurements.md)
   : Report_RepeatMeasurements function
+- [`Report_SRSWeighting()`](https://gilead-public.github.io/gsm.kri/reference/Report_SRSWeighting.md)
+  : Summarize Site Risk Score Weighting
 - [`Report_StudyInfo()`](https://gilead-public.github.io/gsm.kri/reference/Report_StudyInfo.md)
   : Report Study Information
 - [`StackAnalysis()`](https://gilead-public.github.io/gsm.kri/reference/StackAnalysis.md)
@@ -84,6 +94,12 @@
   : Flag Over Time Widget
 - [`add_Groups_metadata()`](https://gilead-public.github.io/gsm.kri/reference/add_Groups_metadata.md)
   : Add group meta data for report
+- [`elig_Setup()`](https://gilead-public.github.io/gsm.kri/reference/elig_Setup.md)
+  : Eligibility report settings
+- [`elig_StatusCounts()`](https://gilead-public.github.io/gsm.kri/reference/elig_StatusCounts.md)
+  : Eligibility status counts of a snapshot
+- [`kri_Header()`](https://gilead-public.github.io/gsm.kri/reference/kri_Header.md)
+  : KRI report header card
 - [`pd_BucketBarSpec()`](https://gilead-public.github.io/gsm.kri/reference/pd_BucketBarSpec.md)
   : Serializable gsm.viz \`bars\` spec for the premature-death bucket
   chart

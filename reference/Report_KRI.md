@@ -14,7 +14,14 @@ Report_KRI(
   dfGroups = NULL,
   strOutputDir = getwd(),
   strOutputFile = NULL,
-  strInputPath = system.file("report", "Report_KRI.Rmd", package = "gsm.kri")
+  strInputPath = system.file("report", "Report_KRI.Rmd", package = "gsm.kri"),
+  strComparisonRiskMetric = "Analysis_srs0002",
+  strComparisonRiskLabel = "Adjusted Risk Score",
+  strGroupSubset = NULL,
+  dfRiskScoreDetail = NULL,
+  lData = NULL,
+  strContext = "",
+  strHowToRead = ""
 )
 ```
 
@@ -61,10 +68,67 @@ Report_KRI(
 
   \`string\` or \`fs_path\` Path to the template \`Rmd\` file.
 
+- strComparisonRiskMetric:
+
+  Optional metric ID displayed immediately after the existing Site Risk
+  Score in the site overview. The column is omitted when the metric is
+  absent from \`dfResults\`. Default: \`"Analysis_srs0002"\`.
+
+- strComparisonRiskLabel:
+
+  Column label for the comparison risk score. Default: \`"Review
+  Priority Score"\` for dated action detail, otherwise \`"Adjusted Risk
+  Score"\`. An explicit label is always preserved.
+
+- strGroupSubset:
+
+  Optional group subset passed to the report's group overview. \`NULL\`
+  preserves the report default (\`"red"\` for site reports, \`"all"\`
+  otherwise).
+
+- dfRiskScoreDetail:
+
+  Optional per-KRI detail behind the second risk score, from
+  \[MakeActionRiskScoreDetail()\]. Clicking a score in that column lists
+  each KRI's action evidence and whether it counts toward the score.
+  Dated detail adds a navy mark to each site/KRI cell with a recorded
+  action within 90 days (Closed action, Open action, No action needed),
+  and a dotted ring to flagged cells without one ("Not addressed in 90
+  days"), behind an "Actions within 90 days" Off/On switch. With
+  \`Weight\` and \`EffectiveWeight\`, flagged cells can also show the
+  points they add to the comparison score ("Points in" switch naming the
+  score column: Off, Shading, Numbers or Both; the tooltip states the
+  points). Both switches start Off. Scores and flag colors never change.
+  Ignored when the comparison metric is absent from \`dfResults\`.
+  Default: \`NULL\`.
+
+- lData:
+
+  Optional workflow domain list. Used to obtain
+  \`Analysis_ActionRiskScoreDetail\` when \`dfRiskScoreDetail\` is NULL.
+
+- strContext:
+
+  HTML for a line above the report title in the header card, e.g. where
+  the report is embedded. Default: \`""\` (no line).
+
+- strHowToRead:
+
+  HTML for a "How to read" panel that opens from the header card.
+  Default: \`""\` (no panel).
+
 ## Value
 
 File path of the saved report html is returned invisibly. Save to object
 to view absolute output path.
+
+## Details
+
+Character ISO snapshot dates and identifiers are normalized at the
+report boundary. An absent comparison metric leaves the original report
+layout unchanged. Empty optional detail is treated as NULL; a present
+score without detail warns and renders without its drilldown. Invalid
+supplied detail or mismatched current group keys is an error.
 
 ## Examples
 

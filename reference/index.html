@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsm.kri</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,10 +27,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-examples"><li><a class="dropdown-item" href="../examples/Example_SiteReport.html">Site KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CountryReport.html">Country KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Example_Eligibility.html">Eligibility Report</a></li>
+    <li><a class="dropdown-item" href="../examples/Example_Eligibility_Pilot.html">Eligibility Report (pilot data)</a></li>
     <li><a class="dropdown-item" href="../examples/Example_CrossStudySRS.html">Cross-Study KRI Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_IPMonitoring.html">IP Monitoring Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_PrematureDeaths.html">Premature Deaths Report</a></li>
-    <li><a class="dropdown-item" href="../examples/Example_RepeatMeasurements.html">Repeat Measurements Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventKRI.html">Cookbook - Adverse Event KRI Report</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_AdverseEventWorkflow.html">Cookbook - Adverse Event Workflow Examples</a></li>
     <li><a class="dropdown-item" href="../examples/Cookbook_ReportingWorkflow.html">Cookbook - Reporting Workflow Examples</a></li>
@@ -60,6 +58,20 @@
 
 
       <dl><dt>
+
+          <code><a href="Analyze_ActionRiskScore.html">Analyze_ActionRiskScore()</a></code>
+
+        </dt>
+        <dd>Calculate an action-aware score and its detail together</dd>
+
+        <dt>
+
+          <code><a href="CalculateActionRiskScore.html">CalculateActionRiskScore()</a></code>
+
+        </dt>
+        <dd>Calculate an action-aware Site Risk or Review Priority Score</dd>
+
+        <dt>
 
           <code><a href="CalculateRiskScore.html">CalculateRiskScore()</a></code>
 
@@ -93,6 +105,20 @@
 
         </dt>
         <dd>Filter by Latest Snapshot Date</dd>
+
+        <dt>
+
+          <code><a href="MakeActionRiskScoreDetail.html">MakeActionRiskScoreDetail()</a></code>
+
+        </dt>
+        <dd>Per-KRI detail behind an action-status-weighted Site Risk Score</dd>
+
+        <dt>
+
+          <code><a href="MakeActionSummary.html">MakeActionSummary()</a></code>
+
+        </dt>
+        <dd>Summarize dated monitoring decisions across KRI signal snapshots</dd>
 
         <dt>
 
@@ -208,6 +234,13 @@
 
         <dt>
 
+          <code><a href="Report_SRSWeighting.html">Report_SRSWeighting()</a></code>
+
+        </dt>
+        <dd>Summarize Site Risk Score Weighting</dd>
+
+        <dt>
+
           <code><a href="Report_StudyInfo.html">Report_StudyInfo()</a></code>
 
         </dt>
@@ -289,6 +322,27 @@
 
         </dt>
         <dd>Add group meta data for report</dd>
+
+        <dt>
+
+          <code><a href="elig_Setup.html">elig_Setup()</a></code>
+
+        </dt>
+        <dd>Eligibility report settings</dd>
+
+        <dt>
+
+          <code><a href="elig_StatusCounts.html">elig_StatusCounts()</a></code>
+
+        </dt>
+        <dd>Eligibility status counts of a snapshot</dd>
+
+        <dt>
+
+          <code><a href="kri_Header.html">kri_Header()</a></code>
+
+        </dt>
+        <dd>KRI report header card</dd>
 
         <dt>
 
@@ -455,7 +509,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jeremy Wildfire, Laura Maxwell, Spencer Childress.</p>
+  <p>Developed by Jeremy Wildfire, Laura Maxwell, Spencer Childress, Jon Harmon.</p>
 </div>
 
 <div class="pkgdown-footer-right">
