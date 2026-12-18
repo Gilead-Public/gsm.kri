@@ -6,6 +6,7 @@ const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { fixtureUrl } = require('./fingerprint');
+const { showMarksAndShading } = require('./switches');
 
 const label = process.argv[2];
 if (!label) {
@@ -28,6 +29,8 @@ const PAGES = {
     await page.goto(fixtureUrl(file));
     await page.waitForSelector(table, { state: 'attached' });
     await page.waitForTimeout(1500); // let Chart.js canvases paint
+    // The switches start Off; screenshots show the marks and shading the docs describe.
+    await showMarksAndShading(page);
     await page.screenshot({ path: path.join(dir, `${name}-top.png`) });
     await page.locator(table).first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(300);

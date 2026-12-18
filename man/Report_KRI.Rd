@@ -66,11 +66,12 @@ score, from [MakeActionRiskScoreDetail()]. Clicking a score in that column
 lists each KRI's action evidence and whether it counts toward the score.
 Dated detail adds a navy mark to each site/KRI cell with a recorded action
 within 90 days (Closed action, Open action, No action needed), and a dotted
-ring to flagged cells without one ("Not addressed in 90 days"), behind a
-"Show actions within 90 days" checkbox. With `Weight` and
-`EffectiveWeight`, flagged cells are also shaded by the points they add to
-the comparison score ("Show points in" checkbox naming the score column, Shading/Numbers
-switch; the tooltip states the points). Scores and flag colors never change. Ignored when the
+ring to flagged cells without one ("Not addressed in 90 days"), behind an
+"Actions within 90 days" Off/On switch. With `Weight` and
+`EffectiveWeight`, flagged cells can also show the points they add to the
+comparison score ("Points in" switch naming the score column: Off, Shading,
+Numbers or Both; the tooltip states the points). Both switches start Off.
+Scores and flag colors never change. Ignored when the
 comparison metric is absent from `dfResults`. Default: `NULL`.}
 
 \item{lData}{Optional workflow domain list. Used to obtain
