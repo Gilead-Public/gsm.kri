@@ -32,8 +32,6 @@ Analyze_ActionRiskScore <- function(
   is_blank <- function(x) length(x) == 1L && (is.na(x) || identical(x, ""))
   if (is_blank(dActionExtractionDate)) dActionExtractionDate <- NULL
   if (is_blank(dActionAsOfDate)) dActionAsOfDate <- NULL
-  if (is.null(dActionExtractionDate) && is.data.frame(dfActionLog) && nrow(dfActionLog) > 0L &&
-      inherits(dfActionLog$ExtractionDate, "Date")) dActionExtractionDate <- max(dfActionLog$ExtractionDate)
   detail <- MakeActionRiskScoreDetail(
     dfResults, dfWeights, dfActionLog, intActionWindowDays = intActionWindowDays,
     strActionPolicy = strActionPolicy, bActionHistoryComplete = bActionHistoryComplete,
@@ -98,7 +96,7 @@ Analyze_ActionRiskScore <- function(
   positive <- weighted & !is.na(detail$EffectiveWeight) & detail$EffectiveWeight > 0
   age <- detail$SnapshotScoreAge
   recent <- !is.na(age) & age >= 0 & age <= detail$ActionWindowDays
-  eligible <- policy == "disposition" & candidate & recent & positive
+  eligible <- policy == "disposition" & proxy & candidate & recent & positive
   reason <- rep("Latest work-item state is not unambiguous No Action", nrow(detail))
   reason[candidate & is.na(age)] <- "Missing snapshot scoring date"
   reason[candidate & !is.na(age) & age < 0] <- "Future snapshot"

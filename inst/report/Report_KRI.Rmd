@@ -120,10 +120,8 @@ GroupOverViz <- Widget_GroupOverview(
 
 overview_viz <- list(groupOverview = GroupOverViz)
 
-# Add FlagOverTime Table if dfResults contains delta data across snapshots.
-# The table reads snapshot history, so it does not need the delta values filled.
-if (any(grepl("_Change", names(params$dfResults))) &&
-    dplyr::n_distinct(params$dfResults$SnapshotDate) > 1) {
+# The table reads snapshot history and does not require precomputed deltas.
+if (dplyr::n_distinct(params$dfResults$SnapshotDate) > 1) {
   intSnapshots <- 12L # consider adding this as a parameter
   strSnapshotDates <- unique(params$dfResults$SnapshotDate) %>%
     sort(decreasing = TRUE) %>%
