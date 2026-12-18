@@ -19,6 +19,78 @@ test.beforeEach(async ({ page }) => {
   await page.waitForSelector('.site-summary', { timeout: 20000 });
 });
 
+test('Weighting tab calculates metric contributions and total SRS', async ({ page }) => {
+  const weightingToggle = page.locator('#weighting-toggle');
+  const weightingPanel = page.locator('#weighting-panel');
+
+  await expect(weightingPanel).toBeHidden();
+  await weightingToggle.click();
+
+  await expect(weightingToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(weightingPanel).toBeVisible();
+  await expect(weightingPanel.getByRole('heading', { level: 3 })).toHaveText(
+    'Site Risk Score Overview'
+  );
+  const calculatorToggle = weightingPanel.locator(
+    '.srs-weighting-calculator-toggle'
+  );
+  await expect(calculatorToggle).toHaveText('Show example SRS calculator');
+  const totalSRS = weightingPanel.locator('.srs-weighting-total-score');
+  const exampleSubhead = weightingPanel.locator(
+    '.srs-weighting-example-subhead'
+  );
+
+  await expect(calculatorToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(totalSRS).toBeHidden();
+  await expect(exampleSubhead).toBeHidden();
+  await calculatorToggle.click();
+  await expect(calculatorToggle).toHaveText('Hide example SRS calculator');
+  await expect(calculatorToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(totalSRS).toBeVisible();
+  await expect(
+    exampleSubhead
+  ).toHaveText('Example SRS');
+  await expect(weightingPanel).toContainText('Adverse Event Rate');
+  await expect(weightingPanel).toContainText('Maximum contribution');
+  await expect(weightingPanel).toContainText('Share of total possible SRS');
+
+  const exampleBackgrounds = await weightingPanel.evaluate((panel) => {
+    const total = panel.querySelector('.srs-weighting-total-row th');
+    const exampleCells = panel.querySelectorAll(
+      'tbody .srs-weighting-example-cell'
+    );
+    return {
+      total: getComputedStyle(total).backgroundColor,
+      cells: Array.from(exampleCells, cell => getComputedStyle(cell).backgroundColor),
+    };
+  });
+  expect(exampleBackgrounds.cells.length).toBeGreaterThan(2);
+  expect(
+    exampleBackgrounds.cells.every(color => color === exampleBackgrounds.total)
+  ).toBe(true);
+  const adverseEventSelect = weightingPanel.getByLabel(
+    'Select flag for Adverse Event Rate'
+  );
+  const seriousAdverseEventSelect = weightingPanel.getByLabel(
+    'Select flag for Serious Adverse Event Rate'
+  );
+  const adverseEventScore = adverseEventSelect
+    .locator('xpath=ancestor::tr')
+    .locator('.srs-weighting-metric-score');
+  const seriousAdverseEventScore = seriousAdverseEventSelect
+    .locator('xpath=ancestor::tr')
+    .locator('.srs-weighting-metric-score');
+
+  await expect(totalSRS).toHaveText('0.0');
+  await adverseEventSelect.selectOption('-2');
+  await expect(adverseEventScore).toHaveText('32 points');
+  await expect(totalSRS).toHaveText('15.8');
+
+  await seriousAdverseEventSelect.selectOption('-2');
+  await expect(seriousAdverseEventScore).toHaveText('8 points');
+  await expect(totalSRS).toHaveText('19.8');
+});
+
 test('Sort by dropdown includes Enrollment Count options and reorders sites', async ({ page }) => {
   await page.selectOption('#sort-by', 'enrollment-desc');
   const order = await page.evaluate(() => {
@@ -45,9 +117,9 @@ test('selecting one study for a multi-study site recalculates its Avg/Max SRS an
   expect(before.enrollment).toBe('228 Enrolled');
 
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const after = await page.evaluate((siteId) => {
@@ -75,9 +147,9 @@ test('the detail row for the SELECTED study is the one highlighted and moved to 
   // Detail rows are expanded by default (no click needed) -- clicking the
   // summary row here would actually COLLAPSE them.
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const result = await page.evaluate((siteId) => {
@@ -105,9 +177,9 @@ test('the row highlight survives a hover (#regression: gsmViz mouseout was clear
   // Detail rows are expanded by default (no click needed) -- clicking the
   // summary row here would actually COLLAPSE them.
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   const highlightedLocator = page.locator(
@@ -128,9 +200,9 @@ test('the row highlight survives a hover (#regression: gsmViz mouseout was clear
 
 test('Reset Filters reverts badges to the all-studies baseline', async ({ page }) => {
   await page.evaluate((study) => {
-    const select = document.querySelector('#study-filter');
-    Array.from(select.options).forEach((opt) => { opt.selected = opt.value === study; });
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
   }, FILTER_STUDY);
 
   await page.click('#reset-filters');
@@ -149,4 +221,34 @@ test('Reset Filters reverts badges to the all-studies baseline', async ({ page }
   expect(after.avg).toBe('31.0 Avg');
   expect(after.enrollment).toBe('228 Enrolled');
   expect(after.highlightedRows).toBe(0);
+});
+
+test('the filter strip is sticky and filled without the report stylesheet (#410)', async ({ page }) => {
+  // The fixture inlines no rm.css, as for any page that embeds the widget alone.
+  const strip = await page.locator('.cross-study-strip').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { position: style.position, top: style.top, background: style.backgroundColor, display: style.display };
+  });
+  expect(strip.position).toBe('sticky');
+  expect(strip.top).toBe('0px');
+  expect(strip.display).toBe('flex');
+  expect(strip.background).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('the selected study row keeps its tint and accent in the label cell (#410)', async ({ page }) => {
+  await page.evaluate((study) => {
+    const menu = document.querySelector('#study-filter');
+    menu.querySelectorAll('input[type=checkbox]').forEach((box) => { box.checked = box.value === study; });
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
+  }, FILTER_STUDY);
+  const cell = page.locator(
+    `tbody:has(tr.site-summary[data-site-id="${MULTI_STUDY_SITE}"]) tr.study-row-selected > td:first-child`
+  );
+  await expect(cell).toHaveCount(1);
+  const style = await cell.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { background: s.backgroundColor, shadow: s.boxShadow };
+  });
+  expect(style.background).toBe('rgb(255, 243, 205)');
+  expect(style.shadow).toContain('rgb(245, 166, 35)');
 });

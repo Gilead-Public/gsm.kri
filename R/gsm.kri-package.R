@@ -14,6 +14,7 @@
 #' @importFrom DT formatStyle
 #' @importFrom DT styleInterval
 #' @importFrom glue glue
+#' @importFrom gsm.mapping Ingest
 #' @importFrom htmltools h1
 #' @importFrom htmltools h2
 #' @importFrom htmltools h3

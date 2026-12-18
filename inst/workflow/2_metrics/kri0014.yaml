@@ -35,6 +35,18 @@ spec:
       type: character
     ie_violation:
       type: character
+  Mapped_SUBJ:
+    subjid:
+      type: character
+    invid:
+      type: character
+    drv_eligibility_status:
+      type: character
+  Mapped_IE:
+    subjid:
+      type: character
+    ietestcd:
+      type: character
 steps:
   - output: vThreshold
     name: gsm.core::ParseThreshold
@@ -90,11 +102,31 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Category distributions (gsm.roadmap#617), after the metric steps so those
+  # are unchanged. Both columns come from gsm.mapping and are only selected.
+  # Mapped_IE has one row per violated criterion, so the numerator counts
+  # criteria, not participants, and its Total won't match Analysis_Input:
+  # participants ineligible only through an eligibility PD have no row, and
+  # one participant can violate several criteria.
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Mapped_IE
+      dfDenominator: Mapped_SUBJ
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: ietestcd
+      strDenominatorCatCols: drv_eligibility_status
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged

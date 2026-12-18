@@ -10,6 +10,7 @@ test_that("Qual: kri0019/cou0019 numerators match an independent derivation (#25
   wf <- ipns_mapping_workflows()
   lRaw <- gsm.mapping::Ingest(gsm.core::lSource, gsm.mapping::CombineSpecs(wf))
   mapped <- workr::RunWorkflows(wf, lRaw)
+  skip_if_unmapped(mapped, list(Mapped_IPNS = "ip_treatment_status"))
 
   expected <- mapped$Mapped_SUBJ[
     mapped$Mapped_SUBJ$drv_ip_nonstarter_status %in%

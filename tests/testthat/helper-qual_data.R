@@ -1,9 +1,10 @@
-# Conditionally load optional packages
+# Conditionally load optional packages. Masking notices (e.g. gsm.reporting's
+# FilterByLatestSnapshotDate) are expected, so keep them out of test output.
 if (requireNamespace("gsm.mapping", quietly = TRUE)) {
-  library(gsm.mapping)
+  suppressPackageStartupMessages(library(gsm.mapping))
 }
 if (requireNamespace("gsm.reporting", quietly = TRUE)) {
-  library(gsm.reporting)
+  suppressPackageStartupMessages(library(gsm.reporting))
 }
 
 # PERFORMANCE IMPROVEMENT: This file now uses cached test data to speed up load times.
@@ -40,7 +41,9 @@ lData <- list(
     rename(subject_nsv = subjectname),
   Raw_QUERY = lSource$Raw_QUERY %>%
     rename(subject_nsv = subjectname),
-  Raw_ENROLL = lSource$Raw_ENROLL,
+  # Mirrors the gsm.mapping ENROLL spec's `source_col: sfreas` rename.
+  Raw_ENROLL = lSource$Raw_ENROLL %>%
+    rename(any_of(c(sf_reason = "sfreas"))),
   Raw_SITE = lSource$Raw_SITE %>%
     rename(studyid = protocol) %>%
     rename(invid = pi_number) %>%
@@ -66,6 +69,21 @@ lData <- list(
     rename(bsa = bsaentry)
 )
 
+# Bundles built before gsm.datasim#206 have no Raw_BURDEN; mappings are
+# selected from names(lSource), so only add it when the bundle provides it.
+if (!is.null(lSource$Raw_BURDEN)) {
+  lData$Raw_BURDEN <- lSource$Raw_BURDEN %>%
+    rename(invid = edc_site_id)
+}
+
+# Likewise, bundles built before gsm.datasim#231 have no Raw_SDRWORKLOAD.
+# Mirrors the gsm.mapping SDRWORKLOAD spec's study_id / site_id renames.
+if (!is.null(lSource$Raw_SDRWORKLOAD)) {
+  lData$Raw_SDRWORKLOAD <- lSource$Raw_SDRWORKLOAD %>%
+    rename(studyid = study_id) %>%
+    rename(invid = site_id)
+}
+
 ## Data with missing values (15% NA's)
 
 ## ONLY USED IN T2_2
@@ -90,7 +108,12 @@ GetDefaultKRIPath <- function() {
 }
 
 ## Get Mapped data
-domains <- c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION")
+# lSource carries Raw_Consents, but gsm.mapping's Consents mapping calls
+# gsm.endpoints, which gsm.kri does not depend on.
+domains <- setdiff(
+  c(gsub("Raw_", "", names(lSource)), "COUNTRY", "EXCLUSION"),
+  "Consents"
+)
 mappings_wf <- workr::MakeWorkflowList(
   strNames = domains,
   strPath = "workflow/1_mappings",

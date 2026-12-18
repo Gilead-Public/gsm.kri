@@ -9,6 +9,13 @@ outputs <- map(kri_workflows, ~ map_vec(.x$steps, ~ .x$output))
 ## Test Code
 testthat::test_that("Qual: Given appropriate raw participant-level data, an Ineligibility Assessment can be done using the Identity method (#183)", {
   TestAtLogLevel()
+  skip_if_unmapped(
+    mapped_data,
+    list(
+      Mapped_SUBJ = "drv_eligibility_status",
+      Mapped_IE = "ietestcd"
+    )
+  )
   # default ---------------------------------
   test <- map(kri_workflows, ~ robust_runworkflow(.x, mapped_data)) %>%
     suppressWarnings()

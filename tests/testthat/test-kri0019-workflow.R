@@ -83,3 +83,43 @@ test_that("cou0019 stays out of the CM Action Log (#258)", {
   expect_false(meta$GenerateRiskSignal)
   expect_null(meta$RiskScoreWeight)
 })
+
+test_that("kri0019 breaks the denominator down by ip_treatment_status (#361)", {
+  TestAtLogLevel()
+  res <- workr::RunWorkflows(
+    kri_workflow("kri0019"),
+    list(Mapped_IPNS = ipns_fixture())
+  )$Analysis_kri0019
+  dist <- res$Analysis_Distributions
+  summary <- res$Analysis_Summary
+
+  expect_setequal(unique(dist$Source), "Denominator")
+  expect_setequal(unique(dist$Variable), "ip_treatment_status")
+
+  # Double programming: count statuses per site straight from the fixture.
+  ipns <- ipns_fixture()
+  expected <- as.data.frame(
+    table(GroupID = ipns$invid, Category = ipns$ip_treatment_status),
+    stringsAsFactors = FALSE
+  )
+  actual <- merge(
+    expected,
+    dist[c("GroupID", "Category", "Count")],
+    all.x = TRUE
+  )
+  expect_equal(actual$Count, as.numeric(actual$Freq))
+  expect_equal(nrow(dist), nrow(expected))
+
+  # One status per participant, so each site sums to the KRI denominator.
+  expect_equal(
+    dist$Total,
+    summary$Denominator[match(dist$GroupID, summary$GroupID)]
+  )
+  expect_equal(
+    names(res),
+    c(
+      "ID", "Analysis_Input", "Analysis_Distributions", "Analysis_Transformed",
+      "Analysis_Analyzed", "Analysis_Flagged", "Analysis_Summary"
+    )
+  )
+})

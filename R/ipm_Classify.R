@@ -80,22 +80,22 @@ ipm_ClassifyParticipants <- function(
 
   bHasPTD <- !is.null(dfSubj) && "drv_drg_completion" %in% names(dfSubj)
   df <- ipm_Dedupe(dfIPNS, "Mapped_IPNS")
-  vSubjCols <- c(
-    if (!is.null(dfSubj)) {
+  # Mapped_IPNS may already carry some of these (e.g. drv_drg_completion since
+  # gsm.mapping#198); joining them again would split them into .x/.y.
+  vSubjCols <- if (!is.null(dfSubj)) {
+    setdiff(
       intersect(
         c(
           "drv_drg_completion",
           "drv_treatment_discontinuation_dt",
-          "drv_premature_discontinuation_reason"
+          "drv_premature_discontinuation_reason",
+          "drv_kit_assigned"
         ),
         names(dfSubj)
-      )
-    },
-    # The IPNS query may drop drv_kit_assigned; SUBJ still carries it.
-    if (!"drv_kit_assigned" %in% names(df) && !is.null(dfSubj)) {
-      intersect("drv_kit_assigned", names(dfSubj))
-    }
-  )
+      ),
+      names(df)
+    )
+  }
   if (length(vSubjCols) > 0) {
     dfSubj <- ipm_Dedupe(dfSubj, "Mapped_SUBJ")
     df <- dplyr::left_join(df, dfSubj[c("subjid", vSubjCols)], by = "subjid")

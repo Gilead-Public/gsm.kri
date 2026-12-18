@@ -38,9 +38,22 @@ local_quiet_workr <- function(envir = rlang::caller_env()) {
 }
 
 # Report renders stream knitr progress, pandoc output, and log lines (which
-# may go to stdout or stderr depending on the logger) to the console.
+# may go to stdout or stderr depending on the logger) to the console. Pandoc
+# writes its warnings (e.g. unfetchable resources when the package source sits
+# on a UNC network path) straight to the console, beyond capture.output(), so
+# pandoc runs with `--quiet`. rmarkdown::render() passes pandoc_convert()
+# arguments positionally, so the mock keeps its signature.
 quiet_render <- function(expr) {
   TestAtLogLevel()
+  pandoc_convert <- rmarkdown::pandoc_convert
+  testthat::local_mocked_bindings(
+    pandoc_convert = function(input, to = NULL, from = NULL, output = NULL,
+                              citeproc = FALSE, options = NULL,
+                              verbose = FALSE, wd = NULL) {
+      pandoc_convert(input, to, from, output, citeproc, c(options, "--quiet"), verbose, wd)
+    },
+    .package = "rmarkdown"
+  )
   out <- NULL
   # capture.output() prints visible values, so keep the inner result invisible.
   utils::capture.output(

@@ -1,0 +1,120 @@
+meta:
+  Active: true
+  Type: Analysis
+  ID: kri0024
+  GroupLevel: Site
+  Abbreviation: SAET
+  Metric: SAE Timeliness
+  Numerator: SAEs Entered in EDC More Than 1 Day After Awareness
+  Denominator: SAEs Reported
+  Model: Normal Approximation
+  Score: Adjusted Z-Score
+  AnalysisType: binary
+  # Provisional upper-tail thresholds and weights, pending sign-off.
+  Threshold: "2,3"
+  Flag: "0,1,2"
+  RiskScoreWeight: "0,2,4"
+  # Provisional minimum number of reported SAEs.
+  AccrualThreshold: 3
+  AccrualMetric: Denominator
+  # Studies without any assessable flags have no result.
+  RiskScoreCoverageAware: true
+  GenerateRiskSignal: false
+spec:
+  Mapped_AE:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    aeser:
+      type: character
+    drv_sae_late_flag:
+      type: character
+  Mapped_SUBJ:
+    subjid:
+      type: character
+    invid:
+      type: character
+    drv_sae_exposure_period:
+      type: integer
+steps:
+  - output: vThreshold
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Threshold
+  - output: vFlag
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: Flag
+      bSort: false
+  - output: vRiskScoreWeight
+    name: gsm.core::ParseThreshold
+    params:
+      strThreshold: RiskScoreWeight
+      bSort: false
+  # Denominator: every SAE the site reported (business requirement, #451),
+  # including SAEs whose late flag is NA. A study with no Y/N flags is
+  # excluded because its late reporting rate cannot be assessed.
+  - output: Temp_SAE
+    name: workr::RunQuery
+    params:
+      df: Mapped_AE
+      strQuery: >-
+        SELECT subjid, drv_sae_late_flag
+        FROM (
+          SELECT subjid, drv_sae_late_flag,
+            SUM(CASE WHEN drv_sae_late_flag IN ('Y', 'N') THEN 1 ELSE 0 END)
+              OVER (PARTITION BY studyid) AS nStudyAssessed
+          FROM df
+          WHERE aeser = 'Y'
+        ) AS sae
+        WHERE nStudyAssessed > 0
+  - output: Temp_SAE_LATE
+    name: workr::RunQuery
+    params:
+      df: Temp_SAE
+      strQuery: "SELECT * FROM df WHERE drv_sae_late_flag = 'Y'"
+  - output: Analysis_Input
+    name: gsm.core::Input_Rate
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Temp_SAE_LATE
+      dfDenominator: Temp_SAE
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+  # Metric = late / total SAEs. Sites with no SAEs have a 0 denominator and
+  # Transform_Rate() drops them, so they get no result.
+  - output: Analysis_Transformed
+    name: gsm.core::Transform_Rate
+    params:
+      dfInput: Analysis_Input
+  - output: Analysis_Analyzed
+    name: gsm.core::Analyze_NormalApprox
+    params:
+      dfTransformed: Analysis_Transformed
+      strType: AnalysisType
+  - output: Analysis_Flagged
+    name: gsm.core::Flag_NormalApprox
+    params:
+      dfAnalyzed: Analysis_Analyzed
+      vThreshold: vThreshold
+      vFlag: vFlag
+      vRiskScoreWeight: vRiskScoreWeight
+      nAccrualThreshold: AccrualThreshold
+      strAccrualMetric: AccrualMetric
+  - output: Analysis_Summary
+    name: gsm.core::Summarize
+    params:
+      dfFlagged: Analysis_Flagged
+  - output: lAnalysis
+    name: list
+    params:
+      ID: ID
+      Analysis_Input: Analysis_Input
+      Analysis_Transformed: Analysis_Transformed
+      Analysis_Analyzed: Analysis_Analyzed
+      Analysis_Flagged: Analysis_Flagged
+      Analysis_Summary: Analysis_Summary

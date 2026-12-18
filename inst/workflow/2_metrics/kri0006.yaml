@@ -22,6 +22,8 @@ spec:
       type: character
     invid:
       type: character
+    drv_study_disposition:
+      type: character
   Mapped_STUDCOMP:
     subjid:
       type: character
@@ -80,11 +82,51 @@ steps:
     name: gsm.core::Summarize
     params:
       dfFlagged: Analysis_Flagged
+  # Distributions by the upstream study disposition. drv_study_disposition is
+  # not yet delivered for every study, so binding a one-row template adds it
+  # (as NA, reported as "Not recorded") when Mapped_SUBJ lacks it; the template
+  # row is then dropped. These steps run after the metric steps, so the metric
+  # itself and its step order are unchanged.
+  - output: Temp_DISPOSITION_TEMPLATE
+    name: data.frame
+    params:
+      subjid: __disposition_template__
+      drv_study_disposition: ""
+  - output: Temp_SUBJ_DISPOSITION
+    name: dplyr::bind_rows
+    params:
+      Mapped_SUBJ: Mapped_SUBJ
+      Temp_DISPOSITION_TEMPLATE: Temp_DISPOSITION_TEMPLATE
+  - output: Temp_DISPOSITION
+    name: workr::RunQuery
+    params:
+      df: Temp_SUBJ_DISPOSITION
+      strQuery: "SELECT subjid, drv_study_disposition FROM df WHERE subjid IS DISTINCT FROM '__disposition_template__'"
+  - output: Temp_DROPOUT_DISPOSITION
+    name: dplyr::left_join
+    params:
+      x: Temp_DROPOUT
+      "y": Temp_DISPOSITION
+      by: subjid
+  - output: Analysis_Distributions
+    name: gsm.core::Input_Rate_Dist
+    params:
+      dfSubjects: Mapped_SUBJ
+      dfNumerator: Temp_DROPOUT_DISPOSITION
+      dfDenominator: Temp_DISPOSITION
+      strSubjectCol: subjid
+      strGroupCol: invid
+      strGroupLevel: GroupLevel
+      strNumeratorMethod: Count
+      strDenominatorMethod: Count
+      strNumeratorCatCols: drv_study_disposition
+      strDenominatorCatCols: drv_study_disposition
   - output: lAnalysis
     name: list
     params:
       ID: ID
       Analysis_Input: Analysis_Input
+      Analysis_Distributions: Analysis_Distributions
       Analysis_Transformed: Analysis_Transformed
       Analysis_Analyzed: Analysis_Analyzed
       Analysis_Flagged: Analysis_Flagged
