@@ -96,7 +96,7 @@ Analyze_ActionRiskScore <- function(
   positive <- weighted & !is.na(detail$EffectiveWeight) & detail$EffectiveWeight > 0
   age <- detail$SnapshotScoreAge
   recent <- !is.na(age) & age >= 0 & age <= detail$ActionWindowDays
-  eligible <- policy == "disposition" & candidate & recent & positive
+  eligible <- policy == "disposition" & proxy & candidate & recent & positive
   reason <- rep("Latest work-item state is not unambiguous No Action", nrow(detail))
   reason[candidate & is.na(age)] <- "Missing snapshot scoring date"
   reason[candidate & !is.na(age) & age < 0] <- "Future snapshot"
